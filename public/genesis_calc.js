@@ -1,17 +1,17 @@
 // Genesis Weapon liberation date calculator.
-// Data (stage thresholds, boss trace rates, party caps) mirrors meaegi.com's
-// live "제네시스 무기 해방 날짜 계산기" as of 2026-07.
+// GMS の値（v.260 パッチノートの段階と Trace of Darkness の表、上限 3,000 は v.264、
+// Genesis Pass の期限は v.272）。g.nexonstatic.com の記事 27513・32522・47132。
 const genesisCalc = createLiberationCalc({
     storageKey: 'gms-genesis-liberation-calc',
     titleJa: 'ジェネシス武器 解放計算機',
-    subtitleJa: '闇の痕跡を集めてジェネシス武器を解放しよう',
-    currencyLabel: '闇の痕跡',
+    subtitleJa: '闇の痕跡（Trace of Darkness）を集めてジェネシス武器を解放しよう',
+    currencyLabel: 'Trace of Darkness',
     maxHold: 3000,
     hasPass: true,
-    passLabel: 'ジェネシスパス',
+    passLabel: 'Genesis Pass',
     passMultiplier: 3,
     passDefaultActive: true,
-    passDefaultEndDate: '2026-09-16',
+    passDefaultEndDate: '2027-02-16',
     stages: [
         { id: 'van-leon', label: 'Von Leon', need: 500 },
         { id: 'arkarium', label: 'Arkarium', need: 500 },
