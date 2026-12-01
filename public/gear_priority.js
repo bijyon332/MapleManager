@@ -231,12 +231,16 @@
         boss: { jp: 'ボスダメ', unit: '%', w: 'boss', v: { L: [[40, 35], [40, 35]], U: [[30], [30]] } },
         ied: { jp: '防御無視', unit: '%', w: null, v: { L: [[40, 35], [40, 35]], U: [[30], [30]], E: [[15], [15]] } },
         crit: { jp: 'クリダメ', unit: '%', w: 'crit', v: { L: [[8], [8]] } },
+        // Skill cooldown on hats: no score of its own. A hat that has it keeps
+        // it, and only the other lines are planned (see cdOf).
+        cd: { jp: 'CT-', unit: '秒', w: null, v: { L: [[2, 1], [2, 1]] } },
     };
     // Which options each part can roll.
     const POT_KEYS = (part) => {
         if (part === '武器' || part === '補助武器') return ['att', 'boss', 'ied', 'dmg', 'main', 'all'];
         if (part === 'エンブレム') return ['att', 'ied', 'dmg', 'main', 'all'];
         if (part === '手袋') return ['crit', 'main', 'all'];
+        if (part === '帽子') return ['main', 'all', 'cd'];
         return ['main', 'all'];
     };
     const potValues = (key, grade, L) => {
@@ -251,8 +255,11 @@
     const linesScore = (lines, w) => (lines || []).reduce((a, ln) => a + lineScore(ln, w), 0);
     const lineText = (ln) => {
         const o = POT_OPTS[ln.k];
+        if (ln.k === 'cd') return `CT-${ln.v}秒`;
         return o ? `${o.jp} +${ln.v}${o.unit}` : 'その他';
     };
+    // Seconds of skill cooldown the entered lines carry.
+    const cdOf = (lines) => (lines || []).reduce((a, ln) => a + (ln.k === 'cd' ? Number(ln.v) || 0 : 0), 0);
 
     /* ---------- potential rolls (cube_rates.js) ---------- */
     const CUBE_RATES = window.CUBE_RATES || {};
@@ -266,29 +273,33 @@
     // Score distribution of one reroll of all three lines: [[score, prob], ...].
     // Lines roll independently except that three boss lines can't appear, so
     // those combinations are dropped and the rest renormalised.
-    function potDist(key, cube, L, w) {
+    // `cdMin` (hats): results with less cooldown than that never count, so
+    // they sit at the bottom where nothing can beat on them.
+    const MISS = -1e9;
+    function potDist(key, cube, L, w, cdMin = 0) {
         const lines = CUBE_RATES[key][cube].map((rows) => {
             const b = new Map();
             let rest = 1;
-            const put = (s, boss, p) => {
-                const k = `${s.toFixed(4)}|${boss}`;
+            const put = (s, boss, cd, p) => {
+                const k = `${s.toFixed(4)}|${boss}|${cd}`;
                 const e = b.get(k);
-                if (e) e.p += p; else b.set(k, { s, boss, p });
+                if (e) e.p += p; else b.set(k, { s, boss, cd, p });
             };
             for (const [k, v, p] of rows) {
                 rest -= p;
                 const o = POT_OPTS[k];
                 const val = v + (L >= 160 && HI_UP.has(k) ? 1 : 0);
-                put(o && o.w ? val * (w[o.w] || 0) : 0, k === 'boss' ? 1 : 0, p);
+                put(o && o.w ? val * (w[o.w] || 0) : 0, k === 'boss' ? 1 : 0, k === 'cd' ? v : 0, p);
             }
-            if (rest > 1e-9) put(0, 0, rest);
+            if (rest > 1e-9) put(0, 0, 0, rest);
             return [...b.values()];
         });
         const out = new Map();
         let kept = 0;
         for (const a of lines[0]) for (const b of lines[1]) for (const c of lines[2]) {
             if (a.boss + b.boss + c.boss > 2) continue;
-            const p = a.p * b.p * c.p, k = (a.s + b.s + c.s).toFixed(4);
+            const miss = a.cd + b.cd + c.cd < cdMin;
+            const p = a.p * b.p * c.p, k = (miss ? MISS : a.s + b.s + c.s).toFixed(4);
             kept += p;
             out.set(k, (out.get(k) || 0) + p);
         }
@@ -296,22 +307,24 @@
     }
     // The same rolls, but kept as line combinations (order ignored) so a plan row
     // can name what to stop on. Lines the weights ignore all read as "その他".
-    function potCombos(key, cube, L, w) {
+    function potCombos(key, cube, L, w, cdMin = 0) {
         const lines = CUBE_RATES[key][cube].map((rows) => {
             const b = new Map();
             let rest = 1;
-            const put = (label, s, boss, p) => {
+            const put = (label, s, boss, cd, p) => {
                 const e = b.get(label);
-                if (e) e.p += p; else b.set(label, { label, s, boss, p });
+                if (e) e.p += p; else b.set(label, { label, s, boss, cd, p });
             };
             for (const [k, v, p] of rows) {
                 rest -= p;
                 const o = POT_OPTS[k];
                 const val = v + (L >= 160 && HI_UP.has(k) ? 1 : 0);
                 const s = o && o.w ? val * (w[o.w] || 0) : 0;
-                put(s > 0 ? `${o.jp}${val}%` : 'その他', s, k === 'boss' ? 1 : 0, p);
+                // Cooldown only gets its own name when the hat is keeping it.
+                const cd = k === 'cd' ? v : 0;
+                put(s > 0 ? `${o.jp}${val}%` : cd && cdMin ? lineText({ k, v }) : 'その他', s, k === 'boss' ? 1 : 0, cd, p);
             }
-            if (rest > 1e-9) put('その他', 0, 0, rest);
+            if (rest > 1e-9) put('その他', 0, 0, 0, rest);
             return [...b.values()];
         });
         const out = new Map();
@@ -320,23 +333,24 @@
             if (a.boss + b.boss + c.boss > 2) continue;
             const p = a.p * b.p * c.p;
             kept += p;
-            // Best line first, so "攻撃力12%・攻撃力9%・その他" reads top-down.
-            const three = [a, b, c].sort((x, y) => y.s - x.s);
+            // Cooldown first, then the best line, so "CT-2秒・メインステ13%・その他" reads top-down.
+            const three = [a, b, c].sort((x, y) => y.cd - x.cd || y.s - x.s);
             const k = three.map((x) => x.label).join('・');
+            const miss = a.cd + b.cd + c.cd < cdMin;
             const e = out.get(k);
-            if (e) e.p += p; else out.set(k, { label: k, s: a.s + b.s + c.s, p });
+            if (e) e.p += p; else out.set(k, { label: k, s: miss ? MISS : a.s + b.s + c.s, p });
         }
         return [...out.values()].map((e) => ({ ...e, p: e.p / kept }));
     }
     // What to stop on when rolling to beat `thr`: of the combinations that beat
     // it, the cheapest one to aim for (cube price / its chance, so the likeliest),
     // plus the next likeliest others that would also do.
-    function potTarget(key, cube, L, w, thr) {
-        const ck = `${key}|${cube}|${L >= 160 ? 1 : 0}|${w.statPct}|${w.allStat}|${w.attPct}|${w.dmg}|${w.boss}|${w.crit}`;
+    function potTarget(key, cube, L, w, thr, cdMin = 0) {
+        const ck = `${key}|${cube}|${L >= 160 ? 1 : 0}|${cdMin}|${w.statPct}|${w.allStat}|${w.attPct}|${w.dmg}|${w.boss}|${w.crit}`;
         let all = potComboCache.get(ck);
         if (!all) {
             if (potComboCache.size > 200) potComboCache.clear();
-            all = potCombos(key, cube, L, w);
+            all = potCombos(key, cube, L, w, cdMin);
             potComboCache.set(ck, all);
         }
         const hits = all.filter((e) => e.s > thr + 1e-9);
@@ -348,12 +362,12 @@
     }
     let potComboCache = new Map();
     let potCache = new Map();
-    function potDistCached(key, cube, L, w) {
-        const k = `${key}|${cube}|${L >= 160 ? 1 : 0}|${w.statPct}|${w.allStat}|${w.attPct}|${w.dmg}|${w.boss}|${w.crit}`;
+    function potDistCached(key, cube, L, w, cdMin = 0) {
+        const k = `${key}|${cube}|${L >= 160 ? 1 : 0}|${cdMin}|${w.statPct}|${w.allStat}|${w.attPct}|${w.dmg}|${w.boss}|${w.crit}`;
         let v = potCache.get(k);
         if (!v) {
             if (potCache.size > 500) potCache.clear();
-            v = potDist(key, cube, L, w);
+            v = potDist(key, cube, L, w, cdMin);
             potCache.set(k, v);
         }
         return v;
@@ -621,7 +635,10 @@
         if (key && CUBE_RATES[key]) {
             const cur = item.potCur != null ? item.potCur : linesScore(item.lines || [], w);
             const cubes = o.blackOnly ? ['black'] : ['red', 'black'];
-            const role = LADDER_ROLE(item.part);
+            // A hat with cooldown keeps it: no ladder (it can't reach the
+            // three-line steps), just beat the other lines with the cooldown held.
+            const cdMin = item.part === '帽子' ? cdOf(item.lines) : 0;
+            const role = cdMin ? null : LADDER_ROLE(item.part);
             if (role) {
                 // Aim for the next step up. A step whose usual result scores no
                 // higher than now (all-stat lines can outweigh a main line)
@@ -646,7 +663,7 @@
             }
             let best = null;
             for (const cube of cubes) {
-                const hit = flameBeat(potDistCached(key, cube, L, w), cur);
+                const hit = flameBeat(potDistCached(key, cube, L, w, cdMin), cur);
                 if (!hit) continue;
                 const rolls = 1 / hit.p, cost = cubeUnit(cube, L, o) * rolls, eff = cost / (hit.mean - cur);
                 if (!best || eff < best.eff) best = { eff, cost, rolls, cube, hit };
@@ -654,7 +671,7 @@
             if (best) acts.push({
                 kind: 'pot', from: cur, to: best.hit.mean, rolls: best.rolls, unit: best.cube,
                 cost: best.cost, score: best.hit.mean - cur, next: { potCur: best.hit.mean },
-                pot: { key, L, thr: cur },
+                pot: { key, L, thr: cur, cd: cdMin },
             });
         }
         return acts;
@@ -1168,7 +1185,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             </div>
             <p class="mm-note">バーは1スコアあたりの単価（対数）で、長いほど割高です。左のチェックで行を選ぶと、合計の期待メルが見出しの右に出ます。</p>
             <ul id="gp-plan-list" class="-mx-1"></ul>
-            <p class="mm-note">スターフォースは破壊で★が戻るため、0→18・18→20・20→21・21→22、以降は1★ずつをひとまとまりとして扱い、その区切りまで到達する期待額を出しています（再登坂込み、予備装備は0メソ扱い）。潜在はKMSの行ごとの確率（Lv160以上は値+1%）で3行の組み合わせを全部数えています。手袋以外は節目（2ライン → 3ライン（オール含み） → 3ライン（オール抜き） → レジェンダリー2ライン → レジェンダリー3ライン。武器・補助武器は攻撃力%をメイン、ボスダメをオールとして数える）を1段ずつ目標にし、届くまで回す期待個数と、届いたときの平均スコアで見ています。届いても今よりスコアが下がりやすい段は飛ばします。手袋は今の3行の合計スコアを上回るまで回します。転生は黒転生（結果を選べる）で同じように、今を上回るまでの期待回数で見ています。</p>
+            <p class="mm-note">スターフォースは破壊で★が戻るため、0→18・18→20・20→21・21→22、以降は1★ずつをひとまとまりとして扱い、その区切りまで到達する期待額を出しています（再登坂込み、予備装備は0メソ扱い）。潜在はKMSの行ごとの確率（Lv160以上は値+1%）で3行の組み合わせを全部数えています。手袋以外は節目（2ライン → 3ライン（オール含み） → 3ライン（オール抜き） → レジェンダリー2ライン → レジェンダリー3ライン。武器・補助武器は攻撃力%をメイン、ボスダメをオールとして数える）を1段ずつ目標にし、届くまで回す期待個数と、届いたときの平均スコアで見ています。届いても今よりスコアが下がりやすい段は飛ばします。手袋と、CT-の付いた頭（CT-の秒数を保ったまま）は、今の3行の合計スコアを上回るまで回します。転生は黒転生（結果を選べる）で同じように、今を上回るまでの期待回数で見ています。</p>
         </section>
     </div>
     </div>
@@ -1296,7 +1313,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 const p = res.pot[i], gs = lineGrades(grade, i);
                 if (!p) return { k: '', g: defaultLineGrade(grade, i), v: 0 };
                 let k = p.k === st.main ? 'main' : p.k === st.att ? 'att' : p.k;
-                if (!p.pct || !allowed.includes(k)) k = 'etc';
+                if ((!p.pct && k !== 'cd') || !allowed.includes(k)) k = 'etc';
                 if (k === 'etc') return { k, g: gs[gs.length - 1] || grade, v: p.v };
                 let v = p.v, g = gs.find((x) => potValues(k, x, L).includes(v));
                 if (!g) {
@@ -1345,7 +1362,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             if (!el) return;
             if (!this.reads.length) { el.innerHTML = ''; return; }
             const opts = Object.keys(SLOTS).filter(hasWork);
-            const potText = (ln) => (POT_OPTS[ln.k] ? `${POT_OPTS[ln.k].jp}+${ln.v}%` : ln.k === 'etc' ? 'その他' : '');
+            const potText = (ln) => (ln.k === 'cd' ? lineText(ln) : POT_OPTS[ln.k] ? `${POT_OPTS[ln.k].jp}+${ln.v}%` : ln.k === 'etc' ? 'その他' : '');
             const rows = this.reads.map((r, i) => {
                 const v = r.v, it = ITEM_BY_ID.get(v.item);
                 const pot = hasPot(r.id) && r.res.grade ? `<i>潜在${v.grade} ${v.lines.map(potText).filter(Boolean).join(' / ')}</i>` : '';
@@ -1612,7 +1629,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 return `<div class="tgt"><span class="badge badge-xs badge-ghost mr-1.5">止める</span><b class="font-semibold text-base-content/85">${Math.round(s.to)}</b>以上 <span class="text-base-content/50">1回で出る確率 ${pctText(s.p)}</span></div>`;
             }
             if (s.kind !== 'pot' || !s.pot) return '';
-            const t = potTarget(s.pot.key, s.unit, s.pot.L, this.state.w, s.pot.thr);
+            const t = potTarget(s.pot.key, s.unit, s.pot.L, this.state.w, s.pot.thr, s.pot.cd || 0);
             if (!t) return '';
             const head = `<span class="badge badge-xs badge-ghost mr-1.5">目標</span><b class="font-semibold text-base-content/85">${esc(t.min)}</b> <span class="text-base-content/50">狙うと期待${countText(t.rolls)}個</span>`;
             if (!t.count) return `<div class="tgt">${head}</div>`;

@@ -164,7 +164,7 @@
         [/^All\s*Stat/i, 'allStat'], [/^Boss\s*Dam/i, 'boss'], [/^Dam/i, 'dmg'],
     ];
     const POT_LINE = [
-        [/Critical\s*Dam/i, 'crit'], [/Boss/i, 'boss'], [/Ignore|Monster\s*DEF/i, 'ied'],
+        [/Cooldown/i, 'cd'], [/Critical\s*Dam/i, 'crit'], [/Boss/i, 'boss'], [/Ignore|Monster\s*DEF/i, 'ied'],
         [/Magic\s*A/i, 'matt'], [/A\w*\s*Power|\bATT\b/i, 'att'], [/All\s*Stat/i, 'all'],
         [/\bSTR\b/i, 'str'], [/\bDEX\b/i, 'dex'], [/\bINT\b/i, 'int'], [/\bLUK\b/i, 'luk'],
         [/^\W*Dam/i, 'dmg'],
@@ -257,7 +257,8 @@
             for (const l of lines.slice(iPot + 1)) {
                 if (res.pot.length >= 3 || /Potential|Can't|Check the|enhancement/i.test(l.text)) break;
                 const t = l.text.replace(/^[^A-Za-z]+/, '');
-                const v = numOf((t.match(/\+\s*([\dOolI|]+)/) || [])[1] || '');
+                // "+12%" for stats; skill cooldown reads "-2 sec".
+                const v = numOf((t.match(/\+\s*([\dOolI|]+)/) || t.match(/-\s*([\dOolI|]+)\s*sec/i) || [])[1] || '');
                 if (!/[A-Za-z]/.test(t)) continue;
                 const hit = POT_LINE.find(([re]) => re.test(t));
                 res.pot.push({ k: hit ? hit[1] : 'etc', v: v || 0, pct: /%/.test(t), text: t });
