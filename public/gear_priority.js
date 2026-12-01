@@ -741,6 +741,11 @@
     // The modal renders into its own host outside .gp so it can escape any
     // ancestor stacking context, so every shared rule has to name .gp-veil too.
     const CSS = `
+/* 横並び（xl）のとき、左の入力は画面の高さに収めて自分だけでスクロールする。
+   ページに合わせて止めるだけだと、左が画面より長いとき右の強化順の最後まで送らないと左の下が出てこない。 */
+.gp{--gp-stick:calc(100dvh - 48px - 48px)}
+#gp-char-overlay .gp{--gp-stick:calc(94vh - 76px)}
+@media (min-width:1280px){.gp .gp-in{position:sticky;top:0;max-height:var(--gp-stick);overflow-y:auto;overscroll-behavior:contain}}
 .gp,.gp-veil{--bg:#020617;--sf:#0f172a;--sf2:#0b1324;--ln:#1e293b;--tx:#e2e8f0;--mu:#8b98ad;--acc:#6366f1;
 --gold:#f4b942;--cyan:#48d6c8;--red:#e8615f;--violet:#b18cf7;
 color:var(--tx);
@@ -1110,7 +1115,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             return `<style>${CSS}</style>
 <div class="gp">
     <div class="grid grid-cols-1 xl:grid-cols-[11fr_12fr] gap-3 items-start">
-    <div class="mm-face xl:sticky xl:top-0">
+    <div class="mm-face gp-in custom-scrollbar">
         <section class="mm-sec">
             <div class="mm-sec-h">
                 <h3>装備</h3><span>チェックを外した部位は計算に入れません</span>
@@ -1139,12 +1144,12 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 <div class="flex flex-wrap gap-x-4 gap-y-1 whitespace-nowrap">
                     ${chk('ssf', 'シャイニングスターフォース')}${chk('safeguard', '15-17★で破壊防止')}${chk('starCatch', 'スターキャッチ')}${chk('blackOnly', 'キューブはブライト固定')}
                 </div>
-                <div class="grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.6fr)_minmax(0,0.6fr)_auto] gap-x-3 items-end whitespace-nowrap">
-                    ${field('<label for="gp-plan">18★以降のモード（既定）</label>', `<select id="gp-plan" class="select select-xs w-full" data-gp="planName">
+                <div class="flex flex-wrap gap-x-4 gap-y-2 items-end whitespace-nowrap">
+                    ${field('<label for="gp-plan">18★以降のモード（既定）</label>', `<select id="gp-plan" class="select select-xs w-36" data-gp="planName">
                         ${Object.keys(PLANS).map((k) => `<option value="${k}" ${o.planName === k ? 'selected' : ''}>${esc(PLAN_LABEL[k])}</option>`).join('')}
                     </select>`)}
-                    ${field('<label for="gp-flame-price">黒転生 1回（M）</label>', `<input id="gp-flame-price" class="input input-xs font-mono w-full" type="number" min="0" step="0.1" value="${(o.flamePrice || 3e6) / 1e6}" data-gp="flamePrice">`)}
-                    ${field('<label for="gp-limit">読む手数</label>', `<input id="gp-limit" class="input input-xs font-mono w-full" type="number" min="1" max="80" value="${limit}" data-gp="limit">`)}
+                    ${field('<label for="gp-flame-price">黒転生 1回（M）</label>', `<input id="gp-flame-price" class="input input-xs font-mono w-24" type="number" min="0" step="0.1" value="${(o.flamePrice || 3e6) / 1e6}" data-gp="flamePrice">`)}
+                    ${field('<label for="gp-limit">読む手数</label>', `<input id="gp-limit" class="input input-xs font-mono w-16" type="number" min="1" max="80" value="${limit}" data-gp="limit">`)}
                     ${field('<label for="gp-sale-pct">キューブの割引</label>', `<div class="flex items-center gap-1.5">${chk('cubeSale', 'ブラックフライデー')}
                         <input id="gp-sale-pct" class="input input-xs font-mono w-12" type="number" min="0" max="100" step="1" value="${o.cubeSalePct ?? 25}" data-gp="cubeSalePct" aria-label="割引率（%）" ${o.cubeSale ? '' : 'disabled'}><span class="text-xs text-base-content/50">%引き</span></div>`)}
                 </div>
