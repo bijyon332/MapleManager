@@ -558,6 +558,12 @@
         }
         return v;
     }
+    // Bonus stats are planned in 10-point bands: "keep rolling until the score
+    // reaches the next multiple of 10". The old "beat what is there now" step
+    // showed the average of every better roll, which read as a target that
+    // most runs never hit.
+    const FLAME_STEP = 10;
+    const flameAtLeast = (dist, t) => dist.reduce((a, [s, q]) => a + (s >= t - 1e-9 ? q : 0), 0);
     // Rolling until something beats `cur`: chance per roll, and the average
     // score once it does.
     function flameBeat(dist, cur) {
@@ -591,15 +597,23 @@
         if (item.flameOk) {
             const cur = item.flameCur != null ? item.flameCur : flameScore(item.flame || {}, w);
             const dist = flameDistCached(L, !!item.boss, item.part === '武器', item.wRow || item.baseAtt || 0, w);
-            const hit = flameBeat(dist, cur);
-            if (hit) {
-                const rolls = 1 / hit.p;
-                acts.push({
-                    kind: 'flame', from: cur, to: hit.mean, rolls, unit: 'flame',
-                    cost: (o.flamePrice || FLAME_PRICE) * rolls, score: hit.mean - cur,
-                    next: { flameCur: hit.mean },
-                });
+            // Each band is priced from its own floor: 1/p rolls, as the player
+            // sees it when the score they type in sits on that line. (A run
+            // aimed lower sometimes lands past it; that luck isn't counted.)
+            // Usually the next band. When the score sits just under a line,
+            // that band alone is poor value, so aim a few bands up if it pays.
+            let best = null;
+            for (let to = (Math.floor(cur / FLAME_STEP + 1e-9) + 1) * FLAME_STEP, n = 0; n < 5; to += FLAME_STEP, n++) {
+                const p = flameAtLeast(dist, to);
+                if (!(p > 0)) break;
+                const rolls = 1 / p, eff = rolls / (to - cur);
+                if (!best || eff < best.eff) best = { eff, to, p, rolls };
             }
+            if (best) acts.push({
+                kind: 'flame', from: cur, to: best.to, rolls: best.rolls, p: best.p, unit: 'flame',
+                cost: (o.flamePrice || FLAME_PRICE) * best.rolls, score: best.to - cur,
+                next: { flameCur: best.to },
+            });
         }
         if (!item.part) return acts;
         // Potential: cube until all three lines together beat what is there now.
@@ -665,10 +679,19 @@
             // run: "keep rolling until here", with the costs and counts added up.
             const last = out[out.length - 1], a = pick.act;
             if (last && last.idx === pick.idx && last.kind === a.kind && last.unit === a.unit) {
-                last.to = a.to; last.cost += a.cost; last.score += a.score;
+                last.to = a.to; last.score += a.score;
                 if (a.pot) last.pot = a.pot;
                 if (a.step) last.step = { ...a.step, from: last.step.from };
-                last.rolls = (last.rolls || 0) + (a.rolls || 0);
+                if (a.kind === 'flame') {
+                    // Rolling straight from the run's first floor to the new
+                    // band costs just that band's 1/p: the bands in between
+                    // come along on the way, so their rolls are not added.
+                    total -= last.cost;
+                    last.cost = a.cost; last.rolls = a.rolls; last.p = a.p;
+                } else {
+                    last.cost += a.cost;
+                    last.rolls = (last.rolls || 0) + (a.rolls || 0);
+                }
                 last.booms = (last.booms || 0) + (a.booms || 0);
                 last.steps += 1; last.eff = last.cost / last.score; last.cum = total;
                 Object.assign(last, labelOf(last));
@@ -718,6 +741,11 @@
     // The modal renders into its own host outside .gp so it can escape any
     // ancestor stacking context, so every shared rule has to name .gp-veil too.
     const CSS = `
+/* 横並び（xl）のとき、左の入力は画面の高さに収めて自分だけでスクロールする。
+   ページに合わせて止めるだけだと、左が画面より長いとき右の強化順の最後まで送らないと左の下が出てこない。 */
+.gp{--gp-stick:calc(100dvh - 48px - 48px)}
+#gp-char-overlay .gp{--gp-stick:calc(94vh - 76px)}
+@media (min-width:1280px){.gp .gp-in{position:sticky;top:0;max-height:var(--gp-stick);overflow-y:auto;overscroll-behavior:contain}}
 .gp,.gp-veil{--bg:#020617;--sf:#0f172a;--sf2:#0b1324;--ln:#1e293b;--tx:#e2e8f0;--mu:#8b98ad;--acc:#6366f1;
 --gold:#f4b942;--cyan:#48d6c8;--red:#e8615f;--violet:#b18cf7;
 color:var(--tx);
@@ -1087,7 +1115,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             return `<style>${CSS}</style>
 <div class="gp">
     <div class="grid grid-cols-1 xl:grid-cols-[11fr_12fr] gap-3 items-start">
-    <div class="mm-face xl:sticky xl:top-0">
+    <div class="mm-face gp-in custom-scrollbar">
         <section class="mm-sec">
             <div class="mm-sec-h">
                 <h3>装備</h3><span>チェックを外した部位は計算に入れません</span>
@@ -1116,12 +1144,12 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 <div class="flex flex-wrap gap-x-4 gap-y-1 whitespace-nowrap">
                     ${chk('ssf', 'シャイニングスターフォース')}${chk('safeguard', '15-17★で破壊防止')}${chk('starCatch', 'スターキャッチ')}${chk('blackOnly', 'キューブはブライト固定')}
                 </div>
-                <div class="grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.6fr)_minmax(0,0.6fr)_auto] gap-x-3 items-end whitespace-nowrap">
-                    ${field('<label for="gp-plan">18★以降のモード（既定）</label>', `<select id="gp-plan" class="select select-xs w-full" data-gp="planName">
+                <div class="flex flex-wrap gap-x-4 gap-y-2 items-end whitespace-nowrap">
+                    ${field('<label for="gp-plan">18★以降のモード（既定）</label>', `<select id="gp-plan" class="select select-xs w-36" data-gp="planName">
                         ${Object.keys(PLANS).map((k) => `<option value="${k}" ${o.planName === k ? 'selected' : ''}>${esc(PLAN_LABEL[k])}</option>`).join('')}
                     </select>`)}
-                    ${field('<label for="gp-flame-price">黒転生 1回（M）</label>', `<input id="gp-flame-price" class="input input-xs font-mono w-full" type="number" min="0" step="0.1" value="${(o.flamePrice || 3e6) / 1e6}" data-gp="flamePrice">`)}
-                    ${field('<label for="gp-limit">読む手数</label>', `<input id="gp-limit" class="input input-xs font-mono w-full" type="number" min="1" max="80" value="${limit}" data-gp="limit">`)}
+                    ${field('<label for="gp-flame-price">黒転生 1回（M）</label>', `<input id="gp-flame-price" class="input input-xs font-mono w-24" type="number" min="0" step="0.1" value="${(o.flamePrice || 3e6) / 1e6}" data-gp="flamePrice">`)}
+                    ${field('<label for="gp-limit">読む手数</label>', `<input id="gp-limit" class="input input-xs font-mono w-16" type="number" min="1" max="80" value="${limit}" data-gp="limit">`)}
                     ${field('<label for="gp-sale-pct">キューブの割引</label>', `<div class="flex items-center gap-1.5">${chk('cubeSale', 'ブラックフライデー')}
                         <input id="gp-sale-pct" class="input input-xs font-mono w-12" type="number" min="0" max="100" step="1" value="${o.cubeSalePct ?? 25}" data-gp="cubeSalePct" aria-label="割引率（%）" ${o.cubeSale ? '' : 'disabled'}><span class="text-xs text-base-content/50">%引き</span></div>`)}
                 </div>
@@ -1579,6 +1607,9 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 const list = rest.map((o) => `${esc(o.label)} ${pctText(o.share)}`).join('、');
                 return `<details class="tgt"><summary>${head}<span class="more">ほか</span></summary>
                 <div class="alt">次に多いのは ${list}（止まったときの割合）</div></details>`;
+            }
+            if (s.kind === 'flame') {
+                return `<div class="tgt"><span class="badge badge-xs badge-ghost mr-1.5">止める</span><b class="font-semibold text-base-content/85">${Math.round(s.to)}</b>以上 <span class="text-base-content/50">1回で出る確率 ${pctText(s.p)}</span></div>`;
             }
             if (s.kind !== 'pot' || !s.pot) return '';
             const t = potTarget(s.pot.key, s.unit, s.pot.L, this.state.w, s.pot.thr);
