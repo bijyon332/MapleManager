@@ -1,0 +1,455 @@
+<!-- ===================== 目次＋全訳 ===================== -->
+<section>
+  <ul id="toc" class="menu menu-sm bg-base-100 rounded-box mb-6 w-full">
+    <li class="menu-title">目次</li>
+    <li><a href="#d-intro">はじめに</a></li>
+    <li><a href="#d-info">基本情報</a></li>
+    <li><a href="#d-life">ライフ</a></li>
+    <li><a href="#d-gauge">Insane ゲージ</a></li>
+    <li><a href="#d-insane">Insane モード</a></li>
+    <li><a href="#d-mark">Mark of the Vengeful Spirit</a></li>
+    <li><a href="#d-berserk">Berserk モード</a></li>
+    <li><a href="#d-p1">第1フェーズ</a></li>
+    <li><a href="#d-p1-red">第1フェーズ：赤い攻撃</a></li>
+    <li><a href="#d-p1-purple">第1フェーズ：紫の攻撃</a></li>
+    <li><a href="#d-p2">第2フェーズ</a></li>
+    <li><a href="#d-p2-red">第2フェーズ：赤い攻撃</a></li>
+    <li><a href="#d-p2-purple">第2フェーズ：紫の攻撃</a></li>
+    <li><a href="#d-defeat">撃破</a></li>
+    <li><a href="#d-eval">評価</a></li>
+    <li><a href="#d-rewards">報酬</a></li>
+    <li><a href="#d-soul">ソウル効果</a></li>
+    <li><a href="#d-fanatic">Fanatic's Qualifications</a></li>
+    <li><a href="#d-solo">Solo First Clear Mission</a></li>
+    <li><a href="#d-credits">クレジット</a></li>
+  </ul>
+
+  <div class="space-y-5">
+
+  <article id="d-intro" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">MapleStory Complete Bellona Guide <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>作者：iSIingGunz</p>
+    <p>このガイドでは、この戦闘のすべての難易度について細かい点を扱います。難易度によって当たり方や挙動が変わる攻撃・ギミックがあるので、それらは「イージー／ノーマル／ハード」の形で書き分けています。</p>
+  </div></article>
+
+  <article id="d-info" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">基本情報 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <div class="overflow-x-auto"><table class="table table-sm">
+      <thead><tr><th></th><th>イージー</th><th>ノーマル</th><th>ハード</th></tr></thead>
+      <tbody>
+        <tr><th>入場レベル</th><td>Lv280</td><td>Lv280</td><td>Lv280</td></tr>
+        <tr><th>ボスのレベル</th><td>Lv280（防御率380%）</td><td>Lv280（防御率380%）</td><td>Lv280（防御率380%）</td></tr>
+        <tr><th>必要 Sacred Force</th><td>400</td><td>450</td><td>550</td></tr>
+        <tr><th>最大パーティー人数</th><td>3</td><td>3</td><td>3</td></tr>
+      </tbody>
+    </table></div>
+    <p>これはここ最近のメイプルストーリーで最も手ごわいボスかもしれません。このボスは本当に容赦がありません。Lv280 以上で挑めて、イージーの難しさはイージーカリーンとノーマルカロスの間ですが、ぎりぎりのスペックで挑むプレイヤーは、ボスを力で押し切れるほど強くなるまでの練習の途中で、諦めたり頻繁に休んだりすることになるかもしれません。<b>マップパターンは一切なく、正面からの殴り合いです。</b>あなたとベローナの一対一です。</p>
+    <p>最初の対敵者と同じく、このボスはそれなりにゲームを遊んでいるすべてのプレイヤーが挑めるように作られていて、ゲームの各段階に合った難易度があります。前述のとおりイージーはイージーカリーンとノーマルカロスの間、ノーマルはノーマルカリーンとカオスカロスの間、ハードはハードリンボとハードバルドリクスの間です。ハードベローナはフルパーティーなら必ずしもエンドコンテンツ級のスペックではありませんが、<b>ソロ討伐は間違いなくエンドコンテンツ級です。ハードバルドリクスをソロできるごく一部のプレイヤーを除けば、Heroic ワールドの最終目標になるでしょう。</b></p>
+
+    <h3 class="font-bold mt-3">HEXA換算の推奨値</h3>
+    <p>（自分の値は <a class="link" href="https://maplescouter.com/" target="_blank" rel="noopener">MapleScouter</a> に入力して確かめてください。新しい 3rd Skill Node 実装後の HEXA換算値です）</p>
+    <div class="overflow-x-auto"><table class="table table-sm">
+      <thead><tr><th></th><th>イージー</th><th>ノーマル</th><th>ハード</th></tr></thead>
+      <tbody>
+        <tr><th>3人</th><td>25k</td><td>57k</td><td>93k</td></tr>
+        <tr><th>2人</th><td>32k</td><td>67k</td><td>107k</td></tr>
+        <tr><th>ソロ</th><td>45k</td><td>89k</td><td>127k</td></tr>
+      </tbody>
+    </table></div>
+    <p>これも他のボスと同じく大まかな目安で、正確な値はボスをどれだけうまく立ち回れるか、どの職業かで変わります。<b>このボスには凶星と同じく活用すべき最終ダメージのギミックがあり、さらに吸血（ライフスティール）のギミックもあります。</b>ボスを正しく立ち回るプレイヤーとそうでないプレイヤーでは、与ダメージに大きな差が出ます。</p>
+
+    <h3 class="font-bold mt-3">HP</h3>
+    <div class="overflow-x-auto"><table class="table table-sm">
+      <thead><tr><th></th><th>イージー</th><th>ノーマル</th><th>ハード</th></tr></thead>
+      <tbody>
+        <tr><th>第1フェーズ</th><td>316T（316兆）</td><td>1.652Q（1652兆）</td><td>5.564Q（5564兆）</td></tr>
+        <tr><th>第2フェーズ</th><td>463T（463兆）</td><td>2.470Q（2470兆）</td><td>8.152Q（8152兆）</td></tr>
+      </tbody>
+    </table></div>
+    <p>前後のボスと比べて HP が非常に高いです。ハードはハードバルドリクスより下の位置づけのはずですが、<b>HP はエクストリームカロスとほぼ同じです。</b>ただ、これもひとえに最終ダメージと吸血のギミックがあるためです。</p>
+    <p>各フェーズは2つのパートに分かれています（1-1＋1-2、2-1＋2-2）。それぞれのパートがそのフェーズの HP バーの 50% です。パート1は緑のバー、パート2は赤のバーです。新しいパートに入ると、新しい攻撃パターンが出てきます。</p>
+
+    <h3 class="font-bold mt-3">制限など</h3>
+    <ul>
+      <li>入場制限：なし</li>
+      <li>クリア制限：週1回。クリアの判定はボスを倒したとき。イージー・ノーマル・ハードでクリア回数は共通。</li>
+      <li>制限時間：20分</li>
+      <li>ライフ：8／8／5（要注意）</li>
+      <li>ポーションのクールタイム：10秒</li>
+    </ul>
+    <p><b>ベローナにはスロウ効果が効かず、ゼロの Critical Bind と Shadow Rain も効きません。</b></p>
+  </div></article>
+
+  <article id="d-life" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">ライフ <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>このボスのライフは画面上部にハートの形で表示されます。真・ヒルラと同じく、このボスのライフは<b>一気に減ったり回復したりします。</b></p>
+    <p>戦闘中に<b>赤い攻撃</b>を受けると、<b>即座にライフが1つ減り</b>、ベローナがそのときの気持ちを口にします。ライフが減るほど、彼女はがっかりしていきます。<b>イージーでは、Insane モード中を除き、赤い攻撃の前に攻撃範囲が表示されます。</b></p>
+    <p>大事な点として、赤い攻撃は<b>ダメージを一切与えません</b>。ただしパリィ系のスキルは効きます。赤い攻撃はライフを減らすためだけのもので、実際に死んだり墓石が出たりはしません。<b>HP が 0 にならないので、復活系のスキルはまったく機能しません。</b></p>
+    <p>ライフがすべてなくなった瞬間、ベローナはがっかりした表情であなたを処刑します。<b>すぐにボスマップから追い出されます。</b></p>
+  </div></article>
+
+  <article id="d-gauge" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">Insane ゲージ <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>Insane ゲージは戦闘中に時間とともに自然に溜まっていくゲージです。0 から始まり 1000 まで溜まります。1秒に 33 ずつ増えるので、攻撃を受けなければ 31秒で 1000 に達し、<b>Insane モード</b>に入ります。ゲージが 1000 に達したときにベローナがパターンの途中なら、<b>そのパターンが終わるまで Insane モードは始まりません（バインドを入れればすぐに Insane モードを始められます）。</b></p>
+    <p>ベローナの攻撃は<b>紫の攻撃</b>か<b>赤い攻撃</b>のどちらかです。赤い攻撃の仕組みはすでに説明したとおりで、紫の攻撃は普通に HP の割合ダメージを与えます。<b>どちらの攻撃もゲージを減らしますが、赤い攻撃は紫よりはるかに大きく減らします。</b></p>
+    <h3 class="font-bold mt-3">ゲージの減少量（Insane モード中も同じ）</h3>
+    <div class="overflow-x-auto"><table class="table table-sm">
+      <thead><tr><th></th><th>イージー</th><th>ノーマル</th><th>ハード</th></tr></thead>
+      <tbody>
+        <tr><th>紫</th><td>-80</td><td>-80</td><td>-160</td></tr>
+        <tr><th>赤</th><td>-200</td><td>-400</td><td>-600</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>この値は、1回の被弾ごとにパーティー人数で割られます。</b></p>
+  </div></article>
+
+  <article id="d-insane" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">Insane モード <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>この戦闘で最も重要な状態で、<b>ベローナに与えるダメージの大半はここで出ます。</b>このモード中はゲージが1秒に 33 ずつ減るので、攻撃を受けなければ 31秒で 0 になります。また、<b>このモードに入るとベローナの攻撃のクールタイムがすべてリセットされます</b>。</p>
+    <p>このモードでは背景が暗くなり、攻撃中のベローナは見えなくなります。パーティーメンバーの姿も見えません。実際に攻撃してくるときは、<b>攻撃の直前に一瞬だけ姿が光るので、集中力が欠かせません。</b>このモードでは<b>赤い攻撃</b>しか使わず、ここで攻撃を受けてもゲージは減ります。</p>
+    <p>ハードでは<b>一部の攻撃の前にベローナが姿を見せる時間が短くなっていて</b>、さらに反応しにくくなっています。</p>
+    <p>Insane モード中にベローナをバインドすると、画面が赤くなります。</p>
+    <p>Insane モード中は、<b>ベローナへのすべての攻撃の最終ダメージが 30% 増えます</b>。できる限り、バーストはこのモードのためにとっておくのが最善です。</p>
+    <p>また、Insane モード中にベローナが攻撃すると、使った攻撃に応じて彼女自身の HP が一定量減ります。HP バーの色が違う部分がその自傷ダメージです。ただし、赤い攻撃をあなたに当てると、<b>攻撃が当たるたびに HP を最大 1%／0.5%／0.33% 回復します</b>。3つの数字はソロ／2人／3人のパーティー構成ごとの値です。</p>
+    <p>かなり上級の戦法として、<b>Insane モード中のバーストでボスをバインドせず、代わりにジェネシス武器の無敵を使う</b>というものがあります。これはバースト中にベローナが姿を消して別のことをしないと確信できる場合にしか使えません。こうする理由は、<b>バースト中にも赤い攻撃を使わせて、自傷ダメージを増やすため</b>です。</p>
+    <p>Insane モードが終わると、<b>自傷ダメージの分はそのまま確定して戦闘から差し引かれます</b>。</p>
+    <p>Insane モードはゲージが 0 になった時点で終わります。<b>パターンの途中なら、そのパターンが終わってから終わります</b>。</p>
+    <p>1回の Insane モードの間に一度も攻撃を受けなければ、<b>ライフが1つ回復します</b>。</p>
+  </div></article>
+
+  <article id="d-mark" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">Mark of the Vengeful Spirit <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>これは <b>Berserk モード</b>の下準備です。ベローナは Insane モードで最初に使ったパターンに応じて、マップのランダムな位置に刻印を残します。刻印は全部で4種類です。</p>
+    <ul>
+      <li><b>Mark of the Sword</b>（Raptured Vanquish を使った場合）</li>
+      <li><b>Mark of the Single-Edged Axe</b>（Somersault を使った場合）</li>
+      <li><b>Mark of the Double-Edged Axe</b>（Merciless Charge を使った場合）</li>
+      <li><b>Mark of the Staff</b>（第2フェーズのみ。Pinball を使った場合）</li>
+    </ul>
+    <p>第1フェーズでは Insane モード1回ごとに刻印が1つ、第2フェーズでは Insane モード1回ごとに2つできます。刻印は3つまでしかできません。</p>
+  </div></article>
+
+  <article id="d-berserk" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">Berserk モード <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>マップに刻印が3つできていると、<b>Insane モードが終わった直後に</b> Berserk モードが始まります。暗転が解け、画面全体が赤くなります。<b>第1フェーズでは Insane モード3回ごと、第2フェーズでは2回ごとにこの状態に入ります。</b></p>
+    <p>これは Insane モードの延長にすぎないので、<b>最終ダメージ +30% と、ベローナの攻撃を受けたときの吸血はそのまま適用されます。</b></p>
+    <p>このモードには刻印ごとの代表的な攻撃が4つあります。<b>刻印の攻撃の順番は Sword → Staff → Single Axe → Double Axe です</b>。同じ刻印が複数あるときは、先にできた方から向かいます。どれも<b>赤い攻撃</b>なので、当たるとライフが1つ減ります。</p>
+
+    <h3 class="font-bold mt-3">Mark of the Sword</h3>
+    <p><b>ベローナの下に三角形の安全地帯ができ</b>、0.7秒後に安全地帯以外のマップ全体が攻撃されます。</p>
+
+    <h3 class="font-bold mt-3">Mark of the Staff（第2フェーズ）</h3>
+    <p><b>ベローナの下に長いピンクの安全地帯ができ</b>、0.8秒後に安全地帯以外のマップ全体が攻撃されます。<b>伏せてこの攻撃を避けます</b>。</p>
+
+    <h3 class="font-bold mt-3">Mark of the Single Axe</h3>
+    <p>ベローナがランダムな相手を狙い、0.85秒後に背後から斧を投げ、さらに 1.02秒後に大爆発が起きます。</p>
+    <p>ベローナが斧を投げるために跳び上がった瞬間の、狙われたプレイヤーの位置が斧の攻撃の中心になります。<b>その瞬間まではその場から動かないでください</b>。パーティーの場合は、この攻撃を避けようとして誰かが巻き込まれないよう、全員で固まっておきましょう。</p>
+
+    <h3 class="font-bold mt-3">Mark of the Double Axe</h3>
+    <p>マップの下部全体に警告が出ます。マップのランダムな位置に手が現れ、1.08秒後にせり上がって攻撃します。この攻撃は4回来るので、どこに移動すべきかよく見てください。</p>
+
+    <p>Berserk モードの攻撃は以上です。いくつか補足します。</p>
+    <ul>
+      <li>刻印が消えて攻撃が来そうなときは、<b>何らかのバインドで攻撃を止められます</b>。</li>
+      <li>3つ目の攻撃の後にバインドすると、<b>バインドが解けるまで Berserk モードは終わりません</b>。これを使って最終ダメージ +30% を活かせます。</li>
+    </ul>
+  </div></article>
+
+  <article id="d-p1" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">第1フェーズ <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>ベローナとの戦いが正式に始まりました。そして何も気にしていなければ、<b>あなたはもう死んでいます。</b></p>
+    <p>ベローナ特有の仕様として、登場演出に攻撃判定があり、これが<b>赤い攻撃</b>扱いです。左側を攻撃してくるので、少し右に寄っておけば確実に安全です。</p>
+    <p>もう1つ言っておくと、<b>開始直後にバーストを使わないでください。</b>ベローナ戦でプレイヤーがよく取るやり方は2通りあります。</p>
+    <ul>
+      <li><b>Insane モードが始まるまで、ミニバーストも含めてスキルを全部温存する</b>。ゲージが満タンなら、バフを掛けてオリジンを撃ち、バインドで Insane モードをすぐに始められます。これは一度も攻撃を受けず、バーストが遅れない場合にしかうまくいきません。</li>
+      <li><b>入場時にミニバーストを使い、それが再使用できるようになった Insane モードの後半でバーストする</b>。ただしこのやり方では、バーストを Insane モードにきちんと収めるために、わざと何度か攻撃を受ける必要が出るかもしれません。</li>
+    </ul>
+  </div></article>
+
+  <article id="d-p1-red" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">第1フェーズ：赤い攻撃 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+
+    <h3 class="font-bold mt-3">Raptured Vanquish</h3>
+    <p><b>赤い攻撃です。</b>ベローナがこの攻撃の予備動作をした後、すぐに頭上に3種類の予兆（<b>—</b>、X、I）のどれかを出します。順番はランダムですが、3つとも1回ずつ使われます。<b>最初に何が来るかは分かりませんが、最後に何が来るかは分かります</b>。</p>
+    <p>形はほんの少しの間あなたを追いかけ、その後位置が固定されて攻撃してきます。</p>
+    <ul>
+      <li><b>Cross Slash（X）：</b>立ち止まっていれば避けられます。</li>
+      <li><b>Vertical Slash（I）：</b>タイミングを合わせてダッシュ／テレポートすれば避けられます。</li>
+      <li><b>Horizontal Slash（—）：</b>しゃがめば避けられます。</li>
+    </ul>
+    <p>クールタイム：12秒／12秒／10秒<br><b>Insane モード中に使うと、ベローナの HP が 0.36% 減ります</b></p>
+
+    <h3 class="font-bold mt-3">Teleport Attack</h3>
+    <p><b>赤い攻撃です。</b>ベローナがランダムなプレイヤーの背後にテレポートして攻撃します。伏せれば避けられます。Insane モード中は少し遅くなります。</p>
+    <p>クールタイム：5秒／5秒／3秒<br><b>Insane モード中に使うと、ベローナの HP が 0.19% 減ります</b></p>
+
+    <h3 class="font-bold mt-3">Somersault</h3>
+    <p><b>赤い攻撃です。</b>ベローナが宙返りして姿を消します。その後マップ中央の空中に、2つの体勢のどちらかで再び現れます。</p>
+    <ul>
+      <li>正立していて斧が上にあるなら、<b>伏せます</b>。</li>
+      <li>逆さまで斧が下にあるなら、<b>ジャンプします</b>。</li>
+    </ul>
+    <p>この攻撃はもともと反応がやや難しいのですが、<b>Insane モードではさらに難しくなります。</b>よく見て、素早く反応する必要があります。</p>
+    <p>クールタイム：15秒／12秒／8秒<br><b>Insane モード中に使うと、ベローナの HP が 0.32% 減ります</b></p>
+
+    <h3 class="font-bold mt-3">Merciless Charge（HP 50% 未満）</h3>
+    <p><b>赤い攻撃です。</b>ベローナがマップ中央に突進し、カメラの視点がその位置に固定されます。マップの左・右・上に赤い壁が現れます。壁が暗くなった後に触れるとライフを失い、マップ中央に即座にテレポートさせられます。</p>
+    <p>クールタイム：30秒／30秒／27秒<br><b>Insane モード中に使うと、ベローナの HP が 0.78% 減ります</b></p>
+    <p>Merciless Charge の後、ベローナは左か上の壁から現れ、<b>この印が頭上に付いた</b>相手に向かって<b>2回</b>突進してきます。パーティーでは攻撃のたびに印がランダムに付け直されます。そのため<b>全員が攻撃のたびに中央へ戻るようにしてください。</b></p>
+    <p>どの攻撃をするかは、どちらの壁から来るかで決まります。<b>同じ壁から2回続けて突進することはありません。</b>床への突進自体も<b>赤い攻撃</b>扱いなので、近寄らないようにしましょう。ハードでは突進の速さが 27% 速くなります。</p>
+    <p><b>Merciless Charge の一連の流れは、バインドですぐに打ち消せます。</b></p>
+
+    <h3 class="font-bold mt-3">Merciless Charge A（上）</h3>
+    <p>（第2フェーズの演出ですが、第1フェーズもほぼ同じ攻撃です）</p>
+    <p><b>赤い攻撃です。</b>ベローナが上から突進した後、本体から壁まで雷が広がっていきます。攻撃の間隔は 0.42秒／0.42秒／0.36秒です。</p>
+    <p>ベローナから急いで離れ、中央の雷が落ちたらすぐ彼女の元へ戻ることで避けます。タイミングはかなりシビアです。</p>
+
+    <h3 class="font-bold mt-3">Merciless Charge B（左）</h3>
+    <p><b>赤い攻撃です。</b>ベローナが左から突進した後、地面全体を叩きつけて床全体を攻撃します。ジャンプで避けられます。</p>
+  </div></article>
+
+  <article id="d-p1-purple" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">第1フェーズ：紫の攻撃 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+
+    <h3 class="font-bold mt-3">Teleport</h3>
+    <p><b>紫の「攻撃」です。</b>離れすぎているように見えるプレイヤーの所へベローナがテレポートします。紫の技の中で唯一、攻撃判定がありません。</p>
+    <p>クールタイム：5秒／5秒／3秒</p>
+
+    <h3 class="font-bold mt-3">Axe Swing</h3>
+    <p><b>紫の攻撃です。</b>ベローナが立ち止まり、1.2秒後に斧を振ります。<b>ベローナの上に乗れば避けられます。</b><b>この攻撃は 35%／40%／45% のダメージです。</b></p>
+    <p>クールタイム：5秒／5秒／3秒</p>
+
+    <h3 class="font-bold mt-3">Charge Swing</h3>
+    <p><b>紫の攻撃です。</b>ベローナが斧を振りながらこちらへ突進してきます。伏せれば避けられます。<b>この攻撃は 35%／35%／40% のダメージです。</b></p>
+    <p>クールタイム：8秒／5秒／3秒</p>
+
+    <h3 class="font-bold mt-3">Floor Creation</h3>
+    <p><b>紫の攻撃です。</b>ベローナが斧を地面に突き立て、自分のいる位置から左右に3回ずつ波を出します。彼女の真上の攻撃はジャンプで避けられますが、一番右の柱は上からは避けられません。<b>この攻撃は 30%／30%／35% のダメージで、空中に打ち上げられます。</b></p>
+    <p>クールタイム：8秒／8秒／5秒</p>
+
+    <p>第1フェーズを倒すと、ベローナの頭上に赤い光が差し、彼女は赤いオーラに包まれます。</p>
+  </div></article>
+
+  <article id="d-p2" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">第2フェーズ <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>カイやメイリンといったシーズンボスと同じく、ベローナの第2フェーズは大半が第1フェーズと同じパターンの強化版です。ただし攻撃までの間がずっと短く、新しいパターンもいくつか出てきます。</p>
+    <p>第1フェーズと同じく、<b>第2フェーズにもライフを奪う開始演出があります。</b>ただしこちらははるかに凶悪です。演出全体で3種類の攻撃があり、スーパーノックバックを受けなくても<b>最大2つライフを失う可能性があります</b>（赤い攻撃を受けた直後は短い無敵があるため）。</p>
+    <p>入場時にその場で立ち止まるか、左へ移動すれば避けられます。入場した時点ですぐ攻撃できるので、<b>バインドでこの演出を打ち消すこともできます。</b></p>
+  </div></article>
+
+  <article id="d-p2-red" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">第2フェーズ：赤い攻撃 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+
+    <h3 class="font-bold mt-3">Enhanced Raptured Vanquish</h3>
+    <p><b>赤い攻撃です。</b>強化版と呼んではいますが、個人的には第1フェーズよりずっと対処しやすいと思います。ベローナは攻撃せずに頭上へ記号（—、X、I）を決まった順に表示し、その少し後に<b>その順番どおりに攻撃してきます。</b>避け方は同じです。</p>
+    <ul>
+      <li><b>Cross Slash（X）：</b>立ち止まっていれば避けられます。</li>
+      <li><b>Vertical Slash（I）：</b>タイミングを合わせてダッシュ／テレポートすれば避けられます。</li>
+      <li><b>Horizontal Slash（—）：</b>しゃがめば避けられます。</li>
+    </ul>
+    <p>クールタイム：12秒／12秒／10秒<br><b>Insane モード中に使うと、ベローナの HP が 0.24% 減ります</b></p>
+
+    <h3 class="font-bold mt-3">Pinball</h3>
+    <p><b>赤い攻撃です。</b>ベローナが半円形の領域を出し、壁で跳ね返る突進攻撃をします。パターンは5種類あり、Pinball を使うたびにそのうち2つを使います。跳ね返る前に攻撃の軌道が一瞬見えるので、その軌道を見て避けます。跳ね回っている間のベローナは攻撃できませんが、<b>2セットの間に一瞬だけ攻撃が当たる</b>ので、打ち消したいならそこでバインドできます。</p>
+    <p>この攻撃が来たら左側に立つのがおすすめです。<b>5パターン中4パターンで、地上の左側の方が安全だからです。</b>そうでない1パターンは、ジャンプしてブリンクすれば大丈夫です。</p>
+    <p>ベローナの HP が 50% を切ると、<b>2セットの後に空中に現れて地面を叩きつける追加攻撃をする</b>ので、ジャンプで避ける必要があります。</p>
+    <p>クールタイム：25秒／25秒／20秒<br><b>Insane モード中に使うと、ベローナの HP が 0.38% 減ります</b></p>
+
+    <h3 class="font-bold mt-3">Somersault Stomp</h3>
+    <p><b>赤い攻撃です。</b>第1フェーズと同じく、いつもの宙返りのパターンをした後、マップのランダムな位置の天井へ跳び、地面に叩きつけます。その後、叩きつけた場所以外のマップ全体に衝撃波を起こすので、<b>叩きつけた直後にすぐ彼女の位置まで行く必要があります。</b></p>
+    <p>クールタイム：25秒／25秒／15秒<br><b>Insane モード中に使うと、ベローナの HP が 0.46% 減ります</b></p>
+
+    <h3 class="font-bold mt-3">Teleport Attack</h3>
+    <p><b>赤い攻撃です。</b>第1フェーズとまったく同じ攻撃ですが、少し速くなっています。それでも Insane モード中はやや遅めのタイミングです。</p>
+    <p>クールタイム：5秒／5秒／3秒<br><b>Insane モード中に使うと、ベローナの HP が 0.12% 減ります</b></p>
+
+    <h3 class="font-bold mt-3">Merciless Charge</h3>
+    <p><b>赤い攻撃です。</b>Merciless Charge が同じパターンで再び出てきて、ルールもほぼ同じです。ただし <b>Merciless Charge C</b> がフェーズ開始直後から、<b>Merciless Charge D</b> が HP 50% 以降に加わります。第1フェーズと違い、<b>Merciless Charge の中で攻撃を2回ではなく3回使います。</b>同じ攻撃を2回続けて使うことはありません。</p>
+    <p>最初の2つはすでに説明したので、新しいものを見ていきます。</p>
+    <p>クールタイム：全難易度 25秒<br><b>Insane モード中に使うと、ベローナの HP が 0.72% 減ります</b></p>
+
+    <h3 class="font-bold mt-3">Merciless Charge C（右）</h3>
+    <p><b>赤い攻撃です。</b>右側から攻撃した後、<b>ベローナがマップ全体を攻撃します。マップには縦長の安全地帯が3つあります。</b>安全地帯のどれかを見つけ、攻撃が来るまでそこにいてください。</p>
+
+    <h3 class="font-bold mt-3">Merciless Charge D（下、残り HP 50%）</h3>
+    <p><b>赤い攻撃です。</b>ベローナが床に現れ、左か右の壁へ突進します。その後、<b>Upper か Frontal の攻撃をランダムに2回してきます（同じ攻撃が2回続くこともあります）。</b></p>
+    <ul>
+      <li><b>Upper Attack：</b>ベローナが斧を地面と水平に構えて相手の背後に現れ、頭上のとても広い範囲を攻撃します。<b>伏せれば避けられます。</b></li>
+      <li><b>Frontal Attack：</b>ベローナが相手の前に現れて斧を振り上げ、前方の広い範囲を攻撃します。<b>彼女の背後に回れば避けられます。</b></li>
+    </ul>
+    <p><b>戦闘全体で最も避けにくい攻撃です。</b>特に攻撃範囲の表示がないノーマルやハードでは、彼女の構えを見分けて間に合うように正しく避けるのは非常に難しいです。多くのプレイヤーは、この攻撃のために無敵スキルやアセントスキルを取っておきます。</p>
+  </div></article>
+
+  <article id="d-p2-purple" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">第2フェーズ：紫の攻撃 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+
+    <h3 class="font-bold mt-3">Teleport</h3>
+    <p><b>紫の「攻撃」です。</b>第1フェーズとまったく同じ働きで、遠くにいるプレイヤーの所へテレポートするだけです。</p>
+    <p>クールタイム：5秒／5秒／3秒</p>
+
+    <h3 class="font-bold mt-3">Enhanced Axe Swing</h3>
+    <p><b>紫の攻撃です。</b>第1フェーズと同じようにその場で斧を振り、離れるか彼女の上に乗れば振りは避けられます。ただし<b>この振りで目の形の弾が出て、プレイヤーの位置を追いかけます。</b>プレイヤーに触れるか一定時間が経つとその場で止まり、少し間をおいて爆発します。<b>振りと弾はそれぞれ 40%／40%／45% のダメージです。</b></p>
+    <p>クールタイム：5秒／5秒／3秒</p>
+
+    <h3 class="font-bold mt-3">Enhanced Charge Swing</h3>
+    <p><b>紫の攻撃です。</b>ベローナが斧を振りながら突進してきて、<b>その少し後に2撃目を出します。</b>2撃目は自分を中心にした一撃か、少し後ろに下がってからあなたを攻撃するかのどちらかです。HP が 50% を切ると、2撃目の範囲が広がります。</p>
+    <ul>
+      <li><b>突進は 35%／35%／40% のダメージで、しゃがめば避けられます。</b></li>
+      <li><b>2撃目は 40%／45%／45% のダメージで、スーパーノックバックが付きます。</b></li>
+    </ul>
+    <p>クールタイム：5秒／5秒／3秒</p>
+
+    <h3 class="font-bold mt-3">Enhanced Floor Creation</h3>
+    <p><b>紫の攻撃です。</b>第1フェーズとまったく同じ攻撃ですが、外側から内側へ向かう形でも使ってきます。</p>
+    <p>HP 50% 以降は左右に柱が1本ずつ増えます。この攻撃は 30%／30%／35% のダメージで、空中に打ち上げられます。HP 50% 未満ではダメージが 5%p 増えます。</p>
+    <p>クールタイム：8秒／8秒／5秒</p>
+  </div></article>
+
+  <article id="d-defeat" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">撃破 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>倒されたりボスが降参したりするのではなく、ベローナは戦いを楽しんだと言わんばかりに笑い、そのまま逃げ去ります。</p>
+  </div></article>
+
+  <article id="d-eval" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">評価 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p><b>マップパターンが1つもないボスは13年以上ぶりです。</b>前回このようなボスが出たのは、ルートアビスのカオスブラッディクイーンでした。</p>
+    <p>キム・チャンソプディレクターのもとでは、比較的簡単なボス（リンボ、バルドリクス、ユピテルなど）と、やや手ごわいボス（最初の対敵者や、凶星の最終ダメージ構成など）が作られてきましたが、<b>ベローナは彼にとって初めての、全体として難しいボスかもしれません。</b>マップパターンがないのでそれほどでもないと思うかもしれませんが、速い攻撃と Insane モードのギミックの組み合わせで、一部のパターンは間に合うように反応するのがとても難しくなっています。このボスの評価は非常に高いものの、難しさのせいで毎週通うのをやめてしまった人や、ノーマルをソロできる、あるいはハードをパーティーで行けるスペックなのにイージーを吹き飛ばしている人など、不満を抱えるユーザーもいます。</p>
+    <p>ただ、あまり好まれていないギミックが Insane モードの最終ダメージ増加です。どの職業にも恩恵はありますが、当然ながらバーストの大きい職業ほど恩恵がはるかに大きくなります。</p>
+  </div></article>
+
+  <article id="d-rewards" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">報酬 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>ここに載せる報酬は KMS のもので、GMS では多少調整される可能性があります。</p>
+
+    <h3 class="font-bold mt-3">イージー</h3>
+    <p><b>確定アイテム</b></p>
+    <ul>
+      <li>396,000,000 メル（KMS）</li>
+      <li>Reward Points 400</li>
+      <li>Sol Erda Energy 220</li>
+    </ul>
+    <p><b>消費アイテム</b></p>
+    <ul>
+      <li>White Jade Ring Box</li>
+      <li>Bellona Soul Shard ×0〜3</li>
+      <li>50% Bonus EXP Coupon Voucher</li>
+      <li>Sparkling Red Star Potion</li>
+      <li>Sparkling Blue Star Potion</li>
+      <li>Small EXP Accumulation Potion</li>
+      <li>Boss Medal of Honor</li>
+      <li>Hard &amp; Solid Cubes</li>
+      <li>Bonus Mystical Cubes（Interactive ワールドのみ）</li>
+      <li>Incredible Chaos Scroll of Goodness 60%（Interactive ワールドのみ）</li>
+      <li>Premium Accessory Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+      <li>Premium Pet Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+      <li>Magical Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+    </ul>
+
+    <h3 class="font-bold mt-3">ノーマル</h3>
+    <p><b>確定アイテム</b></p>
+    <ul>
+      <li>824,000,000 メル（KMS）</li>
+      <li>Reward Points 400</li>
+      <li>Sol Erda Energy 350</li>
+      <li>Remnant of a Cursed Spirit 1個（<b>10</b>個で <b>Eternal の靴・手袋・マントのどれかを作れます</b>）<br>これらのアイテムは個別ドロップです</li>
+    </ul>
+    <p><b>装備</b></p>
+    <ul><li>Bellonaroid</li></ul>
+    <p><b>消費アイテム</b></p>
+    <ul>
+      <li><b>Chaos Pitched Boss Accessory Box（Pitched Boss のアクセサリーをランダムで1つ入手。Berserked、Magic Eyepatch、Dreamy Belt、Cursed Spellbook、Endless Terror、Source of Suffering、Commanding Force Earrings のどれか）</b><br>このアイテムは GMS ではドロップしない可能性があります</li>
+      <li>Grindstone of Life</li>
+      <li>White Jade Ring Box</li>
+      <li>Bellona Soul Shard ×0〜3</li>
+      <li>50% Bonus EXP Coupon Voucher</li>
+      <li>Sparkling Red Star Potion</li>
+      <li>Sparkling Blue Star Potion</li>
+      <li>Small EXP Accumulation Potion</li>
+      <li>Boss Medal of Honor</li>
+      <li>Hard &amp; Solid Cubes</li>
+      <li>Bonus Mystical Cubes（Interactive ワールドのみ）</li>
+      <li>Incredible Chaos Scroll of Goodness 60%（Interactive ワールドのみ）</li>
+      <li>Premium Accessory Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+      <li>Premium Pet Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+      <li>Magical Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+    </ul>
+
+    <h3 class="font-bold mt-3">ハード</h3>
+    <p><b>確定アイテム</b></p>
+    <ul>
+      <li>2,950,000,000 メル（KMS）</li>
+      <li>Reward Points 400</li>
+      <li>Sol Erda Energy 620</li>
+      <li>Remnant of a Cursed Spirit 2個（<b>10</b>個で <b>Eternal の靴・手袋・マントのどれかを作れます</b>）<br>これらのアイテムは個別ドロップです</li>
+      <li>Erion Fragments 90個（Astra の補助武器の解放に使います。30個ずつ3束ドロップ）</li>
+    </ul>
+    <p><b>装備</b></p>
+    <ul>
+      <li>Bellonaroid</li>
+      <li><b>Starving Bloodthirsty Spirit</b>（このボスの目玉ドロップ。Whisper of the Source、Oath of Death、Immortal Legacy、Entrancing Nightmare、Original Sin of Pride とともに Brilliant Set の一部）<br><b>6セット効果：オールステータス +20、HP +500、攻撃力／魔力 +20、クリティカルダメージ +7.5%</b></li>
+    </ul>
+    <p><b>消費アイテム</b></p>
+    <ul>
+      <li><b>Chaos Pitched Boss Accessory Box（Pitched Boss のアクセサリーをランダムで1つ入手。Berserked、Magic Eyepatch、Dreamy Belt、Cursed Spellbook、Endless Terror、Source of Suffering、Commanding Force Earrings のどれか）</b><br>このアイテムは GMS ではドロップしない可能性があります</li>
+      <li>Grindstone of Faith</li>
+      <li>Boss Ring Box of Life</li>
+      <li>Berserk Eternal Armor Box（Eternal の靴・手袋・マントをすぐに受け取れます）</li>
+      <li>Bellona Soul Shard ×0〜3</li>
+      <li>50% Bonus EXP Coupon Voucher</li>
+      <li>Sparkling Red Star Potion</li>
+      <li>Sparkling Blue Star Potion</li>
+      <li>Small EXP Accumulation Potion</li>
+      <li>Boss Medal of Honor</li>
+      <li>Hard &amp; Solid Cubes</li>
+      <li>Bonus Mystical Cubes（Interactive ワールドのみ）</li>
+      <li>Incredible Chaos Scroll of Goodness 60%（Interactive ワールドのみ）</li>
+      <li>Premium Accessory Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+      <li>Premium Pet Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+      <li>Magical Scroll for Attack Voucher（Interactive ワールドのみ）</li>
+    </ul>
+  </div></article>
+
+  <article id="d-soul" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">ソウル効果 <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <h3 class="font-bold mt-3">Regular Soul</h3>
+    <h3 class="font-bold mt-3">Magnificent Soul</h3>
+    <p>ソウルスキルは、韓国でベローナが出た1か月後のソウルウェポン改編アップデートですべて削除されたため、ここでは扱いません。</p>
+  </div></article>
+
+  <article id="d-fanatic" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">Fanatic's Qualifications <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>ボスが初めて実装されたときに開催されるボス討伐イベントです。各難易度のボスを倒すと、見た目の報酬がもらえます。</p>
+    <ul>
+      <li><b>イージーベローナ</b>を倒すと <b>Bellona Damage Skin</b></li>
+      <li><b>ノーマルベローナ</b>を倒すと <b>Rift of the Abyss Chair</b></li>
+      <li><b>ハードベローナ</b>を倒すと <b>Bellona の Name Tag と Chat Bubble の指輪</b></li>
+    </ul>
+    <p>先に上の難易度のベローナを倒した場合は、<b>下の難易度の報酬も自動的に受け取れるようになります。</b></p>
+  </div></article>
+
+  <article id="d-solo" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">Solo First Clear Mission <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <p>韓国では、この限定報酬はイベント期間中に<b>ハードベローナを最初にソロ討伐した50人</b>向けのものでした。ただ、GMS がカイや凶星で行ったことを考えると、<b>ハードベローナを倒したプレイヤー全員がこの報酬をもらえる可能性もあります。</b></p>
+    <p>報酬は次のとおりです。</p>
+    <ul>
+      <li>Contempt for the Weak（称号）</li>
+      <li>Curse Stained Altar（カスタムキャラクター背景）</li>
+      <li>Fanatic's Execution（フィニッシャー攻撃エフェクト）</li>
+    </ul>
+  </div></article>
+
+  <article id="d-credits" class="card bg-base-100 shadow-sm detail-sec"><div class="card-body">
+    <h2 class="card-title">クレジット <a class="toc-back link text-sm font-normal" href="#toc">↑ 目次へ</a></h2>
+    <ul>
+      <li><a class="link" href="https://namu.wiki/w/%EB%B2%A8%EB%A1%9C%EB%82%98(%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC)/%EB%B3%B4%EC%8A%A4%20%EB%AA%AC%EC%8A%A4%ED%84%B0" target="_blank" rel="noopener">Nami.wiki</a></li>
+      <li><a class="link" href="https://m.blog.naver.com/seotbeo/224386196348" target="_blank" rel="noopener">섣버's Bellona Guide</a></li>
+      <li><a class="link" href="https://orangemushroom.net/2026/08/28/kms-ver-1-2-418-maplestory-overdrive-the-cruel-executioner-bellona/" target="_blank" rel="noopener">Max（Orange Mushroom Blog）</a></li>
+    </ul>
+  </div></article>
+
+  </div>
+</section>
+
+<footer class="mt-10 text-xs opacity-70 border-t border-base-300 pt-4">
+  原文：MapleStory Complete Bellona Guide（iSIingGunz 作の攻略ガイド）／和訳作成：2026-12-02T17:30+09:00
+</footer>

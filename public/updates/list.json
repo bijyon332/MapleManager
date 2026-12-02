@@ -1,5 +1,15 @@
 [
   {
+    "id": "col-bellona-guide",
+    "region": "COLUMN",
+    "date": "2026-12-02",
+    "kind": "Column",
+    "title": "ベローナ完全攻略ガイド（和訳）",
+    "subtitle": "原文 iSIingGunz",
+    "period": "",
+    "summary": "iSIingGunz の MapleStory Complete Bellona Guide を和訳。Insane ゲージ／Insane モード・Berserk モードの仕組み、フェーズごとの赤い攻撃・紫の攻撃の避け方、推奨HEXA換算、HP、報酬（KMS）まで。"
+  },
+  {
     "id": "col-kms-1-2-419-rework",
     "region": "COLUMN",
     "date": "2026-11-21",
