@@ -139,7 +139,7 @@ const expSim = {
         previewEl.classList.add('hidden');
         errEl.classList.add('hidden');
 
-        const apiUrl = `https://www.nexon.com/api/maplestory/no-auth/ranking/v2/na?type=overall&id=weekly&reboot_index=0&page_index=1&character_name=${encodeURIComponent(charName)}`;
+        const apiUrl = `https://www.nexon.com/api/maplestory/ranking/v1/no-auth/na/overall?id=weekly&reboot_index=0&page_index=1&character_name=${encodeURIComponent(charName)}`;
         const endpoints = [
             `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`,
             `https://corsproxy.io/?url=${encodeURIComponent(apiUrl)}`

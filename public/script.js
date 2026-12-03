@@ -66,7 +66,7 @@ const app = {
 
     // Nexon Ranking APIへのリクエスト: CORSプロキシ経由（フォールバック付き）
     async _fetchRanking(characterName, timeoutMs = 15000) {
-        const nexonUrl = `https://www.nexon.com/api/maplestory/no-auth/ranking/v2/na?type=overall&id=legendary&reboot_index=0&page_index=1&character_name=${encodeURIComponent(characterName)}`;
+        const nexonUrl = `https://www.nexon.com/api/maplestory/ranking/v1/no-auth/na/overall?id=legendary&reboot_index=0&page_index=1&character_name=${encodeURIComponent(characterName)}`;
         const endpoints = [
             `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(nexonUrl)}`,
             `/api?name=${encodeURIComponent(characterName)}`,
