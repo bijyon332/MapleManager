@@ -70,7 +70,7 @@ async function handleApi(url) {
   const name = url.searchParams.get('name');
   if (!name) return json({ error: 'Character name is required' }, 400);
   const region = url.searchParams.get('region') === 'eu' ? 'eu' : 'na';
-  const target = `https://www.nexon.com/api/maplestory/no-auth/ranking/v2/${region}?type=overall&id=legendary&reboot_index=0&page_index=1&character_name=${encodeURIComponent(name)}`;
+  const target = `https://www.nexon.com/api/maplestory/ranking/v1/no-auth/${region}/overall?id=legendary&reboot_index=0&page_index=1&character_name=${encodeURIComponent(name)}`;
   try {
     const res = await fetch(target, { headers: { 'User-Agent': UA, 'Accept': 'application/json' } });
     if (!res.ok) return json({ error: `Nexon API returned ${res.status}` }, res.status);
