@@ -10,6 +10,7 @@ Cloudflare Worker + 静的アセットとして配信している。ビルド工
 
 `public/index.html` が全体のシェルで、左のサイドバーでアプリを切り替える。
 サイドバーは下の Collapse ボタンで「アイコン + 名前」と「アイコンだけ」を切り替えられ、状態は端末ごとに localStorage に残る。
+サイドバー下の Backup ボタンは `public/backup.js` の小窓で、このサイトの localStorage を全部1つの JSON に書き出し・読み込み（ファイルの中身に置き換えてページを読み直す）する。新しいアプリのキーも自動で入る（表のアプリ名は `backup.js` の `APP_OF` で振り分け、知らないキーは「その他」）。D1 の控え（`boss-scheduler-v4`・`gms-community-roster`）と利用集計の `mm-usage-id` は入れない（`SKIP`）。
 開いているアプリは URL のハッシュに出る（`/#hexa`、`/#scheduler` など。Character Manager だけはハッシュ無し）。
 ハッシュ名は下の APPS のキーそのままなので、表示名を変えても既存の共有リンクを壊さないようキーは変えないこと。
 
