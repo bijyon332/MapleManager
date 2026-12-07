@@ -60,7 +60,9 @@ const quanahEnhance = (() => {
     const OTHER_SLOTS = [['hat', '帽子'], ['top', '服（上）'], ['bottom', '服（下）'], ['shoulder', '肩'], ['cape', 'マント'], ['gloves', '手袋'], ['shoes', '靴'],
         ['ring', 'アクセ'], ['belt', 'ベルト'], ['heart', '心臓'], ['weapon', '武器'], ['secondary', '補助'], ['emblem', 'エンブレム']];
     const LEVELS = [0, 130, 140, 150, 160, 200, 250];   // 0 = スターフォースなし
-    const FARM_RATES = [300, 400, 500, 600, 800, 1000];
+    // 狩りの1時間の Crystal。数字で入れる（bi 指定: 15,000 くらいまで）。候補は datalist
+    const FARM_RATES = [500, 1000, 2000, 3000, 5000, 8000, 10000, 12000, 15000];
+    const FARM_MAX = 20000;
 
     /* ---------- スターフォースの表 ---------- */
     // 通常のスターフォースの確率（★ → 成功・維持・破壊）。GMS の現行仕様（下落なし）。
@@ -488,7 +490,7 @@ const quanahEnhance = (() => {
                 <table class="table table-xs qe-table"><tbody>
                     <tr><td>足りない Crystal</td>${shortCell(short, t.qc)}</tr>
                     <tr><td>足りない欠片</td>${shortCell(fragShort, t.frag)}</tr>
-                    <tr><td><span class="flex items-center gap-1.5">狩りで集めると<select data-qe="farm" class="select select-xs w-[7.5rem] font-mono">${opts(FARM_RATES.map((r) => [r, `${r} / 時`]), farm)}</select></span></td>
+                    <tr><td><span class="flex items-center gap-1.5">狩りで集めると<input type="number" min="1" max="${FARM_MAX}" step="100" value="${farm}" list="qe-farm-list" data-qe="farm" class="input input-xs w-[5.5rem] font-mono text-right"><span class="text-[11px] text-base-content/60">/ 時</span><datalist id="qe-farm-list">${FARM_RATES.map((r) => `<option value="${r}"></option>`).join('')}</datalist></span></td>
                         <td class="text-right font-mono font-bold text-white">${short > 0 ? `${(short / farm).toFixed(1)} 時間` : '—'}</td></tr>
                 </tbody></table>
             </section>
@@ -592,7 +594,7 @@ const quanahEnhance = (() => {
         }
         else if (a === 'own-qc') st.owned.qc = Math.max(0, Number(v) || 0);
         else if (a === 'own-frag') st.owned.frag = Math.max(0, Number(v) || 0);
-        else if (a === 'farm') st.farm = Number(v) || 500;
+        else if (a === 'farm') st.farm = Math.min(FARM_MAX, Math.max(1, Math.round(Number(v)) || 500));
         else if (a === 'u-pot') st.unit.pot = Math.max(0, Number(v) || 0);
         else if (a === 'sunday') st.sunday = el.checked;
         else if (a === 'tableLv') st.tableLv = v === 'mapae' ? 'mapae' : Number(v) || LIBAE_LV;
