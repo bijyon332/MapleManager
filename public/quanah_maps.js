@@ -27,15 +27,7 @@ const quanahMaps = (() => {
     const CHAR_ICON = { lethe: 'ASMODIAN_Lethe', hero: 'EXPLORER_Hero', bishop: 'EXPLORER_Bishop', evan: 'HERO_Evan', angelicbuster: 'NOVA_AngericBuster', lynn: 'JIANGHU_Lynn', hayato: 'SENGOKU_Hayato', erellight: 'SHINE_ErelLight' };
     const CHAR_H = 90; // 立ち絵の高さ（ゲームの px、目安）
     // 蝉のアイコン（はしごにつかまる虫）
-    const SEMI_SVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.6 14h6.8l-.8 9.5c-.2 1.6-1.3 2.5-2.6 2.5s-2.4-.9-2.6-2.5z" fill="#292524"/>
-<path d="M15.2 12.5C12 13 9.3 15.5 9 20.5c-.2 4 .8 7.6 2.6 9.3.9.8 1.9.4 2.3-.7l1.7-6.6z" fill="#e0f2fe" fill-opacity=".55" stroke="#d6d3d1" stroke-width=".9"/>
-<path d="M16.8 12.5c3.2.5 5.9 3 6.2 8 .2 4-.8 7.6-2.6 9.3-.9.8-1.9.4-2.3-.7l-1.7-6.6z" fill="#e0f2fe" fill-opacity=".55" stroke="#d6d3d1" stroke-width=".9"/>
-<path d="M14.8 14.5c-2.4 1.2-3.6 3.6-3.7 6.6M17.2 14.5c2.4 1.2 3.6 3.6 3.7 6.6" stroke="#a8a29e" stroke-width=".6" fill="none"/>
-<path d="M10.2 8.6h11.6c.9 0 1.4.8 1.1 1.6l-1.3 3.4c-.3.7-1 1.1-1.7 1.1h-7.8c-.7 0-1.4-.4-1.7-1.1l-1.3-3.4c-.3-.8.2-1.6 1.1-1.6z" fill="#3f3f46"/>
-<path d="M11.3 10.4l1.3 3.1M20.7 10.4l-1.3 3.1M14.6 9.6v2.2M17.4 9.6v2.2" stroke="#84cc16" stroke-width="1" stroke-linecap="round" fill="none"/>
-<path d="M11.2 5.6c1.4-.9 3-1.3 4.8-1.3s3.4.4 4.8 1.3l.8 2.2c.2.5-.2 1-.7 1H11.1c-.5 0-.9-.5-.7-1z" fill="#27272a"/>
-<circle cx="10.2" cy="6.9" r="1.7" fill="#9a3412"/><circle cx="21.8" cy="6.9" r="1.7" fill="#9a3412"/>
-<circle cx="10" cy="6.6" r=".45" fill="#fed7aa"/><circle cx="21.6" cy="6.6" r=".45" fill="#fed7aa"/></svg>`;
+    const SEMI_IMG = '<img src="assets/quanah/semi.png" alt="" class="qm-semi-i">';
 
     let rootEl = null;
     let st = null;
@@ -103,7 +95,7 @@ const quanahMaps = (() => {
         if (it.t === 'skill') { const s = skillOf(it.job, it.id); return s ? `<img src="${skIcon(s)}" alt="">` : ''; }
         if (it.t === 'char') return `<img src="assets/${CHAR_ICON[it.job]}/CharacterIcon.png" alt="" class="qm-ci">`;
         if (it.t === 'janusDawn' || it.t === 'janusDusk') return `<img src="${iconSrc(commonOf(it.t).icon)}" alt="">`;
-        return SEMI_SVG;
+        return SEMI_IMG;
     }
     // 選んでいる道具を、置いたときの形にする
     function toolItem() {
@@ -199,7 +191,7 @@ const quanahMaps = (() => {
                 <div class="qm-tools">
                     ${dawn ? toolBtn({ t: 'janusDawn' }, `<img src="${iconSrc(dawn.icon)}" alt="">`, `${dawn.name}（設置）`, COMMON_COLOR) : ''}
                     ${dusk ? toolBtn({ t: 'janusDusk' }, `<img src="${iconSrc(dusk.icon)}" alt="">`, dusk.name, COMMON_COLOR) : ''}
-                    ${toolBtn({ t: 'semi' }, SEMI_SVG, '蝉（はしごで拾う人）', COMMON_COLOR)}
+                    ${toolBtn({ t: 'semi' }, SEMI_IMG, '蝉（はしごで拾う人）', COMMON_COLOR)}
                 </div>
                 ${dawn ? `<div class="flex items-center gap-2"><span class="lg-k w-10">Dawn</span><div class="join">${dawn.tiers.map((t, i) => `<button type="button" class="btn btn-xs join-item ${st.dawnTier === i ? 'btn-active btn-primary' : ''}" data-qm="dawnTier" data-v="${i}">${t[0]}</button>`).join('')}</div></div>` : ''}
             </section>
@@ -233,7 +225,7 @@ const quanahMaps = (() => {
         const marks = items.map((it) => {
             const pos = `left:${pct(it.x, m.w)};top:${pct(it.y, m.h)}`;
             if (it.t === 'char') return `<img class="qm-char ${it.dir === 'left' ? 'qm-flip' : ''}" src="assets/${CHAR_ICON[it.job]}/CharacterIcon.png" alt="" style="${pos};height:${pct(CHAR_H, m.h)}"><div class="qm-feet" style="${pos};--qm-c:${colorOf(it)}"></div>`;
-            if (it.t === 'semi') return `<div class="qm-semi" style="${pos}">${SEMI_SVG}</div>`;
+            if (it.t === 'semi') return `<div class="qm-semi" style="${pos}">${SEMI_IMG}</div>`;
             return `<div class="qm-pin" style="${pos};--qm-c:${colorOf(it)}">${iconOf(it)}</div>`;
         }).join('');
         const zoomBtn = (v, label) => `<button type="button" class="btn btn-xs join-item ${st.zoom === v ? 'btn-active btn-primary' : ''}" data-qm="zoom" data-v="${v}">${label}</button>`;
