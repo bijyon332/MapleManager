@@ -198,7 +198,7 @@ const libaeGear = (() => {
         nextPieceId = ownedPieces.reduce((a, p) => Math.max(a, p.id), 0) + 1;
         patView = loadJSON(LS_PAT, 'all') === 'own' ? 'own' : 'all';
         const t = loadJSON(LS_TAB, 'gear');
-        tab = ['gear', 'pieces', 'jewel', 'battlesim', 'hexa', 'reference'].includes(t) ? t : 'gear';
+        tab = ['gear', 'pieces', 'jewel', 'battlesim', 'maps', 'hexa', 'reference'].includes(t) ? t : 'gear';
     }
     function saveGear() { try { localStorage.setItem(LS_GEAR, JSON.stringify(gear)); } catch (e) { setMsg('保存できませんでした（ブラウザの保存領域を確認してください）', false); } }
     function saveSettings() { try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch (e) { setMsg('設定を保存できませんでした', false); } }
@@ -992,7 +992,9 @@ const libaeGear = (() => {
         if (window.quanahHexa) quanahHexa.setActive(tab === 'hexa');
         if (tab === 'hexa' && window.quanahHexa) { syncNav(); quanahHexa.mount(rootEl); return; }
         // バトルシム（プログラム図鑑、libae_battlesim.js）は装備のデータと関係ないので、下のデータ欄は出さない
-        if (tab === 'battlesim') rootEl.innerHTML = `<div class="lg-root">${window.libaeBattlesim ? libaeBattlesim.html() : ''}</div>`;
+        // 狩場（Maps、quanah_maps.js）も装備のデータと関係ないので、下のデータ欄は出さない
+        if (tab === 'maps') rootEl.innerHTML = `<div class="lg-root qm-root">${window.quanahMaps ? quanahMaps.shell() : ''}</div>`;
+        else if (tab === 'battlesim') rootEl.innerHTML = `<div class="lg-root">${window.libaeBattlesim ? libaeBattlesim.html() : ''}</div>`;
         else {
             const body = tab === 'jewel' ? jewelHTML() : tab === 'reference' ? referenceHTML() : tab === 'pieces' ? piecesHTML() : gearHTML();
             rootEl.innerHTML = `<div class="lg-root">${body}${dataHTML()}</div>`;
@@ -1011,6 +1013,7 @@ const libaeGear = (() => {
         load();
         bind();
         if (window.libaeBattlesim) libaeBattlesim.bind(rootEl);
+        if (window.quanahMaps) quanahMaps.bind(rootEl);
         if (window.quanahHexa) quanahHexa.bind(rootEl);
         render();
     }
