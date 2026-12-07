@@ -27,11 +27,15 @@ const quanahMaps = (() => {
     const CHAR_ICON = { lethe: 'ASMODIAN_Lethe', hero: 'EXPLORER_Hero', bishop: 'EXPLORER_Bishop', evan: 'HERO_Evan', angelicbuster: 'NOVA_AngericBuster', lynn: 'JIANGHU_Lynn', hayato: 'SENGOKU_Hayato', erellight: 'SHINE_ErelLight' };
     const CHAR_H = 90; // 立ち絵の高さ（ゲームの px、目安）
     // 蝉のアイコン（はしごにつかまる虫）
-    const SEMI_SVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c2.6 0 4.4 2 4.4 4.4V12c0 .5-.4.9-.9.9h-7c-.5 0-.9-.4-.9-.9V9.4C11.6 7 13.4 5 16 5z" fill="#4b5563"/>
-        <circle cx="13.4" cy="9" r="1.6" fill="#f87171"/><circle cx="18.6" cy="9" r="1.6" fill="#f87171"/>
-        <path d="M12 13h8l-1 13c-.1 1.2-1.4 2-3 2s-2.9-.8-3-2z" fill="#78716c"/><path d="M13 17h6M13.2 20h5.6M13.5 23h5" stroke="#44403c" stroke-width="1.2"/>
-        <path d="M12 13C7 14 3.5 19 4 26c3.5-1 7-4.5 8.5-10z" fill="#bae6fd" fill-opacity=".75" stroke="#7dd3fc" stroke-width=".8"/>
-        <path d="M20 13c5 1 8.5 6 8 13-3.5-1-7-4.5-8.5-10z" fill="#bae6fd" fill-opacity=".75" stroke="#7dd3fc" stroke-width=".8"/></svg>`;
+    const SEMI_SVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.6 14h6.8l-.8 9.5c-.2 1.6-1.3 2.5-2.6 2.5s-2.4-.9-2.6-2.5z" fill="#292524"/>
+<path d="M15.2 12.5C12 13 9.3 15.5 9 20.5c-.2 4 .8 7.6 2.6 9.3.9.8 1.9.4 2.3-.7l1.7-6.6z" fill="#e0f2fe" fill-opacity=".55" stroke="#d6d3d1" stroke-width=".9"/>
+<path d="M16.8 12.5c3.2.5 5.9 3 6.2 8 .2 4-.8 7.6-2.6 9.3-.9.8-1.9.4-2.3-.7l-1.7-6.6z" fill="#e0f2fe" fill-opacity=".55" stroke="#d6d3d1" stroke-width=".9"/>
+<path d="M14.8 14.5c-2.4 1.2-3.6 3.6-3.7 6.6M17.2 14.5c2.4 1.2 3.6 3.6 3.7 6.6" stroke="#a8a29e" stroke-width=".6" fill="none"/>
+<path d="M10.2 8.6h11.6c.9 0 1.4.8 1.1 1.6l-1.3 3.4c-.3.7-1 1.1-1.7 1.1h-7.8c-.7 0-1.4-.4-1.7-1.1l-1.3-3.4c-.3-.8.2-1.6 1.1-1.6z" fill="#3f3f46"/>
+<path d="M11.3 10.4l1.3 3.1M20.7 10.4l-1.3 3.1M14.6 9.6v2.2M17.4 9.6v2.2" stroke="#84cc16" stroke-width="1" stroke-linecap="round" fill="none"/>
+<path d="M11.2 5.6c1.4-.9 3-1.3 4.8-1.3s3.4.4 4.8 1.3l.8 2.2c.2.5-.2 1-.7 1H11.1c-.5 0-.9-.5-.7-1z" fill="#27272a"/>
+<circle cx="10.2" cy="6.9" r="1.7" fill="#9a3412"/><circle cx="21.8" cy="6.9" r="1.7" fill="#9a3412"/>
+<circle cx="10" cy="6.6" r=".45" fill="#fed7aa"/><circle cx="21.6" cy="6.6" r=".45" fill="#fed7aa"/></svg>`;
 
     let rootEl = null;
     let st = null;
