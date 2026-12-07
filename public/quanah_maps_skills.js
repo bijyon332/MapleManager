@@ -1,0 +1,70 @@
+// tools/ で作ったデータ（Quanah Maps のスキル範囲）。[w, h, 前, 足元から下]（左向き、ゲームの px）
+window.QUANAH_MAP_SKILLS = {
+  jobs: [
+    { id: "lethe", name: "Lethe", src: "maplebuild", skills: [
+      {"id":"majeure","name":"Majeure","base":[470,270,420,80],"vi":[510,270,460,80],"icon":"lethe-majeure.png","iconVi":"lethe-majeure-vi.png"},
+      {"id":"advance","name":"Edict: Dread Advance","base":[430,410,350,90],"vi":[460,430,380,90],"icon":"lethe-advance.png","iconVi":"lethe-advance-vi.png"},
+      {"id":"rampage","name":"Edict: Rampage","base":[480,330,400,80],"vi":[520,350,440,80],"icon":"lethe-rampage.png","iconVi":"lethe-rampage-vi.png"},
+      {"id":"knight","name":"Beckon: Dread Knight","base":[800,500,400,250],"vi":[800,500,400,250],"icon":"lethe-knight.png","iconVi":"lethe-knight-vi.png"},
+      {"id":"vargr","name":"Beckon: Vargr","base":[1150,500,575,250],"vi":[1150,500,575,250],"icon":"lethe-vargr.png","iconVi":"lethe-vargr-vi.png"},
+      {"id":"felstorm","name":"Edict: Fel Storm","base":[1480,1010,740,485],"vi":[1480,1010,740,485],"icon":"lethe-felstorm.png","iconVi":"lethe-felstorm-vi.png"},
+    ] },
+    { id: "hero", name: "Hero", src: "gms", skills: [
+      {"id":"ragingBlow","name":"Raging Blow","base":[430,350,360,100],"vi":[495,350,425,100],"icon":"hero-ragingBlow.png","iconVi":"hero-ragingBlow-vi.png"},
+      {"id":"puncture","name":"Puncture","base":[500,360,380,50],"vi":[500,390,380,70],"icon":"hero-puncture.png","iconVi":"hero-puncture-vi.png"},
+      {"id":"risingRage","name":"Rising Rage","base":[520,620,420,20],"vi":[570,740,460,140],"icon":"hero-risingRage.png","iconVi":"hero-risingRage-vi.png"},
+      {"id":"worldreaver","name":"Worldreaver","base":[1210,540,690,190],"vi":[1210,540,690,190],"icon":"hero-worldreaver.png"},
+    ] },
+    { id: "bishop", name: "Bishop", src: "gms", skills: [
+      {"id":"bigBang","name":"Big Bang","base":[600,390,300,160],"vi":[760,530,380,180],"icon":"bishop-bigBang.png","iconVi":"bishop-bigBang-vi.png"},
+      {"id":"genesis","name":"Genesis","base":[800,600,400,250],"vi":[920,700,460,250],"icon":"bishop-genesis.png","iconVi":"bishop-genesis-vi.png"},
+      {"id":"heavensDoor","name":"Heaven's Door","base":[1100,680,550,130],"vi":[1160,680,580,130],"icon":"bishop-heavensDoor.png","iconVi":"bishop-heavensDoor-vi.png"},
+      {"id":"angelicWrath","name":"Angelic Wrath","base":[480,310,380,40],"vi":[580,450,480,120],"icon":"bishop-angelicWrath.png","iconVi":"bishop-angelicWrath-vi.png"},
+      {"id":"fountain","name":"Fountain of Vengeance","base":[570,400,285,100],"vi":[570,400,285,100],"icon":"bishop-fountain.png"},
+      {"id":"triumphFeather","name":"Triumph Feather","base":[900,900,450,450],"vi":[900,900,450,450],"icon":"bishop-triumphFeather.png","iconVi":"bishop-triumphFeather-vi.png","search":true},
+    ] },
+    { id: "evan", name: "Evan", src: "maplebuild", skills: [
+      {"id":"manaBurst","name":"Mana Burst","base":[367,221,365,66],"vi":[540,310,500,70],"icon":"evan-manaBurst.png","iconVi":"evan-manaBurst-vi.png"},
+      {"id":"windFlash","name":"Wind Flash","base":[1000,600,500,150],"vi":[1000,600,500,150],"icon":"evan-windFlash.png","iconVi":"evan-windFlash-vi.png"},
+      {"id":"thunderFlash","name":"Thunder Flash","base":[610,535,680,110],"vi":[650,535,700,110],"icon":"evan-thunderFlash.png","iconVi":"evan-thunderFlash-vi.png"},
+      {"id":"dragonBreath","name":"Dragon Breath","base":[642,242,641,33],"vi":[655,260,645,40],"icon":"evan-dragonBreath.png","iconVi":"evan-dragonBreath-vi.png"},
+      {"id":"earthBreath","name":"Earth Breath","base":[689,626,650,292],"vi":[690,640,650,300],"icon":"evan-earthBreath.png","iconVi":"evan-earthBreath-vi.png"},
+      {"id":"darkFog","name":"Dark Fog","base":[800,600,400,0],"vi":[800,600,400,0],"icon":"evan-darkFog.png","iconVi":null},
+    ] },
+    { id: "angelicbuster", name: "Angelic Buster", src: "gms", skills: [
+      {"id":"trinity","name":"Trinity","base":[450,320,400,70],"vi":[450,320,400,70],"icon":"angelicbuster-trinity.png","iconVi":"angelicbuster-trinity-vi.png"},
+      {"id":"celestialRoar","name":"Celestial Roar","base":[550,305,450,60],"vi":[570,310,470,65],"icon":"angelicbuster-celestialRoar.png","iconVi":"angelicbuster-celestialRoar-vi.png"},
+      {"id":"finaleRibbon","name":"Finale Ribbon","base":[860,500,430,80],"vi":[860,500,430,80],"icon":"angelicbuster-finaleRibbon.png"},
+      {"id":"supernova","name":"Supreme Supernova","base":[840,600,420,100],"vi":[840,600,420,100],"icon":"angelicbuster-supernova.png","iconVi":"angelicbuster-supernova-vi.png"},
+      {"id":"soulSeeker","name":"Soul Seeker","base":[1000,410,500,10],"vi":[1000,430,500,30],"icon":"angelicbuster-soulSeeker.png","iconVi":"angelicbuster-soulSeeker-vi.png","search":true},
+    ] },
+    { id: "lynn", name: "Lynn", src: "gms", skills: [
+      {"id":"strike","name":"Strike","base":[520,400,460,130],"vi":[540,410,480,130],"icon":"lynn-strike.png","iconVi":"lynn-strike-vi.png"},
+      {"id":"roar","name":"Roar","base":[800,600,550,150],"vi":[800,600,550,150],"icon":"lynn-roar.png"},
+      {"id":"whirlwind","name":"Whirlwind","base":[690,440,660,180],"vi":[690,440,660,180],"icon":"lynn-whirlwind.png"},
+      {"id":"sneakAttack","name":"Sneak Attack","base":[500,270,250,20],"vi":[540,310,270,40],"icon":"lynn-sneakAttack.png","iconVi":"lynn-sneakAttack-vi.png"},
+      {"id":"raid","name":"Raid","base":[750,400,650,100],"vi":[750,400,650,100],"icon":"lynn-raid.png","iconVi":"lynn-raid-vi.png"},
+      {"id":"peck","name":"Peck","base":[1000,700,500,350],"vi":[1000,700,500,350],"icon":"lynn-peck.png","iconVi":"lynn-peck-vi.png","search":true},
+    ] },
+    { id: "hayato", name: "Hayato", src: "gms", skills: [
+      {"id":"mistSlash","name":"[Shinsoku] Mist Slash IV","base":[550,414,435,153],"vi":[585,414,470,153],"icon":"hayato-mistSlash.png","iconVi":"hayato-mistSlash-vi.png"},
+      {"id":"afterimage","name":"[Shinsoku] Afterimage Slash","base":[892,255,711,78],"vi":[892,255,711,78],"icon":"hayato-afterimage.png","iconVi":"hayato-afterimage-vi.png"},
+      {"id":"crescent","name":"[Shinsoku] Crescent Moon Cut","base":[916,414,477,92],"vi":[919,414,480,92],"icon":"hayato-crescent.png","iconVi":"hayato-crescent-vi.png"},
+      {"id":"darkMoon","name":"[Battou] Dark Moon Cut","base":[879,509,635,95],"vi":[879,509,635,95],"icon":"hayato-darkMoon.png","iconVi":"hayato-darkMoon-vi.png"},
+      {"id":"fullMoon","name":"[Battou] Full Moon's Rage","base":[987,845,565,323],"vi":[987,845,565,323],"icon":"hayato-fullMoon.png","iconVi":"hayato-fullMoon-vi.png"},
+      {"id":"silentArc","name":"[Shinsoku] Silent Arc","base":[1800,900,900,450],"vi":[1800,900,900,450],"icon":"hayato-silentArc.png","iconVi":"hayato-silentArc-vi.png"},
+    ] },
+    { id: "erellight", name: "Erel Light", src: "gms", skills: [
+      {"id":"spearOfLugh","name":"Spear of Lugh","base":[432,255,420,50],"vi":[502,340,482,60],"icon":"erellight-spearOfLugh.png","iconVi":"erellight-spearOfLugh-vi.png"},
+      {"id":"furyOfRoan","name":"Fury of Roan","base":[535,288,515,55],"vi":[686,316,576,70],"icon":"erellight-furyOfRoan.png","iconVi":"erellight-furyOfRoan-vi.png"},
+      {"id":"stingOfRoan","name":"Sting of Roan","base":[535,288,515,55],"vi":[686,320,576,41],"icon":"erellight-stingOfRoan.png","iconVi":"erellight-stingOfRoan-vi.png"},
+      {"id":"impulse","name":"Impulse of Chulainn","base":[592,426,606,12],"vi":[592,426,606,12],"icon":"erellight-impulse.png"},
+      {"id":"stellarStrike","name":"Stellar Strike","base":null,"vi":[868,469,784,32],"icon":"erellight-stellarStrike.png"},
+      {"id":"sentinel","name":"Shining Sentinel","base":[1338,660,617,170],"vi":[1338,660,617,170],"icon":"erellight-sentinel.png"},
+    ] },
+  ],
+  common: [
+    {"id":"janusDawn","name":"Sol Janus: Dawn","icon":"common-janusDawn.png","tiers":[["Lv 1〜9",[560,560,280,145]],["Lv 10〜19",[510,510,255,120]],["Lv 20〜30",[470,470,235,100]]]},
+    {"id":"janusDusk","name":"Sol Janus: Dusk","icon":"common-janusDusk.png","base":[2000,1800,1000,800],"vi":[2000,1800,1000,800]},
+  ],
+};
