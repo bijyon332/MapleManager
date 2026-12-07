@@ -17,6 +17,8 @@
  *    行の確率は quanah_pot_rates.js（KMS 公式の表、Lv160 以上は％+1）。1回 20 Crystal。
  *    ゴール（bi 指定）: メイン2L（ユニーク）／メイン2L（レジェ）／有効3L（オール込み）／33%以上（メイン3L 相当、オールも同じ1%として数える）。
  *    武器・補助・エンブレムはメイン＝攻撃力%、オール＝ボスダメ%。期待回数 = 等級アップの 1/確率 の和 ＋ 1/（ゴールの等級で1回で出る確率）。
+ *    途中まで進んでいるということはないので、潜在は「ゴール」と「済」だけを入れ、済むまではレアからの満額で数える（bi 指定）。
+ *  - 入力: 表は結果だけ。行を押すとその装備の入力欄（今の★・目標の★・潜在のゴール・済）が開く（bi 決定）。
  *  - アイコン: 持ち帰る装備は Upgrade Priority と同じ maplestory.io のアイテム画像（gear_items.js の ID）、Libae は Gear タブの部位の絵。
  *  - 保存はこのブラウザ（localStorage mm-quanah-enhance）。
  * ========================================================= */
@@ -92,7 +94,7 @@ const quanahEnhance = (() => {
         owned: { qc: 0, frag: 0 }, farm: 500, unit: { pot: 20 }, sunday: false, over: {}, tableLv: LIBAE_LV,
         modes: { equip: {}, mapae: {} },
     });
-    let st = null, root = null, active = false, nextId = 1, delAsk = null;
+    let st = null, root = null, active = false, nextId = 1, delAsk = null, openRow = null;
     const openFolds = new Set();
     const fixRow = (r) => { const b = blankPot(); const o = { ...b, ...(r && typeof r === 'object' ? r : {}) }; delete o.pot; if (!TIERS.some((t) => t[0] === o.pt) && o.pt !== 'done') o.pt = 'rare'; if (o.pg && !GOAL_BY[o.pg]) o.pg = ''; return o; };
     function load() {
@@ -220,11 +222,12 @@ const quanahEnhance = (() => {
         potMemo.set(key, p);
         return p;
     }
-    // 今の等級からゴールまでの期待回数
+    // ゴールまでの期待回数（済むまではレアからの満額）
     function potCalc(slot, lv, r) {
         if (!r.pg) return { state: 'none' };
         if (r.pt === 'done') return { state: 'done' };
-        const g = GOAL_BY[r.pg], from = Math.max(0, TIERS.findIndex((t) => t[0] === r.pt));
+        // 途中まで進んでいるということはないので、済むまではレアからの満額（bi 指定）
+        const g = GOAL_BY[r.pg], from = 0;
         let rolls = 0;
         for (let i = from; i < g[2]; i++) rolls += 1 / TIER_UP[i];
         const evalTier = Math.max(from, g[2]) >= 3 ? 'legendary' : 'unique';
@@ -300,48 +303,72 @@ const quanahEnhance = (() => {
     /* ---------- 画面 ---------- */
     function rowHTML(x) {
         const c = x.c, g = x.group, id = esc(x.key), unit = x.kind === 'mapae' ? '欠片' : '';
+        const rk = `${g}:${x.key}`, open = openRow === rk;
         let name;
         if (g === 'libae') name = `<span class="qe-ico qe-ico-svg">${slotSvg(x.key)}</span><span class="font-bold">${esc(x.label)}</span><span class="qe-sub">${esc(x.en)}</span>`;
         else if (g === 'mapae') name = `<span class="qe-ico qe-ico-svg"><i data-lucide="badge" class="w-4 h-4"></i></span><span class="font-bold">Inspector's Mapae</span>`;
         else if (!x.custom) name = `${itemIcon(x.icon, x.ver)}<span class="font-bold truncate min-w-0" title="${esc(x.label)}">${esc(x.label)}</span><span class="qe-sub shrink-0">Lv${x.potLv}</span>`;
-        else name = `<span class="qe-ico"></span><input type="text" maxlength="24" value="${esc(x.r.name)}" placeholder="名前" data-qe="k-name" data-id="${id}" class="input input-xs flex-1 min-w-0" title="${esc(x.r.name)}">`;
-        const del = g === 'keep' ? (delAsk === x.key
-            ? `<span class="ml-auto flex gap-1 shrink-0"><button type="button" class="btn btn-xs btn-error" data-qe="k-del-yes" data-id="${id}">削除</button><button type="button" class="btn btn-xs btn-ghost" data-qe="k-del-no">戻す</button></span>`
-            : `<button type="button" class="btn btn-xs btn-ghost btn-square shrink-0 ml-auto text-base-content/40 qe-del" data-qe="k-del" data-id="${id}" title="この行を消す"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>`) : '';
-        const customSel = g === 'keep' && x.custom ? `<div class="qe-name qe-name2">
-                <select data-qe="k-slot" data-id="${id}" class="select select-xs w-[6rem]">${opts(OTHER_SLOTS, x.r.slot)}</select>
-                <select data-qe="k-lv" data-id="${id}" class="select select-xs w-[5rem] font-mono">${opts(LEVELS.map((l) => [l, l ? `Lv${l}` : '★なし']), x.r.lv)}</select></div>` : '';
-        // スターフォース: 今 → 目標、下に進み
+        else name = `<span class="qe-ico"></span><span class="font-bold truncate min-w-0 ${x.r.name ? '' : 'text-base-content/40'}">${esc(x.r.name || 'その他')}</span><span class="qe-sub shrink-0">${x.r.lv ? `Lv${x.r.lv}` : '★なし'}</span>`;
+        // スターフォース: 今 → 目標（文字）、下に進み
         let sf;
         if (!c.sfOk) sf = '<td class="text-base-content/40 text-[11px]">★なし</td>';
+        else if (!(c.tgt > 0)) sf = `<td><div class="qe-val qe-val-sf text-base-content/40">${c.cur}★ <span class="qe-arrow">→</span> 目標なし</div></td>`;
         else {
-            const done = c.tgt > 0 && c.cur >= c.tgt, p = c.sfAll > 0 ? 1 - c.sfLeft / c.sfAll : (c.tgt > 0 ? 1 : 0);
-            sf = `<td><div class="qe-pair"><select data-qe="cur" data-g="${g}" data-id="${id}" class="select select-xs font-mono">${starOpts(x.max, c.cur)}</select><span class="qe-arrow">→</span>
-                    <select data-qe="tgt" data-g="${g}" data-id="${id}" class="select select-xs font-mono ${c.tgt > 0 ? '' : 'text-base-content/40'}">${starOpts(x.max, c.tgt)}</select></div>
-                <div class="qe-under">${c.tgt > 0 ? `${bar(p, done)}<span class="${done ? 'text-success font-bold' : ''}">${done ? '済' : pctTxt(p)}</span>` : ''}</div></td>`;
+            const done = c.cur >= c.tgt, p = c.sfAll > 0 ? 1 - c.sfLeft / c.sfAll : 1;
+            sf = `<td><div class="qe-val qe-val-sf"><b class="${done ? 'text-success' : 'text-white'}">${c.cur}★</b> <span class="qe-arrow">→</span> ${c.tgt}★</div>
+                <div class="qe-under">${bar(p, done)}<span class="${done ? 'text-success font-bold' : ''}">${done ? '済' : pctTxt(p)}</span></div></td>`;
         }
-        // 潜在: 今の等級 → ゴール、下に1回で出る確率と期待回数
+        // 潜在: ゴールと「済」だけ。済むまではレアからの満額（bi 指定: 途中まで進んでいるということはない）
         let pot;
-        if (c.pot.state === 'off') pot = '<td class="text-base-content/40 text-[11px]">—</td>';
+        const ps = c.pot;
+        if (ps.state === 'off') pot = '<td class="text-base-content/40 text-[11px]">—</td>';
+        else if (ps.state === 'none') pot = '<td><div class="qe-val text-base-content/40">ゴールなし</div></td>';
         else {
-            const r = x.r, ps = c.pot;
+            const gl = GOAL_BY[x.r.pg][1];
             const under = ps.state === 'left' ? `<span title="ゴールの等級で1回振って届く確率">1回 ${pctFine(ps.p)}</span><span>約 ${fmt(ps.rolls)}回</span>`
-                : ps.state === 'done' ? '<span class="text-success font-bold">済</span>' : ps.state === 'na' ? '<span class="text-warning">この部位では出ない</span>' : '';
-            pot = `<td><div class="qe-pair"><select data-qe="pt" data-g="${g}" data-id="${id}" class="select select-xs ${r.pg ? '' : 'text-base-content/40'}">${opts([...TIERS, ['done', '済']], r.pt)}</select><span class="qe-arrow">→</span>
-                    <select data-qe="pg" data-g="${g}" data-id="${id}" class="select select-xs qe-goal ${r.pg ? '' : 'text-base-content/40'}">${opts([['', '—'], ...GOALS.map((x2) => [x2[0], x2[1]])], r.pg)}</select></div>
+                : ps.state === 'na' ? '<span class="text-warning">この部位では出ない</span>' : '';
+            pot = `<td><div class="qe-val">${ps.state === 'done' ? `<span class="qe-chip qe-chip-ok">済</span>` : ''}<span class="${ps.state === 'done' ? 'text-success font-bold' : 'text-white'}">${esc(gl)}</span></div>
                 <div class="qe-under">${under}</div></td>`;
         }
         const left = rowLeft(x);
         const parts = [];
         if (c.sfOk && c.tgt > c.cur) parts.push(`★ ${fmt(c.sfLeft)}`);
-        if (c.pot.state === 'left') parts.push(`潜在 ${fmt(c.pot.cost)}`);
-        const allDone = !left && ((c.sfOk && c.tgt > 0) || c.pot.state === 'done');
-        return `<tr>
-            <td><div class="qe-name">${name}${del}</div>${customSel}</td>
+        if (ps.state === 'left') parts.push(`潜在 ${fmt(ps.cost)}`);
+        const allDone = !left && ((c.sfOk && c.tgt > 0) || ps.state === 'done');
+        const row = `<tr class="qe-row ${open ? 'qe-row-open' : ''}" data-qe-row="${esc(rk)}" title="押すと今と目標を入れる欄が開きます">
+            <td><div class="qe-name"><span class="qe-caret"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>${name}</div></td>
             ${sf}${pot}
             <td class="text-right font-mono qe-num qe-total">${left > 0 ? `<b>${fmt(left)}</b>${unit ? `<span class="qe-u">${unit}</span>` : ''}${parts.length > 1 ? `<div class="qe-sub2">${parts.map((t) => `<span>${t}</span>`).join('')}</div>` : ''}`
                 : allDone ? '<span class="text-success text-[11px] font-bold">済</span>' : dash}</td>
         </tr>`;
+        return open ? row + editHTML(x) : row;
+    }
+    // 行を押すと開く入力欄: 今の★・目標の★・潜在のゴール・済
+    function editHTML(x) {
+        const c = x.c, g = x.group, id = esc(x.key), r = x.r;
+        const f = (label, body) => `<label class="qe-f"><span>${label}</span>${body}</label>`;
+        const fields = [];
+        if (g === 'keep' && x.custom) {
+            fields.push(f('名前', `<input type="text" maxlength="24" value="${esc(r.name)}" placeholder="名前" data-qe="k-name" data-id="${id}" class="input input-sm w-40">`));
+            fields.push(f('部位', `<select data-qe="k-slot" data-id="${id}" class="select select-sm w-28">${opts(OTHER_SLOTS, r.slot)}</select>`));
+            fields.push(f('Lv', `<select data-qe="k-lv" data-id="${id}" class="select select-sm w-24 font-mono">${opts(LEVELS.map((l) => [l, l ? `Lv${l}` : '★なし']), r.lv)}</select>`));
+        }
+        if (c.sfOk) {
+            const quick = [17, 22, 30].filter((s) => s <= x.max).map((s) => `<button type="button" class="btn btn-xs ${c.tgt === s ? 'btn-primary' : 'btn-ghost'}" data-qe="tgt-q" data-g="${g}" data-id="${id}" data-s="${s}">${s}★</button>`).join('');
+            fields.push(f('今の★', `<select data-qe="cur" data-g="${g}" data-id="${id}" class="select select-sm w-24 font-mono">${starOpts(x.max, c.cur)}</select>`));
+            fields.push(f('目標の★', `<span class="flex items-center gap-1"><select data-qe="tgt" data-g="${g}" data-id="${id}" class="select select-sm w-24 font-mono">${starOpts(x.max, c.tgt)}</select>${quick}</span>`));
+        }
+        if (c.pot.state !== 'off') {
+            fields.push(f('潜在のゴール', `<select data-qe="pg" data-g="${g}" data-id="${id}" class="select select-sm w-44">${opts([['', 'なし（数えない）'], ...GOALS.map((x2) => [x2[0], x2[1]])], r.pg)}</select>`));
+            fields.push(f('潜在', `<span class="flex items-center gap-2 h-8"><input type="checkbox" data-qe="pdone" data-g="${g}" data-id="${id}" class="checkbox checkbox-sm checkbox-success" ${r.pt === 'done' ? 'checked' : ''} ${r.pg ? '' : 'disabled'}><span class="text-[12px]">ゴールに届いた</span></span>`));
+        }
+        const del = g === 'keep' ? (delAsk === x.key
+            ? `<button type="button" class="btn btn-xs btn-error" data-qe="k-del-yes" data-id="${id}">削除</button><button type="button" class="btn btn-xs btn-ghost" data-qe="k-del-no">戻す</button>`
+            : `<button type="button" class="btn btn-xs btn-ghost text-base-content/60" data-qe="k-del" data-id="${id}"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>この行を消す</button>`) : '';
+        return `<tr class="qe-edit"><td colspan="4"><div class="qe-edit-in">
+            <div class="qe-fields">${fields.join('')}</div>
+            <div class="qe-edit-btns">${del}<button type="button" class="btn btn-xs" data-qe="row-close">閉じる</button></div>
+        </div></td></tr>`;
     }
     const thead = `<colgroup><col><col class="qe-c-sf"><col class="qe-c-pot"><col class="qe-c-left"></colgroup>
         <thead><tr><th>装備</th><th>スターフォース</th><th>潜在</th><th class="text-right">残り</th></tr></thead>`;
@@ -501,15 +528,16 @@ const quanahEnhance = (() => {
     }
     function onChange(el) {
         const a = el.dataset.qe, v = el.value;
-        if (a === 'cur' || a === 'tgt' || a === 'pt' || a === 'pg') {
+        if (a === 'cur' || a === 'tgt' || a === 'pdone' || a === 'pg') {
             const r = rowOf(el.dataset.g, el.dataset.id); if (!r) return;
-            if (a === 'pt' || a === 'pg') r[a] = v;
+            if (a === 'pdone') r.pt = el.checked ? 'done' : 'rare';
+            else if (a === 'pg') { r.pg = v; if (!v) r.pt = 'rare'; }
             else {
                 r[a] = Number(v) || 0;
                 // 今を目標より上にしたら目標も合わせる（目標が未設定のときはそのまま）
                 if (a === 'cur' && r.tgt > 0 && r.cur > r.tgt) r.tgt = r.cur;
             }
-        } else if (a === 'k-name') { const r = rowOf('keep', el.dataset.id); if (r) r.name = v.slice(0, 24); save(); return; }
+        } else if (a === 'k-name') { const r = rowOf('keep', el.dataset.id); if (!r) return; r.name = v.slice(0, 24); }
         else if (a === 'k-lv') { const r = rowOf('keep', el.dataset.id); if (!r) return; r.lv = Number(v) || 0; }
         else if (a === 'k-slot') { const r = rowOf('keep', el.dataset.id); if (!r) return; r.slot = v; }
         else if (a === 'mode') st.modes[el.dataset.kind][el.dataset.s] = Number(v) || 1;
@@ -531,10 +559,13 @@ const quanahEnhance = (() => {
         const a = el.dataset.qe;
         if (a === 'k-add') {
             const sel = root.querySelector('[data-qe="k-preset"]'), key = sel ? sel.value : '';
-            st.keep.push(KEEP_BY_KEY[key] ? { ...blankPot(), id: nextId++, key } : { ...blankPot(), id: nextId++, key: '', name: '', slot: 'ring', lv: 200 });
+            const nr = KEEP_BY_KEY[key] ? { ...blankPot(), id: nextId++, key } : { ...blankPot(), id: nextId++, key: '', name: '', slot: 'ring', lv: 200 };
+            st.keep.push(nr); openRow = `keep:${nr.id}`;
         } else if (a === 'k-del') delAsk = Number(el.dataset.id);
         else if (a === 'k-del-no') delAsk = null;
-        else if (a === 'k-del-yes') { st.keep = st.keep.filter((r) => String(r.id) !== String(el.dataset.id)); delAsk = null; }
+        else if (a === 'k-del-yes') { st.keep = st.keep.filter((r) => String(r.id) !== String(el.dataset.id)); delAsk = null; openRow = null; }
+        else if (a === 'tgt-q') { const r = rowOf(el.dataset.g, el.dataset.id); if (!r) return; r.tgt = Number(el.dataset.s) || 0; if (r.cur > r.tgt) r.cur = r.tgt; }
+        else if (a === 'row-close') { openRow = null; delAsk = null; mount(); return; }
         else if (a === 'over-reset') { const lv = st.tableLv; delete st.over[lv === 'mapae' ? 'mapae' : String(lv)]; }
         else if (a === 'mode-all') { const m = Number(el.dataset.m) || 1; st.modes[el.dataset.kind] = Object.fromEntries(MODE_STARS.map((s) => [s, m])); }
         else if (a === 'mode-best') { const k = el.dataset.kind; st.modes[k] = cheapestModes(k, k === 'mapae' ? MAPAE_LV : LIBAE_LV, 22); }
@@ -544,7 +575,16 @@ const quanahEnhance = (() => {
     }
     function bind(el) {
         el.addEventListener('change', (ev) => { const t = ev.target; if (active && t.dataset && t.dataset.qe) onChange(t); });
-        el.addEventListener('click', (ev) => { const t = ev.target.closest && ev.target.closest('button[data-qe]'); if (active && t && el.contains(t)) onClick(t); });
+        el.addEventListener('click', (ev) => {
+            if (!active || !ev.target.closest) return;
+            const t = ev.target.closest('button[data-qe]');
+            if (t && el.contains(t)) { onClick(t); return; }
+            // 行を押すと、その装備の今と目標を入れる欄を開く（もう一度押すと閉じる）
+            const tr = ev.target.closest('tr[data-qe-row]');
+            if (tr && el.contains(tr) && !ev.target.closest('input, select, label, a')) {
+                const k = tr.dataset.qeRow; openRow = openRow === k ? null : k; delAsk = null; mount();
+            }
+        });
         el.addEventListener('toggle', (ev) => {
             const d = ev.target; if (!active || !d.closest || !d.closest('.qe-grid')) return;
             // Libae の欄は畳むと集計から外す（bi 指定: 早々に強化が要らなくなる）
