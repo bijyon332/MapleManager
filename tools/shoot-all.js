@@ -28,6 +28,7 @@ const SHOTS = [
   ['03-quanah-pieces', 'quanah', "libaeGear.setTab('pieces')"],
   ['03-quanah-jewel', 'quanah', "libaeGear.setTab('jewel')"],
   ['03-quanah-battlesim', 'quanah', "libaeGear.setTab('battlesim')"],
+  ['03-quanah-maps', 'quanah', "libaeGear.setTab('maps')"],
   ['03-quanah-hexa', 'quanah', "libaeGear.setTab('hexa')"],
   ['03-quanah-reference', 'quanah', "libaeGear.setTab('reference')"],
   ['04-ultima', 'ultima', ''],
