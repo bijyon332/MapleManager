@@ -1,5 +1,6 @@
 # Quanah Tools の Maps（public/quanah_maps.js）のスキル範囲データとアイコンを作る。
 #   python3 tools/quanah_maps_skills.py public/assets/quanah/skills public/quanah_maps_skills.js
+# エルダファウンテン（400001064）の範囲は maplestory.io の /api/wz/GMS/270/Skill/40000.img/skill/400001064/summon/attack1/info/range。
 # 入力: /tmp/dl/msio/*.json = maplestory.io の GMS v.270 のスキルブック（/api/GMS/270/job/<職ID>/skillbook）と
 #       個別スキル（/api/GMS/270/job/skill/<スキルID>）を保存したもの。/tmp/dl/mb/icons/*.webp = maplebuild.kr の Skillicon。
 # GMS の職は lt/rb から [w, h, 前, 足元から下] を出す。レテ（GMS v.272〜で maplestory.io に未収録）とエヴァン（取得に失敗）は maplebuild.kr の値（KMS）。
@@ -79,9 +80,11 @@ for jid, jname, src, sk in JOBS:
             skills.append(e)
     out.append(dict(id=jid, name=jname, src=src, skills=skills))
 # ソル ヤヌス
-icon_gms(500001002, 'common-janusDawn'); icon_gms(500001001, 'common-janusDusk')
+icon_gms(500001002, 'common-janusDawn'); icon_gms(500001001, 'common-janusDusk'); icon_gms(400001064, 'common-erdaFountain')
 common = [dict(id='janusDawn', name='Sol Janus: Dawn', icon='common-janusDawn.png', tiers=[['Lv 1〜9', [560, 560, 280, 145]], ['Lv 10〜19', [510, 510, 255, 120]], ['Lv 20〜30', [470, 470, 235, 100]]]),
-          dict(id='janusDusk', name='Sol Janus: Dusk', icon='common-janusDusk.png', base=box(500001001, '2'), vi=box(500001001, '2'))]
+          dict(id='janusDusk', name='Sol Janus: Dusk', icon='common-janusDusk.png', base=box(500001001, '2'), vi=box(500001001, '2')),
+          # エルダファウンテン（5次の共通）: 範囲は召喚物の攻撃 summon/attack1/info/range（lt -290,-350 rb 290,120）。スキルブックの API には出ないので WZ の値を直接書く
+          dict(id='erdaFountain', name='Erda Fountain', icon='common-erdaFountain.png', base=[580, 470, 290, 120], vi=[580, 470, 290, 120])]
 js = '// tools/ で作ったデータ（Quanah Maps のスキル範囲）。[w, h, 前, 足元から下]（左向き、ゲームの px）\n'
 def jl(o): return json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 js += 'window.QUANAH_MAP_SKILLS = {\n  jobs: [\n'
