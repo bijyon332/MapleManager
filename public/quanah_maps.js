@@ -75,8 +75,8 @@ const quanahMaps = (() => {
     function rangeOf(it) {
         if (it.t === 'skill') { const s = skillOf(it.job, it.id); return s ? (useVi(s) ? s.vi : s.base) : null; }
         if (it.t === 'janusDawn') { const c = commonOf('janusDawn'); return c ? c.tiers[it.tier ?? 2][1] : null; }
-        if (it.t === 'janusDusk') { const c = commonOf('janusDusk'); return c ? c.base : null; }
-        return null;
+        const c = commonOf(it.t); // Dusk・エルダファウンテンなど、範囲が1つのもの
+        return c && c.base ? c.base : null;
     }
     function boxOf(it, r) {
         const [w, h, ox, oy] = r;
@@ -88,13 +88,13 @@ const quanahMaps = (() => {
         if (it.t === 'skill') { const s = skillOf(it.job, it.id); return s ? skName(s) : '?'; }
         if (it.t === 'char') return `${jobOf(it.job)?.name || '?'}（キャラ）`;
         if (it.t === 'janusDawn') { const c = commonOf('janusDawn'); return `${c.name}（${c.tiers[it.tier ?? 2][0]}）`; }
-        if (it.t === 'janusDusk') return commonOf('janusDusk').name;
+        if (commonOf(it.t)) return commonOf(it.t).name;
         return '蝉';
     }
     function iconOf(it) {
         if (it.t === 'skill') { const s = skillOf(it.job, it.id); return s ? `<img src="${skIcon(s)}" alt="">` : ''; }
         if (it.t === 'char') return `<img src="assets/${CHAR_ICON[it.job]}/CharacterIcon.png" alt="" class="qm-ci">`;
-        if (it.t === 'janusDawn' || it.t === 'janusDusk') return `<img src="${iconSrc(commonOf(it.t).icon)}" alt="">`;
+        if (commonOf(it.t)) return `<img src="${iconSrc(commonOf(it.t).icon)}" alt="">`;
         return SEMI_IMG;
     }
     // 選んでいる道具を、置いたときの形にする
@@ -174,7 +174,8 @@ const quanahMaps = (() => {
                     ${j ? `<div class="qm-tools">${tools}</div>` : ''}
                 </div>`;
         }).join('');
-        const dawn = commonOf('janusDawn'), dusk = commonOf('janusDusk');
+        const dawn = commonOf('janusDawn');
+        const others = DATA().common.filter((c) => c.base); // Dusk・エルダファウンテン
         const seg = (key, val, label) => `<button type="button" class="btn btn-xs join-item ${st[key] === val ? 'btn-active btn-primary' : ''}" data-qm="${key}" data-v="${val}">${label}</button>`;
         return `<div class="mm-face">
             <section class="mm-sec">
@@ -190,7 +191,7 @@ const quanahMaps = (() => {
                 <div class="mm-sec-h"><h3>共通</h3></div>
                 <div class="qm-tools">
                     ${dawn ? toolBtn({ t: 'janusDawn' }, `<img src="${iconSrc(dawn.icon)}" alt="">`, `${dawn.name}（設置）`, COMMON_COLOR) : ''}
-                    ${dusk ? toolBtn({ t: 'janusDusk' }, `<img src="${iconSrc(dusk.icon)}" alt="">`, dusk.name, COMMON_COLOR) : ''}
+                    ${others.map((c) => toolBtn({ t: c.id }, `<img src="${iconSrc(c.icon)}" alt="">`, c.name, COMMON_COLOR)).join('')}
                     ${toolBtn({ t: 'semi' }, SEMI_IMG, '蝉（はしごで拾う人）', COMMON_COLOR)}
                 </div>
                 ${dawn ? `<div class="flex items-center gap-2"><span class="lg-k w-10">Dawn</span><div class="join">${dawn.tiers.map((t, i) => `<button type="button" class="btn btn-xs join-item ${st.dawnTier === i ? 'btn-active btn-primary' : ''}" data-qm="dawnTier" data-v="${i}">${t[0]}</button>`).join('')}</div></div>` : ''}
