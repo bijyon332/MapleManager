@@ -109,7 +109,7 @@ const quanahEnhance = (() => {
     });
     let st = null, root = null, active = false, nextId = 1, delAsk = null, openRow = null;
     const openFolds = new Set();
-    const fixRow = (r) => { const b = blankPot(); const o = { ...b, ...(r && typeof r === 'object' ? r : {}) }; delete o.pot; if (!TIERS.some((t) => t[0] === o.pt) && o.pt !== 'done') o.pt = 'rare'; if (o.pg && !GOAL_BY[o.pg]) o.pg = ''; return o; };
+    const fixRow = (r) => { const b = blankPot(); const o = { ...b, ...(r && typeof r === 'object' ? r : {}) }; delete o.pot; if (o.modes && typeof o.modes !== 'object') delete o.modes; if (!TIERS.some((t) => t[0] === o.pt) && o.pt !== 'done') o.pt = 'rare'; if (o.pg && !GOAL_BY[o.pg]) o.pg = ''; return o; };
     function load() {
         if (st) return st;
         let s = null;
@@ -121,7 +121,7 @@ const quanahEnhance = (() => {
         st.owned = { ...b.owned, ...(st.owned || {}) };
         st.modes = { equip: { ...((st.modes || {}).equip || {}) }, mapae: { ...((st.modes || {}).mapae || {}) } };
         if (!st.over || typeof st.over !== 'object') st.over = {};
-        st.mapae = { cur: Number((st.mapae || {}).cur) || 0, tgt: Number((st.mapae || {}).tgt) || 0 };
+        st.mapae = { cur: Number((st.mapae || {}).cur) || 0, tgt: Number((st.mapae || {}).tgt) || 0, ...((st.mapae || {}).modes && typeof st.mapae.modes === 'object' ? { modes: st.mapae.modes } : {}) };
         if (!Array.isArray(st.keep)) st.keep = [];
         st.keep = st.keep.map((r) => ({ ...fixRow(r), id: r.id, key: r.key || '', name: r.name || '', lv: Number(r.lv) || 0, slot: r.slot || 'ring' }));
         // 持ち帰る装備は最初に一式を並べる（bi 指定）。消した行は戻さない
@@ -151,7 +151,8 @@ const quanahEnhance = (() => {
         const o = st.over[overKey(kind, lv)];
         return o && Number(o[s]) > 0 ? Number(o[s]) : formulaCost(kind, lv, s);
     }
-    const modeOf = (kind, s) => (MODES[s] ? Math.min(4, Math.max(1, Number(st.modes[kind][s]) || 1)) : 1);
+    // ms: 強化モードの組み合わせ（装備ごとに変えていればその行の分、なければ共通の設定）
+    const modeOf = (kind, s, ms = st.modes[kind]) => (MODES[s] ? Math.min(4, Math.max(1, Number((ms || {})[s]) || 1)) : 1);
     // その★の1回: 成功・維持・破壊（スターキャッチ ×1.05 とサンデーの破壊30%減を入れたもの）と値段
     function step(kind, lv, s, mode = modeOf(kind, s)) {
         let ps, pb, mult = 1;
@@ -165,14 +166,14 @@ const quanahEnhance = (() => {
     }
     // from★ → to★ の期待値（値段・破壊回数）。設定が変わるたびに作り直すのでメモ化する。
     const memo = new Map();
-    const stateKey = (kind, lv) => `${st.sunday ? 1 : 0}|${JSON.stringify(st.over[overKey(kind, lv)] || {})}|${JSON.stringify(st.modes[kind])}`;
-    function expected(kind, lv, from, to) {
+    const stateKey = (kind, lv, ms) => `${st.sunday ? 1 : 0}|${JSON.stringify(st.over[overKey(kind, lv)] || {})}|${MODE_STARS.map((s) => modeOf(kind, s, ms)).join('')}`;
+    function expected(kind, lv, from, to, ms = st.modes[kind]) {
         if (to <= from) return { cost: 0, booms: 0 };
-        const key = `${kind}|${lv}|${from}|${to}|${stateKey(kind, lv)}`;
+        const key = `${kind}|${lv}|${from}|${to}|${stateKey(kind, lv, ms)}`;
         if (memo.has(key)) return memo.get(key);
         const E = new Float64Array(to + 1), B = new Float64Array(to + 1);
         const steps = [];
-        for (let s = 0; s < to; s++) steps.push(step(kind, lv, s));
+        for (let s = 0; s < to; s++) steps.push(step(kind, lv, s, modeOf(kind, s, ms)));
         for (let it = 0; it < 5000; it++) {
             let diff = 0;
             for (let s = to - 1; s >= 0; s--) {
@@ -262,8 +263,9 @@ const quanahEnhance = (() => {
     function rowCalc(x) {
         const r = x.r, sfOk = x.lv > 0 && x.max > 0;
         const cur = sfOk ? Math.min(r.cur || 0, x.max) : 0, tgt = sfOk ? Math.min(r.tgt || 0, x.max) : 0;
-        const left = sfOk ? expected(x.kind, x.lv, cur, tgt) : { cost: 0, booms: 0 };
-        const all = sfOk && tgt > 0 ? expected(x.kind, x.lv, 0, tgt) : { cost: 0, booms: 0 };
+        const ms = r.modes || st.modes[x.kind];
+        const left = sfOk ? expected(x.kind, x.lv, cur, tgt, ms) : { cost: 0, booms: 0 };
+        const all = sfOk && tgt > 0 ? expected(x.kind, x.lv, 0, tgt, ms) : { cost: 0, booms: 0 };
         const pot = x.potSlot ? potCalc(x.potSlot, x.potLv || x.lv, r) : { state: 'off' };
         // 全体（★は 0★、潜在はレアから）のコスト。済んだ割合 = 1 − 残り ÷ 全体
         const potFull = pot.state === 'left' || pot.state === 'done' ? potCalc(x.potSlot, x.potLv || x.lv, { pt: 'rare', pg: r.pg }) : null;
@@ -335,7 +337,8 @@ const quanahEnhance = (() => {
         else if (!(c.tgt > 0)) sf = `<td><div class="qe-val qe-val-sf text-base-content/40">${c.cur}★ <span class="qe-arrow">→</span> 目標なし</div></td>`;
         else {
             const done = c.cur >= c.tgt, p = c.sfAll > 0 ? 1 - c.sfLeft / c.sfAll : 1;
-            sf = `<td><div class="qe-val qe-val-sf"><b class="${done ? 'text-success' : 'text-white'}">${c.cur}★</b> <span class="qe-arrow">→</span> ${c.tgt}★</div>
+            const own = x.r.modes ? `<span class="qe-chip qe-chip-own" title="この装備だけの破壊防止: ${esc(modeSummary(x.kind, x.r.modes))}">個別</span>` : '';
+            sf = `<td><div class="qe-val qe-val-sf"><b class="${done ? 'text-success' : 'text-white'}">${c.cur}★</b> <span class="qe-arrow">→</span> ${c.tgt}★${own}</div>
                 <div class="qe-under">${bar(p, done)}<span class="${done ? 'text-success font-bold' : ''}">${done ? '済' : pctTxt(p)}</span></div></td>`;
         }
         // 潜在: ゴールと「済」だけ。済むまではレアからの満額（bi 指定: 途中まで進んでいるということはない）
@@ -378,6 +381,17 @@ const quanahEnhance = (() => {
             fields.push(f('今の★', `<select data-qe="cur" data-g="${g}" data-id="${id}" class="select select-sm w-24 font-mono">${starOpts(x.max, c.cur)}</select>`));
             fields.push(f('目標の★', `<span class="flex items-center gap-1"><select data-qe="tgt" data-g="${g}" data-id="${id}" class="select select-sm w-24 font-mono">${starOpts(x.max, c.tgt)}</select>${quick}</span>`));
         }
+        let modes = '';
+        if (c.sfOk && c.tgt > 15) {
+            const own = !!r.modes, ms = r.modes || st.modes[x.kind];
+            const cells = MODE_STARS.filter((s) => s < x.max).map((s) => {
+                const m = modeOf(x.kind, s, ms), use = s >= c.cur && s < c.tgt, p = step(x.kind, x.lv, s, m);
+                return `<label class="qe-f qe-mstar ${use ? '' : 'qe-off'}"><span>${s}→${s + 1}★</span><select data-qe="rmode" data-g="${g}" data-id="${id}" data-s="${s}" class="select select-xs w-full ${m > 1 ? 'qe-on' : ''}">${[1, 2, 3, 4].map((k) => `<option value="${k}" ${k === m ? 'selected' : ''}>${MODE_LABEL[k - 1]}</option>`).join('')}</select><em>${p.boom ? `破壊 ${(p.boom * 100).toFixed(1)}%` : '破壊なし'}</em></label>`;
+            }).join('');
+            modes = `<div class="qe-mrow"><div class="qe-mhead"><span>破壊防止</span><em>${own ? 'この装備だけ' : '共通の設定（変えるとこの装備だけになる）'}</em>
+                    <span class="ml-auto flex gap-1"><button type="button" class="btn btn-xs btn-ghost" data-qe="rmode-best" data-g="${g}" data-id="${id}" title="0★→目標の期待値が一番安くなる組み合わせ">最安</button><button type="button" class="btn btn-xs btn-ghost" data-qe="rmode-all" data-g="${g}" data-id="${id}" data-m="4">全部 防止</button>${own ? `<button type="button" class="btn btn-xs btn-ghost" data-qe="rmode-reset" data-g="${g}" data-id="${id}">共通に戻す</button>` : ''}</span></div>
+                <div class="qe-mcells">${cells}</div></div>`;
+        }
         if (c.pot.state !== 'off') {
             fields.push(f('潜在のゴール', `<select data-qe="pg" data-g="${g}" data-id="${id}" class="select select-sm w-44">${opts([['', 'なし（数えない）'], ...goalsFor(x.potSlot).map((x2) => [x2[0], goalName(x.potSlot, x2[0])]), ...(goalsFor(x.potSlot).some((x2) => x2[0] === r.pg) || !r.pg ? [] : [[r.pg, goalName(x.potSlot, r.pg)]])], r.pg)}</select>`));
             fields.push(f('潜在', `<span class="flex items-center gap-2 h-8"><input type="checkbox" data-qe="pdone" data-g="${g}" data-id="${id}" class="checkbox checkbox-sm checkbox-success" ${r.pt === 'done' ? 'checked' : ''} ${r.pg ? '' : 'disabled'}><span class="text-[12px]">ゴールに届いた</span></span>`));
@@ -386,7 +400,7 @@ const quanahEnhance = (() => {
             ? `<button type="button" class="btn btn-xs btn-error" data-qe="k-del-yes" data-id="${id}">削除</button><button type="button" class="btn btn-xs btn-ghost" data-qe="k-del-no">戻す</button>`
             : `<button type="button" class="btn btn-xs btn-ghost text-base-content/60" data-qe="k-del" data-id="${id}"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>この行を消す</button>`) : '';
         return `<tr class="qe-edit"><td colspan="4"><div class="qe-edit-in">
-            <div class="qe-fields">${fields.join('')}</div>
+            <div class="qe-fields">${fields.join('')}</div>${modes}
             <div class="qe-edit-btns">${del}<button type="button" class="btn btn-xs" data-qe="row-close">閉じる</button></div>
         </div></td></tr>`;
     }
@@ -395,8 +409,8 @@ const quanahEnhance = (() => {
     const tableHTML = (rows) => `<div class="overflow-x-auto"><table class="table table-xs qe-table qe-rows">${thead}<tbody>${rows.map(rowHTML).join('')}</tbody></table></div>`;
 
     const MODE_LABEL = ['標準', 'M2', 'M3', '防止'];
-    function modeSummary(kind) {
-        const ms = MODE_STARS.map((s) => modeOf(kind, s));
+    function modeSummary(kind, mset) {
+        const ms = MODE_STARS.map((s) => modeOf(kind, s, mset));
         if (ms.every((m) => m === 1)) return 'なし';
         if (ms.every((m) => m === 4)) return '全部 防止';
         const runs = [];
@@ -520,7 +534,7 @@ const quanahEnhance = (() => {
                     ${tableHTML(mp)}
                 </section>
                 <section class="mm-sec">
-                    <div class="mm-sec-h"><h3>破壊防止</h3><span>15〜21★の強化モード</span><em>装備 ${esc(modeSummary('equip'))}・Mapae ${esc(modeSummary('mapae'))}</em></div>
+                    <div class="mm-sec-h"><h3>破壊防止</h3><span>15〜21★の強化モード・装備ごとに変えていない行に使う</span><em>装備 ${esc(modeSummary('equip'))}・Mapae ${esc(modeSummary('mapae'))}</em></div>
                     ${modesHTML()}
                 </section>
                 ${fold('price', '★1回の値段と期待値', `Libae は Lv${LIBAE_LV}・式は masonym.dev`, priceTableHTML())}
@@ -561,6 +575,11 @@ const quanahEnhance = (() => {
         else if (a === 'k-lv') { const r = rowOf('keep', el.dataset.id); if (!r) return; r.lv = Number(v) || 0; }
         else if (a === 'k-slot') { const r = rowOf('keep', el.dataset.id); if (!r) return; r.slot = v; }
         else if (a === 'mode') st.modes[el.dataset.kind][el.dataset.s] = Number(v) || 1;
+        else if (a === 'rmode') {
+            const r = rowOf(el.dataset.g, el.dataset.id); if (!r) return;
+            const kind = el.dataset.g === 'mapae' ? 'mapae' : 'equip';
+            r.modes = { ...Object.fromEntries(MODE_STARS.map((s2) => [s2, modeOf(kind, s2, r.modes || st.modes[kind])])), [el.dataset.s]: Number(v) || 1 };
+        }
         else if (a === 'own-qc') st.owned.qc = Math.max(0, Number(v) || 0);
         else if (a === 'own-frag') st.owned.frag = Math.max(0, Number(v) || 0);
         else if (a === 'farm') st.farm = Number(v) || 500;
@@ -588,6 +607,13 @@ const quanahEnhance = (() => {
         else if (a === 'row-close') { openRow = null; delAsk = null; mount(); return; }
         else if (a === 'over-reset') { const lv = st.tableLv; delete st.over[lv === 'mapae' ? 'mapae' : String(lv)]; }
         else if (a === 'mode-all') { const m = Number(el.dataset.m) || 1; st.modes[el.dataset.kind] = Object.fromEntries(MODE_STARS.map((s) => [s, m])); }
+        else if (a === 'rmode-reset' || a === 'rmode-all' || a === 'rmode-best') {
+            const r = rowOf(el.dataset.g, el.dataset.id); if (!r) return;
+            const x = allRows().find((y) => y.r === r); if (!x) return;
+            if (a === 'rmode-reset') delete r.modes;
+            else if (a === 'rmode-all') r.modes = Object.fromEntries(MODE_STARS.map((s2) => [s2, 4]));
+            else r.modes = cheapestModes(x.kind, x.lv, Math.max(16, x.c.tgt || 22));
+        }
         else if (a === 'mode-best') { const k = el.dataset.kind; st.modes[k] = cheapestModes(k, k === 'mapae' ? MAPAE_LV : LIBAE_LV, 22); }
         else if (a === 'to-jewel') { if (typeof libaeGear !== 'undefined') libaeGear.setTab('jewel'); return; }
         else return;
