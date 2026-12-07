@@ -927,6 +927,34 @@ header .tabs-box > .tab-active svg { color: #a5b4fc; }
 .qh-grid { display: grid; gap: 12px; align-items: start; }
 @media (min-width: 1280px) { .qh-grid { grid-template-columns: minmax(0, 1fr) 420px; } .qh-side { position: sticky; top: 0; } }
 @media (min-width: 1536px) { .qh-grid { grid-template-columns: minmax(0, 1fr) 460px; } }
+/* Quanah Tools の Enhance（quanah_enhance.js）。装備1つ＝1行の表と、右に残り・手持ち・進み */
+.qe-grid { display: grid; gap: 16px; align-items: start; }
+.qe-side { order: -1; }
+@media (min-width: 1440px) { .qe-grid { grid-template-columns: minmax(0, 1fr) 400px; } .qe-side { order: 0; position: sticky; top: 0; } }
+@media (min-width: 768px) and (max-width: 1439.98px) {
+    .qe-side > .mm-face { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qe-side > .mm-face > :nth-child(2) { border-top: none; }
+    .qe-side > .mm-face > :nth-child(even) { border-left: 1px solid #1e293b; }
+}
+.qe-rows { table-layout: fixed; min-width: 680px; }
+.qe-rows .qe-c-star { width: 84px; } .qe-rows .qe-c-prog { width: 104px; } .qe-rows .qe-c-pot { width: 124px; } .qe-rows .qe-c-left { width: 150px; }
+.qe-table th { font-size: 11px; font-weight: 700; color: #64748b; white-space: nowrap; }
+.qe-table td { vertical-align: middle; padding-top: 5px; padding-bottom: 5px; }
+.qe-table tbody tr + tr td { border-top: 1px solid #1e293b; }
+.qe-table :where(thead, tbody) tr { border-bottom: none; }
+.qe-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.qe-name:has(input) { align-items: center; }
+.qe-sub { font-size: 11px; color: #64748b; }
+.qe-sub2 { font-size: 10px; color: #64748b; font-weight: 400; line-height: 1.35; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 8px; white-space: nowrap; }
+.qe-num { white-space: nowrap; }
+.qe-num b { font-size: 13px; }
+.qe-u { font-size: 10px; color: #94a3b8; margin-left: 3px; }
+.qe-total b { color: #fcd34d; }
+.qe-prog > * { vertical-align: middle; }
+.qe-prog .qe-bar { display: inline-flex; width: calc(100% - 2.6rem); margin-right: 6px; }
+.qe-bar { height: 6px; flex: 1; border-radius: 9999px; background: #1e293b; overflow: hidden; display: flex; }
+.qe-bar > div { height: 100%; background: var(--color-primary); }
+.qe-price td, .qe-price th { padding-top: 3px; padding-bottom: 3px; }
 .qh-tiers { display: grid; gap: 8px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 @media (max-width: 639px) { .qh-tiers { grid-template-columns: minmax(0, 1fr); } }
 .qh-tier { padding: 0; }
