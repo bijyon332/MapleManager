@@ -66,5 +66,6 @@ window.QUANAH_MAP_SKILLS = {
   common: [
     {"id":"janusDawn","name":"Sol Janus: Dawn","icon":"common-janusDawn.png","tiers":[["Lv 1〜9",[560,560,280,145]],["Lv 10〜19",[510,510,255,120]],["Lv 20〜30",[470,470,235,100]]]},
     {"id":"janusDusk","name":"Sol Janus: Dusk","icon":"common-janusDusk.png","base":[2000,1800,1000,800],"vi":[2000,1800,1000,800]},
+    {"id":"erdaFountain","name":"Erda Fountain","icon":"common-erdaFountain.png","base":[580,470,290,120],"vi":[580,470,290,120]},
   ],
 };
