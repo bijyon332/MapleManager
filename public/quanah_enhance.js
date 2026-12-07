@@ -15,8 +15,9 @@
  *    残りはその★から目標★までの期待値。進みは「ゴールまでの全体（★は0★から、潜在はレアから）の期待値のうち、今の所までで済んだ割合」。
  *  - 潜在: ブライトキューブと同じレート（bi 指定）。等級アップ レア→エピック 15%・エピック→ユニーク 3.5%・ユニーク→レジェ 1.4%、
  *    行の確率は quanah_pot_rates.js（KMS 公式の表、Lv160 以上は％+1）。1回 20 Crystal。
- *    ゴール（bi 指定）: メイン2L（ユニーク）／メイン2L（レジェ）／有効3L（オール込み）／33%以上（メイン3L 相当、オールも同じ1%として数える）。
- *    武器・補助・エンブレムはメイン＝攻撃力%、オール＝ボスダメ%。期待回数 = 等級アップの 1/確率 の和 ＋ 1/（ゴールの等級で1回で出る確率）。
+ *    ゴール（bi 指定）: メイン2L（ユニーク）／メイン2L（レジェ）／3L（オール含み）／33%以上（メイン3L 相当、オールも同じ1%として数える）。
+ *    行の顔ぶれは Upgrade Priority と同じ（bi 指定）: 武器・補助はメイン＝攻撃力%、オール＝ボスダメ%（ボスは3行そろわない）、
+ *    エンブレムは攻撃力%だけ（ボスなし。攻撃3L と 33%以上は同じなので 33%以上は出さない）。期待回数 = 等級アップの 1/確率 の和 ＋ 1/（ゴールの等級で1回で出る確率）。
  *    途中まで進んでいるということはないので、潜在は「ゴール」と「済」だけを入れ、済むまではレアからの満額で数える（bi 指定）。
  *  - 入力: 表は結果だけ。行を押すとその装備の入力欄（今の★・目標の★・潜在のゴール・済）が開く（bi 決定）。
  *  - アイコン: 持ち帰る装備は Upgrade Priority と同じ maplestory.io のアイテム画像（gear_items.js の ID）、Libae は Gear タブの部位の絵。
@@ -43,7 +44,7 @@ const quanahEnhance = (() => {
         { key: 'terror', name: 'Endless Terror', lv: 200, pot: 'ring', id: 1113306 },
         { key: 'dreamy', name: 'Dreamy Belt', lv: 200, pot: 'belt', id: 1132308 },
         { key: 'mitra', name: "Mitra's Rage", lv: 200, pot: 'emblem', sf: false, id: 1190555, ver: 270 },
-        { key: 'tc', name: 'Total Control', lv: 200, pot: 'heart', sf: false, id: 1672095 },
+        { key: 'tc', name: 'Total Control', lv: 200, pot: 'heart', id: 1672095 },
         { key: 'et-hat', name: 'Eternal Hat', lv: 250, pot: 'hat', id: 1005980 },
         { key: 'et-top', name: 'Eternal Top', lv: 250, pot: 'top', id: 1042433 },
         { key: 'et-bottom', name: 'Eternal Bottom', lv: 250, pot: 'bottom', id: 1062285 },
@@ -85,6 +86,18 @@ const quanahEnhance = (() => {
     const GOALS = [['u2', 'メイン2L・ユニ', 2], ['l2', 'メイン2L・レジェ', 3], ['l3', '有効3L・オール可', 3], ['l33', '33%以上', 3]];
     const GOAL_BY = Object.fromEntries(GOALS.map((g) => [g[0], g]));
     const WEAPONISH = new Set(['weapon', 'secondary', 'emblem']);
+    // ゴールの名前は Upgrade Priority の潜在の数え方に合わせて部位ごとに変える（bi 指定）。
+    // 武器・補助はメイン＝攻撃%・オール＝ボス、エンブレムはボスが出ないので攻撃%だけ。
+    const goalName = (slot, id) => {
+        const w = slot === 'weapon' || slot === 'secondary', e = slot === 'emblem', m = w || e ? '攻撃' : 'メイン';
+        return {
+            u2: `${m}2L・ユニ`, l2: `${m}2L・レジェ`,
+            l3: e ? '攻撃3L' : w ? '3L（ボス含み）' : '3L（オール含み）',
+            l33: w || e ? '攻撃33%以上' : '33%以上',
+        }[id] || '';
+    };
+    // エンブレムは攻撃%しか数えないので、Lv200 では攻撃3L＝攻撃33%以上（13+10+10）。同じものは1つにする
+    const goalsFor = (slot) => (slot === 'emblem' ? GOALS.filter((g) => g[0] !== 'l33') : GOALS);
 
     /* ---------- 保存 ---------- */
     const blankPot = () => ({ cur: 0, tgt: 0, pt: 'rare', pg: '' });
@@ -217,8 +230,15 @@ const quanahEnhance = (() => {
             const sum = (weap ? main : use).reduce((t, x) => t + x.v, 0);
             return sum >= thr;
         };
-        let p = 0;
-        for (const a of lines[0]) for (const b of lines[1]) for (const c of lines[2]) if (ok([a, b, c])) p += a.p * b.p * c.p;
+        // ボスは3行そろわない（Upgrade Priority と同じ）。その分を除いて割り直す
+        let p = 0, kept = 0;
+        for (const a of lines[0]) for (const b of lines[1]) for (const c of lines[2]) {
+            if (weap && [a, b, c].filter((x) => x.k === 'all').length > 2) continue;
+            const q = a.p * b.p * c.p;
+            kept += q;
+            if (ok([a, b, c])) p += q;
+        }
+        p = kept > 0 ? p / kept : 0;
         potMemo.set(key, p);
         return p;
     }
@@ -324,7 +344,7 @@ const quanahEnhance = (() => {
         if (ps.state === 'off') pot = '<td class="text-base-content/40 text-[11px]">—</td>';
         else if (ps.state === 'none') pot = '<td><div class="qe-val text-base-content/40">ゴールなし</div></td>';
         else {
-            const gl = GOAL_BY[x.r.pg][1];
+            const gl = goalName(x.potSlot, x.r.pg);
             const under = ps.state === 'left' ? `<span title="ゴールの等級で1回振って届く確率">1回 ${pctFine(ps.p)}</span><span>約 ${fmt(ps.rolls)}回</span>`
                 : ps.state === 'na' ? '<span class="text-warning">この部位では出ない</span>' : '';
             pot = `<td><div class="qe-val">${ps.state === 'done' ? `<span class="qe-chip qe-chip-ok">済</span>` : ''}<span class="${ps.state === 'done' ? 'text-success font-bold' : 'text-white'}">${esc(gl)}</span></div>
@@ -359,7 +379,7 @@ const quanahEnhance = (() => {
             fields.push(f('目標の★', `<span class="flex items-center gap-1"><select data-qe="tgt" data-g="${g}" data-id="${id}" class="select select-sm w-24 font-mono">${starOpts(x.max, c.tgt)}</select>${quick}</span>`));
         }
         if (c.pot.state !== 'off') {
-            fields.push(f('潜在のゴール', `<select data-qe="pg" data-g="${g}" data-id="${id}" class="select select-sm w-44">${opts([['', 'なし（数えない）'], ...GOALS.map((x2) => [x2[0], x2[1]])], r.pg)}</select>`));
+            fields.push(f('潜在のゴール', `<select data-qe="pg" data-g="${g}" data-id="${id}" class="select select-sm w-44">${opts([['', 'なし（数えない）'], ...goalsFor(x.potSlot).map((x2) => [x2[0], goalName(x.potSlot, x2[0])]), ...(goalsFor(x.potSlot).some((x2) => x2[0] === r.pg) || !r.pg ? [] : [[r.pg, goalName(x.potSlot, r.pg)]])], r.pg)}</select>`));
             fields.push(f('潜在', `<span class="flex items-center gap-2 h-8"><input type="checkbox" data-qe="pdone" data-g="${g}" data-id="${id}" class="checkbox checkbox-sm checkbox-success" ${r.pt === 'done' ? 'checked' : ''} ${r.pg ? '' : 'disabled'}><span class="text-[12px]">ゴールに届いた</span></span>`));
         }
         const del = g === 'keep' ? (delAsk === x.key
