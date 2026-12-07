@@ -44,6 +44,8 @@ const quanahEnhance = (() => {
         { key: 'terror', name: 'Endless Terror', lv: 200, pot: 'ring', id: 1113306 },
         { key: 'dreamy', name: 'Dreamy Belt', lv: 200, pot: 'belt', id: 1132308 },
         { key: 'mitra', name: "Mitra's Rage", lv: 200, pot: 'emblem', sf: false, id: 1190555, ver: 270 },
+        // 補助武器（bi 指定）は職ごとに違うので名前は「補助武器」、★なし。Lv は入力欄で選ぶ（潜在の％が Lv160 から +1）
+        { key: 'secondary', name: '補助武器', lv: 100, lvPick: [100, 140, 160, 200], pot: 'secondary', sf: false },
         { key: 'tc', name: 'Total Control', lv: 200, pot: 'heart', id: 1672095 },
         { key: 'et-hat', name: 'Eternal Hat', lv: 250, pot: 'hat', id: 1005980 },
         { key: 'et-top', name: 'Eternal Top', lv: 250, pot: 'top', id: 1042433 },
@@ -127,7 +129,13 @@ const quanahEnhance = (() => {
         // 持ち帰る装備は最初に一式を並べる（bi 指定）。消した行は戻さない
         if (!st.keepSeeded) {
             st.keep = KEEP_ITEMS.map((k, i) => ({ ...blankPot(), id: i + 1, key: k.key })).concat(st.keep.filter((r) => !r.key).map((r, i) => ({ ...r, id: KEEP_ITEMS.length + i + 1 })));
-            st.keepSeeded = true;
+            st.keepSeeded = true; st.seedSub = true;
+        }
+        // 補助武器は後から足した（bi 指定）。前から使っている人にも1回だけ足す
+        if (!st.seedSub) {
+            const top = st.keep.reduce((a, r) => Math.max(a, r.id || 0), 0);
+            if (!st.keep.some((r) => r.key === 'secondary')) st.keep.push({ ...blankPot(), id: top + 1, key: 'secondary', lv: 100 });
+            st.seedSub = true;
         }
         nextId = st.keep.reduce((a, r) => Math.max(a, r.id || 0), 0) + 1;
         return st;
@@ -135,7 +143,7 @@ const quanahEnhance = (() => {
     function save() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) { /* 何もしない */ } }
     const keepInfo = (r) => {
         const k = KEEP_BY_KEY[r.key];
-        return k ? { name: k.name, lv: k.lv, pot: k.pot, sf: k.sf !== false, id: k.id, ver: k.ver }
+        return k ? { name: k.name, lv: k.lvPick && k.lvPick.includes(Number(r.lv)) ? Number(r.lv) : k.lv, pot: k.pot, sf: k.sf !== false, id: k.id, ver: k.ver }
             : { name: r.name || 'その他', lv: Number(r.lv) || 0, pot: r.slot || 'ring', sf: (Number(r.lv) || 0) > 0, id: 0 };
     };
 
@@ -329,7 +337,7 @@ const quanahEnhance = (() => {
         let name;
         if (g === 'libae') name = `<span class="qe-ico qe-ico-svg">${slotSvg(x.key)}</span><span class="font-bold">${esc(x.label)}</span><span class="qe-sub">${esc(x.en)}</span>`;
         else if (g === 'mapae') name = `<span class="qe-ico qe-ico-svg"><i data-lucide="badge" class="w-4 h-4"></i></span><span class="font-bold">Inspector's Mapae</span>`;
-        else if (!x.custom) name = `${itemIcon(x.icon, x.ver)}<span class="font-bold truncate min-w-0" title="${esc(x.label)}">${esc(x.label)}</span><span class="qe-sub shrink-0">Lv${x.potLv}</span>`;
+        else if (!x.custom) name = `${x.icon ? itemIcon(x.icon, x.ver) : '<span class="qe-ico qe-ico-svg"><i data-lucide="shield" class="w-4 h-4"></i></span>'}<span class="font-bold truncate min-w-0" title="${esc(x.label)}">${esc(x.label)}</span><span class="qe-sub shrink-0">Lv${x.potLv}</span>`;
         else name = `<span class="qe-ico"></span><span class="font-bold truncate min-w-0 ${x.r.name ? '' : 'text-base-content/40'}">${esc(x.r.name || 'その他')}</span><span class="qe-sub shrink-0">${x.r.lv ? `Lv${x.r.lv}` : '★なし'}</span>`;
         // スターフォース: 今 → 目標（文字）、下に進み
         let sf;
@@ -371,6 +379,8 @@ const quanahEnhance = (() => {
         const c = x.c, g = x.group, id = esc(x.key), r = x.r;
         const f = (label, body) => `<label class="qe-f"><span>${label}</span>${body}</label>`;
         const fields = [];
+        const pick = g === 'keep' && KEEP_BY_KEY[r.key] && KEEP_BY_KEY[r.key].lvPick;
+        if (pick) fields.push(f('Lv', `<select data-qe="k-lv" data-id="${id}" class="select select-sm w-24 font-mono">${opts(pick.map((l) => [l, `Lv${l}`]), x.potLv)}</select>`));
         if (g === 'keep' && x.custom) {
             fields.push(f('名前', `<input type="text" maxlength="24" value="${esc(r.name)}" placeholder="名前" data-qe="k-name" data-id="${id}" class="input input-sm w-40">`));
             fields.push(f('部位', `<select data-qe="k-slot" data-id="${id}" class="select select-sm w-28">${opts(OTHER_SLOTS, r.slot)}</select>`));
