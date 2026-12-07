@@ -12,7 +12,7 @@
  *    確率は通常のスターフォース（スターキャッチ込みで成功率×1.05、破壊後は 12/15/17/19/20★に戻る）。
  *    15〜21★は破壊防止の強化モード（Mode 1〜4、値段の倍率と成功・破壊率が変わる。masonym.dev の表）を★ごとに選ぶ（bi 指定）。
  *    サンデーの「破壊率30%減」（21★まで）は選べる。30%割引は Crystal に効かないので無し。値段は★ごとに上書きできる。
- *    残りはその★から目標★までの期待値。進みは「0★から目標までの期待値のうち、今の★までで済んだ割合」。
+ *    残りはその★から目標★までの期待値。進みは「ゴールまでの全体（★は0★から、潜在はレアから）の期待値のうち、今の所までで済んだ割合」。
  *  - 潜在: ブライトキューブと同じレート（bi 指定）。等級アップ レア→エピック 15%・エピック→ユニーク 3.5%・ユニーク→レジェ 1.4%、
  *    行の確率は quanah_pot_rates.js（KMS 公式の表、Lv160 以上は％+1）。1回 20 Crystal。
  *    ゴール（bi 指定）: メイン2L（ユニーク）／メイン2L（レジェ）／有効3L（オール込み）／33%以上（メイン3L 相当、オールも同じ1%として数える）。
@@ -242,7 +242,11 @@ const quanahEnhance = (() => {
         const left = sfOk ? expected(x.kind, x.lv, cur, tgt) : { cost: 0, booms: 0 };
         const all = sfOk && tgt > 0 ? expected(x.kind, x.lv, 0, tgt) : { cost: 0, booms: 0 };
         const pot = x.potSlot ? potCalc(x.potSlot, x.potLv || x.lv, r) : { state: 'off' };
-        return { sfOk, cur, tgt, sfLeft: left.cost, sfAll: all.cost, booms: left.booms, restoreQc: x.kind === 'mapae' ? left.booms * MAPAE_RESTORE : 0, pot };
+        // 全体（★は 0★、潜在はレアから）のコスト。済んだ割合 = 1 − 残り ÷ 全体
+        const potFull = pot.state === 'left' || pot.state === 'done' ? potCalc(x.potSlot, x.potLv || x.lv, { pt: 'rare', pg: r.pg }) : null;
+        const potAll = potFull && potFull.state === 'left' ? potFull.cost : 0;
+        const mapae = x.kind === 'mapae';
+        return { sfOk, cur, tgt, sfLeft: left.cost, sfAll: all.cost, booms: left.booms, restoreQc: mapae ? left.booms * MAPAE_RESTORE : 0, restoreAll: mapae ? all.booms * MAPAE_RESTORE : 0, pot, potAll };
     }
     function allRows() {
         const rows = [];
@@ -254,16 +258,17 @@ const quanahEnhance = (() => {
     }
     const rowLeft = (x) => (x.c.sfOk && x.c.tgt > x.c.cur ? x.c.sfLeft : 0) + (x.c.pot.state === 'left' ? x.c.pot.cost : 0);
     function totals(rows) {
-        const t = { sf: 0, pot: 0, restore: 0, frag: 0, sfAll: 0, sfDoneAll: 0, potDone: 0, potPlan: 0 };
+        const t = { sf: 0, pot: 0, restore: 0, frag: 0, sfAll: 0, potAll: 0, restoreAll: 0, fragAll: 0 };
         rows.forEach((x) => {
             if (x.group === 'libae' && st.libaeOff) return;
             const c = x.c;
-            if (x.kind === 'mapae') { t.frag += c.sfLeft; t.restore += c.restoreQc; }
-            else { t.sf += c.sfLeft; t.sfAll += c.sfAll; t.sfDoneAll += Math.max(0, c.sfAll - c.sfLeft); }
-            if (c.pot.state === 'left') { t.pot += c.pot.cost; t.potPlan++; }
-            else if (c.pot.state === 'done') { t.potDone++; t.potPlan++; }
+            if (x.kind === 'mapae') { t.frag += c.sfLeft; t.fragAll += c.sfAll; t.restore += c.restoreQc; t.restoreAll += c.restoreAll; }
+            else { t.sf += c.sfLeft; t.sfAll += c.sfAll; }
+            if (c.pot.state === 'left') t.pot += c.pot.cost;
+            t.potAll += c.potAll;
         });
         t.qc = t.sf + t.pot + t.restore;
+        t.qcAll = t.sfAll + t.potAll + t.restoreAll;
         return t;
     }
 
@@ -271,6 +276,14 @@ const quanahEnhance = (() => {
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = (n) => Math.round(n || 0).toLocaleString();
     const pctTxt = (p) => `${Math.round(p * 100)}%`;
+    const pctFine1 = (p) => `${(Math.floor(p * 1000) / 10).toFixed(1)}%`;
+    // 進みの内訳1行: 名前・バー・済み% ・残り
+    const progRow = (label, all, left, unit) => {
+        const p = all > 0 ? Math.max(0, all - left) / all : 0, fin = all > 0 && left < 0.5;
+        return `<tr><td class="whitespace-nowrap w-0 pr-2">${label}</td><td>${bar(p, fin)}</td>
+            <td class="text-right font-mono font-bold w-0 whitespace-nowrap ${fin ? 'text-success' : 'text-white'}">${all > 0 ? pctTxt(p) : '—'}</td>
+            <td class="text-right font-mono text-[11px] text-base-content/60 w-0 whitespace-nowrap">${all > 0 ? (fin ? '済' : `残り ${fmt(left)}`) : ''}</td></tr>`;
+    };
     const pctFine = (p) => `${(p * 100).toFixed(p < 0.001 ? 3 : p < 0.01 ? 2 : 1)}%`;
     const opts = (list, cur) => list.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('');
     const starOpts = (max, cur) => opts(Array.from({ length: max + 1 }, (_, i) => [i, `${i}★`]), cur);
@@ -386,7 +399,6 @@ const quanahEnhance = (() => {
     function sideHTML(t) {
         const owned = Number(st.owned.qc) || 0, frag = Number(st.owned.frag) || 0, farm = Number(st.farm) || 500;
         const short = Math.max(0, t.qc - owned), fragShort = Math.max(0, t.frag - frag);
-        const p = t.sfAll > 0 ? t.sfDoneAll / t.sfAll : 0;
         const js = typeof libaeGear !== 'undefined' && libaeGear.jewelSummary ? libaeGear.jewelSummary() : null;
         const shortCell = (v, total) => `<td class="text-right font-mono font-black ${v > 0 ? 'text-amber-300' : total > 0 ? 'text-success' : 'text-base-content/30'}">${v > 0 ? fmt(v) : total > 0 ? '足りる' : '—'}</td>`;
         return `<div class="mm-face">
@@ -410,9 +422,19 @@ const quanahEnhance = (() => {
                 </tbody></table>
             </section>
             <section class="mm-sec">
-                <div class="mm-sec-h"><h3>進み</h3></div>
-                <div class="flex items-center gap-2"><span class="text-[12px] w-24 shrink-0">スターフォース</span>${bar(p, t.sfAll > 0 && t.sfDoneAll >= t.sfAll - 0.5)}<span class="font-mono text-[12px] font-bold w-10 text-right">${t.sfAll > 0 ? pctTxt(p) : '—'}</span></div>
-                <div class="flex items-center gap-2"><span class="text-[12px] w-24 shrink-0">潜在</span>${bar(t.potPlan ? t.potDone / t.potPlan : 0, t.potPlan > 0 && t.potDone === t.potPlan)}<span class="font-mono text-[12px] font-bold w-10 text-right">${t.potPlan ? `${t.potDone}/${t.potPlan}` : '—'}</span></div>
+                <div class="mm-sec-h"><h3>進み</h3><span>ゴールまでの Crystal のうち済んだ分</span></div>
+                ${(() => {
+                    const done = Math.max(0, t.qcAll - t.qc), p = t.qcAll > 0 ? done / t.qcAll : 0, fin = t.qcAll > 0 && t.qc < 0.5;
+                    return `<div class="flex items-end justify-between gap-3"><span class="font-mono font-black text-[28px] leading-none ${fin ? 'text-success' : 'text-white'}">${t.qcAll > 0 ? pctFine1(p) : '—'}</span>
+                        <span class="font-mono text-[11px] text-base-content/60 text-right">${t.qcAll > 0 ? `${fmt(done)} / ${fmt(t.qcAll)} Crystal` : 'ゴールを選ぶと出ます'}</span></div>
+                    <div class="qe-bar qe-bar-lg"><div style="width:${Math.min(100, p * 100)}%;${fin ? 'background:var(--color-success)' : ''}"></div></div>`;
+                })()}
+                <table class="table table-xs qe-table"><tbody>
+                    ${progRow('スターフォース', t.sfAll, t.sf, 'Crystal')}
+                    ${progRow('潜在', t.potAll, t.pot, 'Crystal')}
+                    ${t.restoreAll > 0 ? progRow('Mapae 復元', t.restoreAll, t.restore, 'Crystal') : ''}
+                    ${progRow('Mapae（欠片）', t.fragAll, t.frag, '欠片')}
+                </tbody></table>
             </section>
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>ジュエル</h3><span>Jewels の Lv.5 まで</span><div class="mm-sec-r"><button type="button" class="btn btn-xs btn-ghost" data-qe="to-jewel">Jewels を開く</button></div></div>

@@ -962,6 +962,7 @@ header .tabs-box > .tab-active svg { color: #a5b4fc; }
 .qe-total b { color: #fcd34d; }
 .qe-bar { height: 6px; flex: 1; border-radius: 9999px; background: #1e293b; overflow: hidden; display: flex; }
 .qe-bar > div { height: 100%; background: var(--color-primary); }
+.qe-bar-lg { height: 8px; margin-top: 8px; }
 .qe-price td, .qe-price th { padding-top: 3px; padding-bottom: 3px; }
 .qe-modes { table-layout: fixed; min-width: 560px; }
 .qe-modes th, .qe-modes td { text-align: center; }
