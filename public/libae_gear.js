@@ -1156,5 +1156,5 @@ const libaeGear = (() => {
         });
     }
 
-    return { init, render, setTab, jewelSummary };
+    return { init, render, setTab, jewelSummary, slotIcon };
 })();
