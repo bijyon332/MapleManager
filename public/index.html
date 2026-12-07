@@ -332,7 +332,7 @@
                 <button onclick="expUltima.setWorld('KRONOS')" data-world="KRONOS" role="tab" class="tab">Kronos</button>
                 <button onclick="expUltima.setWorld('CHALLENGER')" data-world="CHALLENGER" role="tab" class="tab">Challenger</button>
             </nav>
-            <!-- Quanah Tools の 装備管理／所有ピース／ジュエル強化／バトルシム／6次進捗／資料（Quanah Tools のときだけ出す）。押したときの切り替えは libae_gear.js。
+            <!-- Quanah Tools の 装備管理／所有ピース／ジュエル強化／強化コスト／バトルシム／6次進捗／資料（Quanah Tools のときだけ出す）。押したときの切り替えは libae_gear.js。
                  6次進捗のときだけ右に対象キャラの選択（quanah_hexa.js） -->
             <div id="quanah-nav" class="hidden items-center gap-3 mr-3 shrink-0">
             <nav role="tablist" class="tabs tabs-box tabs-sm flex-nowrap shrink-0">
@@ -344,6 +344,9 @@
                 </button>
                 <button onclick="libaeGear.setTab('jewel')" data-tab="jewel" role="tab" class="tab gap-1.5">
                     <i data-lucide="gem" class="w-3.5 h-3.5"></i>Jewels
+                </button>
+                <button onclick="libaeGear.setTab('enhance')" data-tab="enhance" role="tab" class="tab gap-1.5">
+                    <i data-lucide="hammer" class="w-3.5 h-3.5"></i>Enhance
                 </button>
                 <button onclick="libaeGear.setTab('battlesim')" data-tab="battlesim" role="tab" class="tab gap-1.5">
                     <i data-lucide="cpu" class="w-3.5 h-3.5"></i>Battle Sim

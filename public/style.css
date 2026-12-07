@@ -927,6 +927,49 @@ header .tabs-box > .tab-active svg { color: #a5b4fc; }
 .qh-grid { display: grid; gap: 12px; align-items: start; }
 @media (min-width: 1280px) { .qh-grid { grid-template-columns: minmax(0, 1fr) 420px; } .qh-side { position: sticky; top: 0; } }
 @media (min-width: 1536px) { .qh-grid { grid-template-columns: minmax(0, 1fr) 460px; } }
+/* Quanah Tools の Enhance（quanah_enhance.js）。装備1つ＝1行の表と、右に残り・手持ち・進み */
+.qe-grid { display: grid; gap: 16px; align-items: start; }
+.qe-side { order: -1; }
+@media (min-width: 1440px) { .qe-grid { grid-template-columns: minmax(0, 1fr) 380px; } .qe-side { order: 0; position: sticky; top: 0; } }
+@media (min-width: 768px) and (max-width: 1439.98px) {
+    .qe-side > .mm-face { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qe-side > .mm-face > :nth-child(2) { border-top: none; }
+    .qe-side > .mm-face > :nth-child(even) { border-left: 1px solid #1e293b; }
+}
+.qe-rows { table-layout: fixed; min-width: 700px; }
+.qe-rows .qe-c-sf { width: 164px; } .qe-rows .qe-c-pot { width: 256px; } .qe-rows .qe-c-left { width: 140px; }
+.qe-table th { font-size: 11px; font-weight: 700; color: #64748b; white-space: nowrap; }
+.qe-table td { vertical-align: middle; padding-top: 5px; padding-bottom: 5px; }
+.qe-table tbody tr + tr td { border-top: 1px solid #1e293b; }
+.qe-table :where(thead, tbody) tr { border-bottom: none; }
+.qe-rows td { vertical-align: top; }
+.qe-name { display: flex; align-items: center; gap: 6px; min-width: 0; height: 24px; }
+.qe-name2 { margin-top: 4px; padding-left: 28px; }
+.qe-ico { width: 22px; height: 22px; flex: none; display: grid; place-items: center; }
+.qe-ico img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
+.qe-ico-svg { color: #818cf8; }
+.qe-sub { font-size: 11px; color: #64748b; font-weight: 400; }
+.qe-pair { display: flex; align-items: center; gap: 4px; }
+.qe-pair .select { flex: 1 1 0; min-width: 0; padding-inline: 8px 1.5rem; }
+.qe-pair .qe-goal { flex: 1.7 1 0; }
+.qe-arrow { color: #475569; font-size: 11px; }
+.qe-under { display: flex; align-items: center; gap: 8px; height: 16px; margin-top: 3px; font: 500 10px "IBM Plex Mono", monospace; color: #94a3b8; white-space: nowrap; }
+.qe-under .qe-bar { flex: 1; }
+.qe-sub2 { font-size: 10px; color: #64748b; font-weight: 400; line-height: 1.35; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 8px; white-space: nowrap; margin-top: 3px; }
+.qe-num { white-space: nowrap; }
+.qe-num b { font-size: 13px; line-height: 24px; }
+.qe-u { font-size: 10px; color: #94a3b8; margin-left: 3px; }
+.qe-total b { color: #fcd34d; }
+.qe-bar { height: 6px; flex: 1; border-radius: 9999px; background: #1e293b; overflow: hidden; display: flex; }
+.qe-bar > div { height: 100%; background: var(--color-primary); }
+.qe-bar-lg { height: 8px; margin-top: 8px; }
+.qe-price td, .qe-price th { padding-top: 3px; padding-bottom: 3px; }
+.qe-modes { table-layout: fixed; min-width: 560px; }
+.qe-modes th, .qe-modes td { text-align: center; }
+.qe-modes th:first-child, .qe-modes td:first-child { width: 64px; text-align: left; }
+.qe-modes .select { padding-inline: 8px 1.25rem; }
+.qe-mode-note { font: 500 10px "IBM Plex Mono", monospace; color: #64748b; margin-top: 2px; white-space: nowrap; }
+.qe-modes .select.qe-on { border-color: var(--color-primary); color: #c7d2fe; font-weight: 700; }
 .qh-tiers { display: grid; gap: 8px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 @media (max-width: 639px) { .qh-tiers { grid-template-columns: minmax(0, 1fr); } }
 .qh-tier { padding: 0; }
