@@ -88,6 +88,7 @@
     <script src="class_data.js" defer></script>
     <script src="job_art.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="backup.js" defer></script>
 </head>
 
 <body class="h-screen flex font-sans text-sm bg-slate-950 overflow-hidden">
@@ -223,6 +224,12 @@
             </ul>
         </nav>
         <ul class="menu menu-sm w-full border-t border-base-content/10">
+            <!-- このブラウザの保存データ（localStorage）を全部書き出す・読み込む小窓（backup.js） -->
+            <li><button type="button" onclick="backup.open()" id="backup-open"
+                class="nav-item" title="Backup（このブラウザのデータを全部書き出す・読み込む）">
+                <i data-lucide="database-backup" class="w-5 h-5"></i>
+                <span class="nav-label">Backup</span>
+            </button></li>
             <li><button type="button" onclick="app.toggleSidebar()" id="sidebar-toggle"
                 class="nav-item" title="サイドバーを畳む / 開く">
                 <i data-lucide="panel-left-close" class="sidebar-icon-close w-5 h-5"></i>
