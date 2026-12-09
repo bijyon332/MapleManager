@@ -223,10 +223,16 @@
     };
     // Damage-relevant options and their values per grade, [below Lv160, Lv160+].
     // Values follow the KMS tables; anything else is entered as "その他".
+    // Attack Power % and Magic ATT % roll with the same chances, so the cube
+    // table holds one "att" row for the class's own type (attKey, set from the
+    // character's class by setAttKey). Both can be entered; the other type
+    // scores nothing, like "その他".
+    let attKey = 'att';
     const POT_OPTS = {
         main: { jp: 'メインステ', unit: '%', w: 'statPct', v: { L: [[12], [13]], U: [[9], [10]], E: [[6], [7]], R: [[3], [4]] } },
         all: { jp: 'オールステ', unit: '%', w: 'allStat', v: { L: [[9], [10]], U: [[6], [7]], E: [[3], [4]] } },
         att: { jp: '攻撃力', unit: '%', w: 'attPct', v: { L: [[12], [13]], U: [[9], [10]], E: [[6], [7]], R: [[3], [4]] } },
+        matt: { jp: '魔力', unit: '%', w: 'attPct', v: { L: [[12], [13]], U: [[9], [10]], E: [[6], [7]], R: [[3], [4]] } },
         dmg: { jp: 'ダメージ', unit: '%', w: 'dmg', v: { L: [[12], [13]], U: [[9], [10]], E: [[6], [7]], R: [[3], [4]] } },
         boss: { jp: 'ボスダメ', unit: '%', w: 'boss', v: { L: [[40, 35], [40, 35]], U: [[30], [30]] } },
         ied: { jp: '防御無視', unit: '%', w: null, v: { L: [[40, 35], [40, 35]], U: [[30], [30]], E: [[15], [15]] } },
@@ -237,8 +243,8 @@
     };
     // Which options each part can roll.
     const POT_KEYS = (part) => {
-        if (part === '武器' || part === '補助武器') return ['att', 'boss', 'ied', 'dmg', 'main', 'all'];
-        if (part === 'エンブレム') return ['att', 'ied', 'dmg', 'main', 'all'];
+        if (part === '武器' || part === '補助武器') return ['att', 'matt', 'boss', 'ied', 'dmg', 'main', 'all'];
+        if (part === 'エンブレム') return ['att', 'matt', 'ied', 'dmg', 'main', 'all'];
         if (part === '手袋') return ['crit', 'main', 'all'];
         if (part === '帽子') return ['main', 'all', 'cd'];
         return ['main', 'all'];
@@ -248,9 +254,10 @@
         return t ? t[L >= 160 ? 1 : 0] : [];
     };
     // One line: { k: option key or 'etc', g: grade, v: value }.
+    const isOffAtt = (k) => (k === 'att' || k === 'matt') && k !== attKey;
     const lineScore = (ln, w) => {
         const o = POT_OPTS[ln.k];
-        return o && o.w ? (Number(ln.v) || 0) * (w[o.w] || 0) : 0;
+        return o && o.w && !isOffAtt(ln.k) ? (Number(ln.v) || 0) * (w[o.w] || 0) : 0;
     };
     const linesScore = (lines, w) => (lines || []).reduce((a, ln) => a + lineScore(ln, w), 0);
     const lineText = (ln) => {
@@ -269,7 +276,9 @@
         '肩装飾': 'shoulder', 'ハート': 'heart', 'アクセ(指輪等)': 'ring',
     };
     // The table holds Lv120-159 values; Lv160+ items roll these 1% higher.
-    const HI_UP = new Set(['main', 'all', 'att', 'dmg']);
+    const HI_UP = new Set(['main', 'all', 'att', 'matt', 'dmg']);
+    // A cube-table row's option, with the attack row read as the class's type.
+    const rowKey = (k) => (k === 'att' ? attKey : k);
     // Score distribution of one reroll of all three lines: [[score, prob], ...].
     // Lines roll independently except that three boss lines can't appear, so
     // those combinations are dropped and the rest renormalised.
@@ -285,7 +294,8 @@
                 const e = b.get(k);
                 if (e) e.p += p; else b.set(k, { s, boss, cd, p });
             };
-            for (const [k, v, p] of rows) {
+            for (const [k0, v, p] of rows) {
+                const k = rowKey(k0);
                 rest -= p;
                 const o = POT_OPTS[k];
                 const val = v + (L >= 160 && HI_UP.has(k) ? 1 : 0);
@@ -315,7 +325,8 @@
                 const e = b.get(label);
                 if (e) e.p += p; else b.set(label, { label, s, boss, cd, p });
             };
-            for (const [k, v, p] of rows) {
+            for (const [k0, v, p] of rows) {
+                const k = rowKey(k0);
                 rest -= p;
                 const o = POT_OPTS[k];
                 const val = v + (L >= 160 && HI_UP.has(k) ? 1 : 0);
@@ -362,6 +373,13 @@
     }
     let potComboCache = new Map();
     let potCache = new Map();
+    // Combination labels name the attack line, so they're rebuilt when the type changes.
+    function setAttKey(k) {
+        if (k === attKey) return;
+        attKey = k;
+        potComboCache = new Map();
+        potStepCache = new Map();
+    }
     function potDistCached(key, cube, L, w, cdMin = 0) {
         const k = `${key}|${cube}|${L >= 160 ? 1 : 0}|${cdMin}|${w.statPct}|${w.allStat}|${w.attPct}|${w.dmg}|${w.boss}|${w.crit}`;
         let v = potCache.get(k);
@@ -379,8 +397,8 @@
     // ladder of line counts instead. `m` is the part's main line, `a` the line
     // that counts like all stat; gloves keep the plain "beat the score" rule.
     const LADDER_ROLE = (part) => {
-        if (part === '武器' || part === '補助武器') return { m: 'att', a: 'boss' };
-        if (part === 'エンブレム') return { m: 'att', a: null };
+        if (part === '武器' || part === '補助武器') return { m: attKey, a: 'boss' };
+        if (part === 'エンブレム') return { m: attKey, a: null };
         if (part === '手袋') return null;
         return { m: 'main', a: 'all' };
     };
@@ -436,7 +454,8 @@
                 const x = b.get(id);
                 if (x) x.p += e.p; else b.set(id, e);
             };
-            for (const [k, v, p] of rows) {
+            for (const [k0, v, p] of rows) {
+                const k = rowKey(k0);
                 rest -= p;
                 const o = POT_OPTS[k];
                 const val = v + (L >= 160 && HI_UP.has(k) ? 1 : 0);
@@ -1185,7 +1204,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             </div>
             <p class="mm-note">バーは1スコアあたりの単価（対数）で、長いほど割高です。左のチェックで行を選ぶと、合計の期待メルが見出しの右に出ます。</p>
             <ul id="gp-plan-list" class="-mx-1"></ul>
-            <p class="mm-note">スターフォースは破壊で★が戻るため、0→18・18→20・20→21・21→22、以降は1★ずつをひとまとまりとして扱い、その区切りまで到達する期待額を出しています（再登坂込み、予備装備は0メソ扱い）。潜在はKMSの行ごとの確率（Lv160以上は値+1%）で3行の組み合わせを全部数えています。手袋以外は節目（2ライン → 3ライン（オール含み） → 3ライン（オール抜き） → レジェンダリー2ライン → レジェンダリー3ライン。武器・補助武器は攻撃力%をメイン、ボスダメをオールとして数える）を1段ずつ目標にし、届くまで回す期待個数と、届いたときの平均スコアで見ています。届いても今よりスコアが下がりやすい段は飛ばします。手袋と、CT-の付いた頭（CT-の秒数を保ったまま）は、今の3行の合計スコアを上回るまで回します。転生は黒転生（結果を選べる）で同じように、今を上回るまでの期待回数で見ています。</p>
+            <p class="mm-note">スターフォースは破壊で★が戻るため、0→18・18→20・20→21・21→22、以降は1★ずつをひとまとまりとして扱い、その区切りまで到達する期待額を出しています（再登坂込み、予備装備は0メソ扱い）。潜在はKMSの行ごとの確率（Lv160以上は値+1%）で3行の組み合わせを全部数えています。手袋以外は節目（2ライン → 3ライン（オール含み） → 3ライン（オール抜き） → レジェンダリー2ライン → レジェンダリー3ライン。武器・補助武器は攻撃力%（魔法職は魔力%）をメイン、ボスダメをオールとして数える）を1段ずつ目標にし、届くまで回す期待個数と、届いたときの平均スコアで見ています。届いても今よりスコアが下がりやすい段は飛ばします。手袋と、CT-の付いた頭（CT-の秒数を保ったまま）は、今の3行の合計スコアを上回るまで回します。転生は黒転生（結果を選べる）で同じように、今を上回るまでの期待回数で見ています。</p>
         </section>
     </div>
     </div>
@@ -1280,10 +1299,26 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
         /* ---------- screenshot reader ---------- */
         // Main / sub stat and attack type the reads are sorted into. A pick made
         // here wins; otherwise the character's class (or the weapon's) decides.
-        rdStats() {
+        rdStats(weaponJob) {
             const o = this.state.o;
-            const job = JOB_STAT[this.charJob || this.state.slots.weapon.job] || { main: 'str', sub: 'dex', att: 'att' };
+            const job = JOB_STAT[this.charJob || weaponJob || this.state.slots.weapon.job] || { main: 'str', sub: 'dex', att: 'att' };
             return { main: o.rdMain || job.main, sub: o.rdSub || job.sub, att: o.rdAtt || job.att };
+        },
+        // The class's attack type: which of 攻撃力%/魔力% scores, and the flame's word.
+        // Saves from before 魔力 was its own line stored a mage's 魔力 as "att";
+        // the first time the class is known they're moved over (o.mattSplit).
+        syncAtt(weaponJob) {
+            const st = this.rdStats(weaponJob);
+            setAttKey(st.att);
+            const o = this.state.o;
+            const known = o.rdAtt || this.charJob || weaponJob || this.state.slots.weapon.job;
+            if (o.mattSplit || !known) return;
+            o.mattSplit = true;
+            if (st.att === 'matt') {
+                for (const v of Object.values(this.state.slots)) for (const ln of v.lines || []) if (ln.k === 'att') ln.k = 'matt';
+                if (this.draft) for (const ln of this.draft.lines || []) if (ln.k === 'att') ln.k = 'matt';
+            }
+            this.save();
         },
         // 畳んだ「スコア重み・設定」の見出し横に出す、今の設定の要約。
         optsSummary() {
@@ -1312,7 +1347,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             return [0, 1, 2].map((i) => {
                 const p = res.pot[i], gs = lineGrades(grade, i);
                 if (!p) return { k: '', g: defaultLineGrade(grade, i), v: 0 };
-                let k = p.k === st.main ? 'main' : p.k === st.att ? 'att' : p.k;
+                let k = p.k === st.main ? 'main' : p.k;
                 if ((!p.pct && k !== 'cd') || !allowed.includes(k)) k = 'etc';
                 if (k === 'etc') return { k, g: gs[gs.length - 1] || grade, v: p.v };
                 let v = p.v, g = gs.find((x) => potValues(k, x, L).includes(v));
@@ -1358,6 +1393,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             return true;
         },
         renderReads() {
+            this.syncAtt();
             const el = this.root.querySelector('#gp-reads');
             if (!el) return;
             if (!this.reads.length) { el.innerHTML = ''; return; }
@@ -1366,7 +1402,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             const rows = this.reads.map((r, i) => {
                 const v = r.v, it = ITEM_BY_ID.get(v.item);
                 const pot = hasPot(r.id) && r.res.grade ? `<i>潜在${v.grade} ${v.lines.map(potText).filter(Boolean).join(' / ')}</i>` : '';
-                const f = v.flame, fl = [['メイン', f.main], ['サブ', f.sub], [this.rdStats().att === 'matt' ? '魔力' : '攻撃', f.att], ['ボス', f.boss, '%'], ['ダメ', f.dmg, '%'], ['オール', f.allStat, '%']]
+                const f = v.flame, fl = [['メイン', f.main], ['サブ', f.sub], [attKey === 'matt' ? '魔力' : '攻撃', f.att], ['ボス', f.boss, '%'], ['ダメ', f.dmg, '%'], ['オール', f.allStat, '%']]
                     .filter((x) => x[1]).map(([lb, n, u]) => `${lb}${n}${u || ''}`).join(' ');
                 const parts = [`Lv${v.level}`, hasStar(r.id) ? `<em>${v.star}★</em>` : '', pot, fl ? `<u>転生 ${fl}</u>` : ''].filter(Boolean);
                 return `<div class="read">
@@ -1590,7 +1626,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 const inert = !hasWork(id) || covered;
                 const it = ITEM_BY_ID.get(v.item);
                 const L = FIXED_LV[s.part] || v.level;
-                const scored = v.grade ? v.lines.filter((ln) => POT_OPTS[ln.k]).length : 0;
+                const scored = v.grade ? v.lines.filter((ln) => POT_OPTS[ln.k] && !isOffAtt(ln.k)).length : 0;
                 const pot = v.grade && scored
                     ? `<i class="not-italic" style="color:${GRADE_COLOR[v.grade]}" title="${GRADE_EN[v.grade]} ${scored}行">潜在${v.grade}</i>`
                     : '<i class="not-italic text-info">潜在なし</i>';
@@ -1640,6 +1676,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
         },
 
         renderPlan() {
+            this.syncAtt();
             const optsSum = this.root && this.root.querySelector('[data-gp="opts-sum"]');
             if (optsSum) optsSum.textContent = this.optsSummary();
             const el = this.root.querySelector('#gp-plan-list');
@@ -1766,6 +1803,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             const host = this.root.querySelector('#gp-modal-host');
             const d = this.draft;
             if (!d) { host.innerHTML = ''; return; }
+            this.syncAtt(d.id === 'weapon' ? d.job : '');
             host.innerHTML = `<div class="gp-veil" data-gp="veil">
                 <div class="gp-dlg eq" role="dialog" aria-modal="true" aria-label="装備の詳細">
                     ${d.picking ? this.pickerHTML(d) : this.detailHTML(d)}
@@ -1837,7 +1875,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             const rows = FLAME_FIELDS.map(([k, jp, unit]) => {
                 const sf = sfOf[k] || 0, fl = noFlame ? 0 : d.flame[k] || 0;
                 return `<div class="srow">
-                    <span class="sk">${esc(jp)}${unit}</span>
+                    <span class="sk">${esc(k === 'att' && attKey === 'matt' ? '魔力' : jp)}${unit}</span>
                     <span class="stot" data-tot="${k}">+${sf + fl}</span>
                     <span class="sp">(</span>
                     <span class="ssf">${sf ? '+' + sf : ''}</span>
