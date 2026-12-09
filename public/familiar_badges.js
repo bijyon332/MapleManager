@@ -112,6 +112,7 @@ const familiarBadges = (() => {
             <div class="mm-sec-h"><h3>集めるファミリア</h3><span>${sel.length ? `${sel.length}バッジ` : 'バッジ未選択'}</span>
                 <div class="mm-sec-r">
                     ${undo ? `<button type="button" class="btn btn-ghost btn-xs" data-fb="undo" title="${esc(undo.label)} の${undo.on ? 'チェック' : 'チェックを外したの'}を取り消す"><i data-lucide="undo-2" class="w-3 h-3"></i>取り消す</button>` : ''}
+                    ${got.size ? `<button type="button" class="btn btn-ghost btn-xs" data-fb="clear" title="全バッジのチェック（${got.size}体）を外す。直後なら「取り消す」で戻せる"><i data-lucide="rotate-ccw" class="w-3 h-3"></i>全取り消し</button>` : ''}
                     <label class="flex items-center gap-1.5 text-[12px] text-base-content/70 cursor-pointer"><input type="checkbox" class="toggle toggle-xs" data-fb="showgot" ${state.showGot ? 'checked' : ''}>取ったものも表示</label>
                     <span class="fb-left">残り <b>${sel.length ? left : '—'}</b></span>
                 </div>
@@ -176,6 +177,10 @@ const familiarBadges = (() => {
                     if (b) setGot(b.fams, !isDone(b), b.name);
                     break;
                 }
+                case 'clear':
+                    // 選んだバッジはそのまま、チェックだけ全部外す（「取り消す」で戻せる）
+                    setGot([...got], false, '全取り消し');
+                    break;
                 case 'undo':
                     if (!undo) break;
                     undo.ids.forEach((f) => (undo.on ? got.delete(f) : got.add(f)));
