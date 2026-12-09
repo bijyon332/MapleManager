@@ -617,6 +617,11 @@ const app = {
             init() { symbolPlanner.init('view-symbol'); },
             reopen() { symbolPlanner.render(); }
         },
+        familiar: {
+            view: 'view-familiar',
+            scripts: ['familiar_data.js', 'familiar_badges.js'],
+            init() { familiarBadges.init('view-familiar'); }
+        },
         ptscouter: {
             view: 'view-ptscouter',
             // ボスカットの表と換算の曲線は Scouter と同じファイル（読み込み済みなら読み直さない）。
