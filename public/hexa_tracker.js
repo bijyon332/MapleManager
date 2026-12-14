@@ -60,6 +60,7 @@ const hexaTracker = {
     prioritySort: 'frag',   // 'frag' | 'erda'
     planCap: 'target',      // 'target' | 'max' — where the 効率順 chain stops
     mapView: 'list',        // 'list' | 'tiles' | 'timeline' — how 強化順マップ draws the chain
+    mapSource: 'gms',       // 'gms' | 'kms' — whose build order 強化順マップ follows (KMS: hexa_kms.js)
     mapCursor: 0,           // timeline position, in levels taken from where you are now
     markLog: [],            // 「強化した」の取り消し用。モーダルを閉じると消える
     data: {},
@@ -483,7 +484,7 @@ const hexaTracker = {
 
     // Nodes that can move the needle, with their level bounds.
     planScope(trackingId, classId) {
-        const skills = this.damageSkills(trackingId, classId);
+        const skills = this.mapSkills(trackingId, classId);
         const floor = {}, current = {}, target = {}, max = {};
         for (const s of skills) {
             floor[s.key] = this.minLevel(s);
@@ -499,6 +500,7 @@ const hexaTracker = {
     buildPlan(trackingId, classId) {
         const { skills, current, target, max } = this.planScope(trackingId, classId);
         const upTo = this.planCap === 'max' ? max : target;
+        if (this.kmsOn(classId)) return this.fixedSteps(this.kmsClass(classId).order, skills, current, upTo, this.kmsFdFn(classId));
         if (this.isProvisional(classId)) return this.fixedSteps(this.getClassSkills(classId).order, skills, current, upTo);
         return this.mergeSteps(this.planSingles(skills, current, upTo, this.prioritySort === 'erda', this.fightMults(trackingId, classId)));
     },
@@ -507,20 +509,137 @@ const hexaTracker = {
     // that node to lv, from wherever it is, but never past `to`. Steps already
     // behind `from` drop out, and one already half done keeps only its rest.
     // Anything the order leaves short of `to` goes at the end, in board order.
-    fixedSteps(order, skills, from, to) {
+    // `fdAt(skill, lv)`, when given, is the cumulative damage the order's source
+    // puts on each level (the KMS order carries one); without it every step is 0.
+    fixedSteps(order, skills, from, to, fdAt) {
         const byKey = Object.fromEntries(skills.map(s => [s.key, s]));
         const cursor = { ...from };
         const singles = [];
         const raise = (s, lv) => {
             for (let n = cursor[s.key] + 1; n <= Math.min(lv, to[s.key]); n++) {
                 singles.push({ skill: s, from: n - 1, frag: this.fragAt(s, n) - this.fragAt(s, n - 1),
-                    erda: this.erdaAt(s, n) - this.erdaAt(s, n - 1), fd: 0, ratio: 0 });
+                    erda: this.erdaAt(s, n) - this.erdaAt(s, n - 1), fd: fdAt ? fdAt(s, n) - fdAt(s, n - 1) : 0, ratio: 0 });
                 cursor[s.key] = n;
             }
         };
         for (const [key, lv] of (order || [])) if (byKey[key]) raise(byKey[key], lv);
         for (const s of this.boardOrder(skills)) raise(s, this.MAX_LEVEL);
         return this.mergeSteps(singles);
+    },
+
+    // ========== KMS build order (強化順マップ only) ==========
+    //
+    // hexa_kms.js (tools/gen_hexa_kms.js) carries MapleScouter's KMS order for
+    // each class: [node key, level to raise it to, damage gained in % of damage at
+    // that point]. With 強化順マップ switched to KMS the map walks that order, and
+    // "FD" there means MapleScouter's damage gain instead of the GMS node weights.
+    // Gains are kept as 100·ln(1 + gain): those add up along the order, and
+    // kmsPct turns a sum back into a damage increase. 進捗入力, the efficiency
+    // curve and the rankings stay on the GMS data.
+
+    kmsClass(classId) {
+        const d = window.HEXA_KMS;
+        return d && d.classes ? d.classes[classId] || null : null;
+    },
+
+    kmsOn(classId) {
+        return this.mapSource === 'kms' && !!this.kmsClass(classId);
+    },
+
+    kmsPct(v) {
+        return (Math.exp(v / 100) - 1) * 100;
+    },
+
+    setMapSource(src) {
+        this.mapSource = src;
+        this._tlKey = null;
+        if (src === 'kms' && !window.HEXA_KMS && window.app && window.app.loadScript) {
+            this._kmsLoading = true;
+            window.app.loadScript('hexa_kms.js')
+                .catch(e => console.error(e))
+                .finally(() => { this._kmsLoading = false; this.refreshAll(); });
+        }
+        this.refreshAll();
+    },
+
+    // Cumulative gain per node and level, from an untouched board walked in the
+    // KMS order. A step that spans several levels shares its gain out by each
+    // level's fragment cost.
+    kmsGain(classId) {
+        const k = this.kmsClass(classId);
+        if (!k) return null;
+        if (!this._kmsGain) this._kmsGain = {};
+        if (this._kmsGain[classId]) return this._kmsGain[classId];
+        const cls = this.getClassSkills(classId);
+        const byKey = Object.fromEntries(((cls && cls.skills) || []).map(s => [s.key, s]));
+        const per = {}, lv = {};
+        for (const [key, to, dmg] of k.order) {
+            const s = byKey[key];
+            if (!s) continue;
+            if (!per[key]) { per[key] = new Array(this.MAX_LEVEL + 1).fill(0); lv[key] = this.minLevel(s); }
+            const from = lv[key];
+            if (to <= from) continue;
+            const g = 100 * Math.log(1 + dmg / 100);
+            const costs = [];
+            for (let n = from + 1; n <= to; n++) costs.push(Math.max(0, this.fragAt(s, n) - this.fragAt(s, n - 1)));
+            const sum = costs.reduce((a, b) => a + b, 0);
+            costs.forEach((c, i) => { per[key][from + 1 + i] += sum > 0 ? g * c / sum : g / costs.length; });
+            lv[key] = to;
+        }
+        const cum = {};
+        for (const [key, arr] of Object.entries(per)) {
+            cum[key] = [0];
+            for (let n = 1; n <= this.MAX_LEVEL; n++) cum[key][n] = cum[key][n - 1] + arr[n];
+        }
+        return this._kmsGain[classId] = cum;
+    },
+
+    kmsFdFn(classId) {
+        const cum = this.kmsGain(classId) || {};
+        return (s, lv) => cum[s.key] ? cum[s.key][Math.max(0, Math.min(this.MAX_LEVEL, lv))] : 0;
+    },
+
+    // The nodes 強化順マップ lays out: those with damage on GMS, or every node
+    // the KMS order touches (the 3rd Skill Core included).
+    mapSkills(trackingId, classId) {
+        if (!this.kmsOn(classId)) return this.damageSkills(trackingId, classId);
+        const keys = new Set(this.kmsClass(classId).order.map(o => o[0]));
+        return this.activeSkills(trackingId, classId).filter(s => keys.has(s.key));
+    },
+
+    mapFd(classId, s, lv) {
+        return this.kmsOn(classId) ? this.kmsFdFn(classId)(s, lv) : this.fdAt(s, lv);
+    },
+
+    // getProgress for 強化順マップ: on KMS, fdNow / fdMax are the KMS gains.
+    mapProgress(trackingId, classId) {
+        const p = this.getProgress(trackingId, classId);
+        if (!this.kmsOn(classId)) return p;
+        const fd = this.kmsFdFn(classId);
+        let fdNow = 0, fdTarget = 0, fdMax = 0;
+        for (const s of this.mapSkills(trackingId, classId)) {
+            fdNow += fd(s, this.levelOf(trackingId, s));
+            fdTarget += fd(s, this.targetOf(trackingId, s));
+            fdMax += fd(s, this.MAX_LEVEL);
+        }
+        return { ...p, noFd: false, kms: true, fdNow, fdTarget, fdMax };
+    },
+
+    // An "FD" figure on the map, as text: GMS points, or the KMS damage gain.
+    mapFdText(classId, v, digits) {
+        return (this.kmsOn(classId) ? this.kmsPct(v) : v).toFixed(digits);
+    },
+
+    // The note under every KMS view: where the order and the numbers come from.
+    kmsNote(classId) {
+        const k = this.kmsClass(classId);
+        const d = window.HEXA_KMS || {};
+        return `MapleScouter（KMS）の振り順です（${this.escHtml(d.fetchedAt || '')} 取得、初期化後・フラグメント基準・一般ボス、${this.escHtml(k ? k.from : '')} のデータ）。今の進捗から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで並べています。
+            ダメージは MapleScouter の「その時点のダメージから何%伸びるか」で、合計は未強化の盤面からの伸びとして掛け合わせています。KMS の係数なので GMS とは違うことがあります。リソース消費量は GMS の正確な値です。`;
+    },
+
+    mapFdLabel(classId) {
+        return this.kmsOn(classId) ? 'ダメージ' : '最終ダメージ';
     },
 
     // ========== Efficiency curve ==========
@@ -1161,19 +1280,30 @@ const hexaTracker = {
             seg(this.mapView === 'list', "hexaTracker.setMapView('list')", '効率順', '次に上げるものを1行ずつ並べる')
             + seg(this.mapView === 'tiles', "hexaTracker.setMapView('tiles')", 'マス', '同じ順番を左上から右へアイコンで並べる')
             + seg(this.mapView === 'timeline', "hexaTracker.setMapView('timeline')", 'タイムライン', 'ノードごとの行に、上げる時期を横に並べる')) : '';
+        // GMS / KMS: whose build order the map follows. KMS data loads on first use.
+        const kmsLoaded = !!window.HEXA_KMS;
+        const kmsHas = !kmsLoaded || !!this.kmsClass(this.modalClassId);
+        const kmsActive = this.mapSource === 'kms' && kmsHas;
+        const source = this.modalTab === 'map' ? group('データ',
+            seg(!kmsActive, "hexaTracker.setMapSource('gms')", 'GMS', 'GMS のノード係数から、最終ダメージ / 消費リソース の順に並べる')
+            + (kmsHas
+                ? seg(kmsActive, "hexaTracker.setMapSource('kms')", 'KMS', 'MapleScouter（KMS）の振り順とダメージ増加%で並べる')
+                : `<button disabled title="この職業は KMS のデータがありません" class="px-2.5 py-1 text-[11px] font-bold text-slate-600 cursor-not-allowed">KMS</button>`)) : '';
+        const fixed = this.isProvisional(this.modalClassId) || this.kmsOn(this.modalClassId);
         const last = this.lastMark();
         const undo = last ? `<button onclick="hexaTracker.undoMark()" title="${this.escHtml(last.name)} Lv.${last.to}→${last.fromShown}\n押した順にさかのぼって戻します（残り${this.markLog.filter(m => m.trackingId === this.modalTrackingId).length}回分）"
             class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold border border-slate-600 text-slate-300 hover:border-slate-400 hover:text-slate-100 transition-colors">
             <i data-lucide="undo-2" class="w-3.5 h-3.5 shrink-0"></i>取り消す<span class="inline-flex min-w-0 font-normal text-slate-400">（<span class="max-w-[11rem] truncate">${this.escHtml(last.name)}</span>&nbsp;Lv.${last.to}→${last.fromShown}）</span></button>` : '';
         return `<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border border-slate-800 bg-slate-900 px-2.5 py-2 mb-2">
+            ${source}
             ${view}
-            ${this.isProvisional(this.modalClassId) ? '' : group('並べ替え',
+            ${fixed ? '' : group('並べ替え',
                 seg(this.prioritySort === 'frag', "hexaTracker.setPrioritySort('frag')", 'フラグメント効率', '最終ダメージ / ソルエルダフラグメント で並べ替え')
                 + seg(this.prioritySort === 'erda', "hexaTracker.setPrioritySort('erda')", 'エルダ効率', '最終ダメージ / ソルエルダ で並べ替え'))}
             ${group('上限',
                 seg(this.planCap === 'target', "hexaTracker.setPlanCap('target')", '目標値まで', '進捗入力で決めた目標値で止める')
                 + seg(this.planCap === 'max', "hexaTracker.setPlanCap('max')", '最大 Lv.30 まで', '目標値を無視して全ノードLv.30まで並べる'))}
-            ${this.modalTab === 'map' && !this.isProvisional(this.modalClassId) ? this.buildFightControls() : ''}
+            ${this.modalTab === 'map' && !fixed ? this.buildFightControls() : ''}
             ${undo}
         </div>`;
     },
@@ -1254,10 +1384,13 @@ const hexaTracker = {
         if (!cls || !info) return this.buildEmptyState();
 
         const steps = this.buildPlan(trackingId, classId);
-        const now = this.getProgress(trackingId, classId);
-        const perErda = this.prioritySort === 'erda';
+        const now = this.mapProgress(trackingId, classId);
+        const kms = !!now.kms;
+        const perErda = this.prioritySort === 'erda' && !kms;
         const noFd = now.noFd;
-        const mult = this.fightMults(trackingId, classId);
+        const mult = kms ? null : this.fightMults(trackingId, classId);
+        const fdText = (v, d) => this.mapFdText(classId, v, d);
+        const fdLabel = this.mapFdLabel(classId);
 
         const header = this.buildPlanControls();
 
@@ -1267,9 +1400,9 @@ const hexaTracker = {
                     <div><i data-lucide="check-circle-2" class="w-10 h-10 mx-auto mb-3 opacity-30"></i>
                     <p class="text-sm">${this.planCap === 'max' ? '全ノードLv.30に到達済みです' : '目標値に到達済みです'}</p>
                     <p class="text-xs mt-1 ${noFd ? 'hidden' : ''}">
-                        最終ダメージ <span class="font-bold text-emerald-300">+${now.fdNow.toFixed(1)}%</span>
+                        ${fdLabel} <span class="font-bold text-emerald-300">+${fdText(now.fdNow, 1)}%</span>
                         ${now.fdMax - now.fdNow > 0.05
-                            ? ` — 全取得まで残り <span class="font-bold text-amber-300">+${(now.fdMax - now.fdNow).toFixed(1)}%</span>`
+                            ? ` — 全取得まで残り <span class="font-bold text-amber-300">+${kms ? fdText(now.fdMax - now.fdNow, 1) : (now.fdMax - now.fdNow).toFixed(1)}%</span>`
                             : '（全取得済み）'}
                     </p>
                     ${this.planCap === 'max' ? '' : '<p class="text-xs mt-1 opacity-70">進捗入力タブで目標値を上げるか、上限を「最大 Lv.30」に切り替えると、ここに次の一手が並びます。</p>'}</div>
@@ -1306,10 +1439,10 @@ const hexaTracker = {
                     </div>
                 </div>
                 ${noFd ? '' : `<div class="text-right shrink-0">
-                    <div class="text-sm font-bold text-emerald-300 tabular-nums">+${step.fd.toFixed(2)}%</div>
-                    <div class="text-[9px] text-slate-500 tabular-nums" title="${perErda ? 'エルダ1あたりの最終ダメージ' : 'フラグメント100あたりの最終ダメージ'}">
+                    <div class="text-sm font-bold text-emerald-300 tabular-nums" ${kms ? 'title="この一手で、その時点のダメージから何%伸びるか（MapleScouter、KMS）"' : ''}>+${fdText(step.fd, 2)}%</div>
+                    <div class="text-[9px] text-slate-500 tabular-nums" title="${perErda ? 'エルダ1あたりの最終ダメージ' : `フラグメント100あたりの${fdLabel}`}">
                         ${perErda ? (step.erda > 0 ? (step.fd / step.erda).toFixed(3) : '—') + ' /エルダ'
-                                  : (step.frag > 0 ? (step.fd / step.frag * 100).toFixed(3) : '—') + ' /100frag'}
+                                  : (step.frag > 0 ? ((kms ? this.kmsPct(step.fd) : step.fd) / step.frag * 100).toFixed(3) : '—') + ' /100frag'}
                     </div>
                 </div>`}
                 <button onclick="hexaTracker.markStep('${s.key}', ${step.to})" title="${this.escHtml(s.name)} を Lv.${step.to} にして進捗入力に保存"
@@ -1324,15 +1457,22 @@ const hexaTracker = {
                 <span>全${steps.length}ステップ</span>
                 <span class="text-violet-300">フラグメント計 <span class="font-bold tabular-nums">${cumFrag.toLocaleString()}</span></span>
                 <span class="text-amber-300">エルダ計 <span class="font-bold tabular-nums">${cumErda.toLocaleString()}</span></span>
-                <span class="text-emerald-300 ${noFd ? 'hidden' : ''}" title="この計画をやりきったときに増える最終ダメージ。実ダメージでは +${this.damageGain(now.fdNow, now.fdNow + cumFd).toFixed(1)}% です。">
+                ${kms ? `<span class="text-emerald-300" title="未強化の盤面からの伸び（MapleScouter、KMS）。この計画をやりきると今のダメージから +${fdText(cumFd, 1)}% です。">
+                    ダメージ <span class="font-bold tabular-nums">+${fdText(now.fdNow, 1)}%</span>
+                    <span class="text-slate-500">→</span>
+                    <span class="font-bold tabular-nums">+${fdText(now.fdNow + cumFd, 1)}%</span>
+                    <span class="text-slate-500">(今から +${fdText(cumFd, 1)}%)</span>
+                </span>` : `<span class="text-emerald-300 ${noFd ? 'hidden' : ''}" title="この計画をやりきったときに増える最終ダメージ。実ダメージでは +${this.damageGain(now.fdNow, now.fdNow + cumFd).toFixed(1)}% です。">
                     最終ダメージ <span class="font-bold tabular-nums">+${now.fdNow.toFixed(1)}%</span>
                     <span class="text-slate-500">→</span>
                     <span class="font-bold tabular-nums">+${(now.fdNow + cumFd).toFixed(1)}%</span>
                     <span class="text-slate-500">(+${cumFd.toFixed(1)})</span>
-                </span>
+                </span>`}
             </div>
             <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-2 divide-y divide-slate-800/40">${rows}</div>
-            <p class="text-[10px] text-slate-600 mt-3 leading-relaxed">${noFd
+            <p class="text-[10px] text-slate-600 mt-3 leading-relaxed">${kms
+                ? this.kmsNote(classId)
+                : noFd
                 ? `暫定の振り順（元データにまだないため、別の情報源の順番）を、現在地から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで並べたものです。リソース消費量は正確な値です。`
                 : `
                 現在地から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで、1レベルずつ「最終ダメージ / 消費リソース」が最大の一手を選び続けた順序です。
@@ -1354,7 +1494,8 @@ const hexaTracker = {
         if (!cls || !info) return this.buildEmptyState();
 
         const steps = this.buildPlan(trackingId, classId);
-        const now = this.getProgress(trackingId, classId);
+        const now = this.mapProgress(trackingId, classId);
+        const fdLabel = this.mapFdLabel(classId);
         const header = this.buildPlanControls();
         if (!steps.length) {
             return `<div>${header}
@@ -1377,7 +1518,7 @@ const hexaTracker = {
             const icon = iconUrl
                 ? `<img src="${iconUrl}" class="w-8 h-8 object-contain" loading="lazy" alt="">`
                 : `<div class="w-8 h-8 flex items-center justify-center text-[11px] font-bold text-white" style="background:${sCfg.badge}">${sCfg.label}</div>`;
-            const hint = `${i + 1}. ${s.name}\nLv.${step.from} → ${step.to}\nフラグメント ${step.frag.toLocaleString()}（計 ${cumFrag.toLocaleString()}）\nエルダ ${step.erda.toLocaleString()}${now.noFd ? '' : `\n最終ダメージ +${step.fd.toFixed(2)}%（計 +${fd.toFixed(1)}%）`}\n\nクリックで強化済みに（Lv.${step.to} を進捗入力に保存）`;
+            const hint = `${i + 1}. ${s.name}\nLv.${step.from} → ${step.to}\nフラグメント ${step.frag.toLocaleString()}（計 ${cumFrag.toLocaleString()}）\nエルダ ${step.erda.toLocaleString()}${now.noFd ? '' : `\n${fdLabel} +${this.mapFdText(classId, step.fd, 2)}%（計 +${this.mapFdText(classId, fd, 1)}%）`}\n\nクリックで強化済みに（Lv.${step.to} を進捗入力に保存）`;
             // Mark the tile that carries you past each 10% of max Final Damage.
             let crossed = null;
             while (nextMark <= 100 && pctOf(fd) >= nextMark - 1e-9) { crossed = nextMark; nextMark += 10; }
@@ -1395,15 +1536,16 @@ const hexaTracker = {
             <div class="grid gap-1" style="grid-template-columns:repeat(auto-fill,minmax(58px,1fr))">${tiles}</div>
             <p class="text-[10px] text-slate-600 mt-3 leading-relaxed">
                 効率順と同じ順番を、左上から右へ並べたものです。数字は「今のLv→上げた後のLv」。マスにマウスを乗せると消費量が出ます。クリックすると強化済みとして進捗入力に保存します。
-                ${now.noFd ? '' : '緑の枠と%は、そのマスで全取得時の最終ダメージの何%に届くかの目印です。'}
+                ${now.noFd ? '' : now.kms ? '緑の枠と%は、そのマスで全取得時の伸び（KMS）の何%に届くかの目印です。' : '緑の枠と%は、そのマスで全取得時の最終ダメージの何%に届くかの目印です。'}
             </p>
+            ${now.kms ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.kmsNote(classId)}</p>` : ''}
         </div>`;
     },
 
     // One line of totals over every 強化順マップ view, with the node-type legend.
     buildPlanSummary(count, frag, erda, fdFrom, fdTo) {
         // A provisional board (hexa_lethe.js) puts the 3rd Skill Core in its order too.
-        const types = ['origin', 'ascent', ...(this.isProvisional(this.modalClassId) ? ['third'] : []), 'mastery', 'enhance', 'common'];
+        const types = ['origin', 'ascent', ...(this.isProvisional(this.modalClassId) || this.kmsOn(this.modalClassId) ? ['third'] : []), 'mastery', 'enhance', 'common'];
         const legend = types.map(t => {
             const c = this.SKILL_TYPE_CONFIG[t];
             return `<span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-0.5" style="background:${c.badge}"></span>${c.title}</span>`;
@@ -1412,7 +1554,7 @@ const hexaTracker = {
             <span>全${count}ステップ</span>
             <span class="text-violet-300">フラグメント計 <span class="font-bold tabular-nums">${frag.toLocaleString()}</span></span>
             <span class="text-amber-300">エルダ計 <span class="font-bold tabular-nums">${erda.toLocaleString()}</span></span>
-            ${fdFrom === null ? '' : `<span class="text-emerald-300">最終ダメージ <span class="font-bold tabular-nums">+${fdFrom.toFixed(1)}%</span> <span class="text-slate-500">→</span> <span class="font-bold tabular-nums">+${fdTo.toFixed(1)}%</span></span>`}
+            ${fdFrom === null ? '' : `<span class="text-emerald-300">${this.mapFdLabel(this.modalClassId)} <span class="font-bold tabular-nums">+${this.mapFdText(this.modalClassId, fdFrom, 1)}%</span> <span class="text-slate-500">→</span> <span class="font-bold tabular-nums">+${this.mapFdText(this.modalClassId, fdTo, 1)}%</span></span>`}
             <span class="ml-auto flex items-center gap-3 text-[10px] text-slate-500">${legend}</span>
         </div>`;
     },
@@ -1428,7 +1570,9 @@ const hexaTracker = {
     // The plan unrolled into single levels, with running totals at every
     // position, so dragging the line only has to look numbers up.
     buildTimelineData(classId, trackingId, steps, now) {
-        const skills = this.boardOrder(this.damageSkills(trackingId, classId));
+        const skills = this.boardOrder(this.mapSkills(trackingId, classId));
+        const kms = this.kmsOn(classId);
+        const fdAt = (s, lv) => this.mapFd(classId, s, lv);
         const start = {}, current = {}, final = {};
         let fragBase = 0, erdaBase = 0, fdBase = 0;
         for (const s of skills) {
@@ -1436,12 +1580,14 @@ const hexaTracker = {
             current[s.key] = final[s.key] = this.levelOf(trackingId, s);
             fragBase += this.fragAt(s, start[s.key]);
             erdaBase += this.erdaAt(s, start[s.key]);
-            fdBase += this.fdAt(s, start[s.key]);
+            fdBase += fdAt(s, start[s.key]);
         }
         // The timeline starts from an untouched board. The levels you already
         // have come first, in the order the same greedy rule would have taken
         // them, so where you are now is an exact point on the line.
-        const past = this.isProvisional(classId)
+        const past = kms
+            ? this.fixedSteps(this.kmsClass(classId).order, skills, start, current, this.kmsFdFn(classId))
+            : this.isProvisional(classId)
             ? this.fixedSteps(this.getClassSkills(classId).order, skills, start, current)
             : this.mergeSteps(this.planSingles(skills, start, current, this.prioritySort === 'erda', this.fightMults(trackingId, classId)));
         const singles = [];
@@ -1455,7 +1601,7 @@ const hexaTracker = {
                 const k = singles.length;
                 frag[k] = frag[k - 1] + this.fragAt(s, lv) - this.fragAt(s, lv - 1);
                 erda[k] = erda[k - 1] + this.erdaAt(s, lv) - this.erdaAt(s, lv - 1);
-                fd[k] = fd[k - 1] + this.fdAt(s, lv) - this.fdAt(s, lv - 1);
+                fd[k] = fd[k - 1] + fdAt(s, lv) - fdAt(s, lv - 1);
             }
             if (st.to > final[s.key]) final[s.key] = st.to;
         }
@@ -1478,7 +1624,7 @@ const hexaTracker = {
         const L = tl.total;
         // The line starts where you are now; it stays where you left it until
         // the chain itself changes (another character, sort or cap).
-        const key = [trackingId, classId, this.planCap, this.prioritySort].join('|');
+        const key = [trackingId, classId, this.planCap, this.prioritySort, this.mapSource].join('|');
         if (this._tlKey !== key) { this._tlKey = key; this.mapCursor = tl.nowK; }
         this.mapCursor = Math.max(0, Math.min(L, this.mapCursor | 0));
         const pos = k => tl.axisMax > 0 ? tl.axis[k] / tl.axisMax : 0;
@@ -1554,9 +1700,10 @@ const hexaTracker = {
             </div>
             <div id="tl-readout" class="mt-2"></div>
             <p class="text-[10px] text-slate-600 mt-3 leading-relaxed">
-                未強化の盤面からの強化順を、ノードごとの行に分けて並べました。今までに上げた分も同じ${now.noFd ? '' : '効率の'}順に並べ、その先は効率順と同じ順番です。横軸は使ったフラグメントで、帯の幅がその一手の消費量、帯の数字は上げた後のLvです。
-                線は最初、今の進捗（点線）の位置にあります。上のバーか図の上をドラッグすると線が動き、その時点の各ノードのLv（白は今より上、暗いのは今より下）と、そこまでの消費量・最終ダメージが下に出ます。バーの白い目印を押すと今の進捗に戻り${now.noFd ? 'ます。' : '、緑の%を押すと全取得時FDのその割合に届く位置へ飛びます。'}
+                未強化の盤面からの強化順を、ノードごとの行に分けて並べました。今までに上げた分も同じ${now.noFd || now.kms ? '' : '効率の'}順に並べ、その先は効率順と同じ順番です。横軸は使ったフラグメントで、帯の幅がその一手の消費量、帯の数字は上げた後のLvです。
+                線は最初、今の進捗（点線）の位置にあります。上のバーか図の上をドラッグすると線が動き、その時点の各ノードのLv（白は今より上、暗いのは今より下）と、そこまでの消費量・${this.mapFdLabel(classId)}が下に出ます。バーの白い目印を押すと今の進捗に戻り${now.noFd ? 'ます。' : now.kms ? '、緑の%を押すと全取得時の伸びのその割合に届く位置へ飛びます。' : '、緑の%を押すと全取得時FDのその割合に届く位置へ飛びます。'}
             </p>
+            ${now.kms ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.kmsNote(classId)}</p>` : ''}
         </div>`;
         // Fill in the line-dependent parts once the markup is in the page.
         setTimeout(() => this.tlUpdate(), 0);
@@ -1665,7 +1812,7 @@ const hexaTracker = {
             <div class="flex flex-wrap gap-x-4 gap-y-0.5 px-2 py-1 border-b border-slate-800 text-[10px] text-slate-500">
                 ${stat('フラグメント', fragAll.toLocaleString(), `(${diff(fragAll - now.fragSpent)} / ${now.fragMax.toLocaleString()})`, '#c4b5fd')}
                 ${stat('ソルエルダ', erdaAll.toLocaleString(), `(${diff(erdaAll - now.erdaSpent)} / ${now.erdaMax.toLocaleString()})`, '#fcd34d')}
-                ${now.noFd ? '' : stat('最終ダメージ', `+${fd.toFixed(1)}%`, `(全取得時の ${fdPct.toFixed(1)}%)`, '#6ee7b7')}
+                ${now.noFd ? '' : stat(this.mapFdLabel(this.modalClassId), `+${this.mapFdText(this.modalClassId, fd, 1)}%`, `(全取得時の${now.kms ? '伸びの' : ''} ${fdPct.toFixed(1)}%)`, '#6ee7b7')}
                 ${stat('進捗', `${pct.toFixed(1)}%`, '(フラグメント換算)', '#a5b4fc')}
             </div>
             <div class="grid border-l border-slate-800 -ml-px" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${nodes}</div>
