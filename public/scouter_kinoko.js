@@ -117,7 +117,7 @@ const scouterKinoko = (() => {
                     wildHunterLevel: int(f.wildhunterUnion),
                 },
                 hexaOptions: {
-                    skillCore1: int(hx.skillCore1), skillCore2: int(hx.skillCore2), skillCore3: '0',
+                    skillCore1: int(hx.skillCore1), skillCore2: int(hx.skillCore2), skillCore3: int(hx.skillCore3),
                     masteryCore1: int(hx.masteryCore1), masteryCore2: int(hx.masteryCore2), masteryCore3: int(hx.masteryCore3), masteryCore4: int(hx.masteryCore4),
                     reinCore1: int(hx.reinCore1), reinCore2: int(hx.reinCore2), reinCore3: int(hx.reinCore3), reinCore4: int(hx.reinCore4),
                     solHecate: int(hx.generalCore2), generalCore3: int(hx.generalCore3),

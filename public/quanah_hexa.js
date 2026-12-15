@@ -12,7 +12,7 @@
  *    職業の結び付け（classId）、進捗から外したノード、ソルヤヌスの集計、目標、討伐時間・CT の補正も
  *    HEXA Tracker と共通。
  *  - 盤面・コスト・最終ダメージ・強化順は HEXA Tracker（hexa_tracker.js）の計算をそのまま使う。
- *    3rd Skill Core（GMS 未実装）は入力・集計に出さない。
+ *    3rd Skill Core は GMS v.273（2026-12-16）から入力・集計に出す。それより前の記録は Lv0 として扱う。
  *  - 予測: 「1日あたりの欠片」を直近7日間の平均（記録のない日は前後の記録を直線で結んで補完）で出し（bi 指定。手入力の欄は作らない、bi 指定）、
  *    開始日以前の最新の記録からそのペースで欠片が増えるとして終了日まで伸ばす。開始日は最初の記録より前にもでき、
  *    その間はペースから逆算する。記録が1日分しかないときは、最初の記録より前の開始日を欠片0の点として足す（bi 決定）。
@@ -91,6 +91,8 @@ const quanahHexa = (() => {
         const last = e.records[e.records.length - 1];
         if (!last) return;
         skills.forEach((s) => {
+            // 3rd Skill Core を出す前の記録にはその Lv がない。HEXA Tracker で入れた Lv を0で消さない。
+            if (!last.levels || !(s.key in last.levels)) return;
             const lv = lvOf(last.levels, s);
             e.t.levels[s.key] = lv;
             if (typeof e.t.targets[s.key] === 'number' && e.t.targets[s.key] < lv) e.t.targets[s.key] = lv;
@@ -111,10 +113,10 @@ const quanahHexa = (() => {
         if (t && t.classId && H().getClassSkills(t.classId)) return t.classId;
         return H().resolveClassId(char.job);
     }
-    // 入力に出すノード（3rd Skill Core は GMS 未実装なので出さない）
+    // 入力に出すノード（3rd Skill Core も含む）
     function boardSkills(classId) {
         const cls = H().getClassSkills(classId);
-        return cls ? H().boardOrder(cls.skills.filter((s) => s.type !== 'third')) : [];
+        return cls ? H().boardOrder(cls.skills) : [];
     }
     // 集計に入るか（HEXA Tracker と同じ: 進捗から外したノードは入れない、ソルヤヌスはチェックがオンのときだけ）
     let curTid = null;

@@ -260,11 +260,19 @@ const hexaTracker = {
         return this.isJanus(skill) && !!(this.entry(trackingId).costIn || {})[skill.key];
     },
 
-    // The 3rd skill core (hexa_third.js) is not in GMS yet: it has no FD weight,
-    // so it stays out of the FD math and the plan, but its fragment / Sol Erda
-    // cost still counts toward the resource totals and the HEXA %.
+    // A 3rd skill core (hexa_third.js) with no FD weight at all: it stays out of
+    // the FD math and the plan, but its fragment / Sol Erda cost still counts
+    // toward the resource totals and the HEXA %. Since GMS v.273 every class has
+    // a provisional weight (isEstimated), so this only catches a gap in the table.
     isThird(skill) {
-        return skill.type === 'third' && !skill.prov;
+        return skill.type === 'third' && !skill.prov && !(skill.fd > 0);
+    },
+
+    // FD weight estimated from the KMS build order until the GMS source has one
+    // (hexa_third.js, tools/gen_hexa_third_fd.js). Counted like any other node,
+    // and marked 仮 on screen.
+    isEstimated(skill) {
+        return !!skill.est && skill.fd > 0;
     },
 
     // Nodes whose cost goes into the フラグメント / ソルエルダ totals.
@@ -628,6 +636,13 @@ const hexaTracker = {
     // An "FD" figure on the map, as text: GMS points, or the KMS damage gain.
     mapFdText(classId, v, digits) {
         return (this.kmsOn(classId) ? this.kmsPct(v) : v).toFixed(digits);
+    },
+
+    // The note under the GMS views while the 3rd Skill Core's FD is provisional.
+    estNote(classId) {
+        const cls = this.getClassSkills(classId);
+        const s = cls && cls.skills.find(x => this.isEstimated(x));
+        return s ? `${this.escHtml(s.name)}（3rd Skill Core）の最終ダメージは、GMS のデータ元がまだ対応していないため、KMS（MapleScouter）の振り順データから換算した仮の値です。` : '';
     },
 
     // The note under every KMS view: where the order and the numbers come from.
@@ -1109,6 +1124,7 @@ const hexaTracker = {
         const left = this.nonDamageSkills(classId, trackingId);
         const cls = this.getClassSkills(classId);
         const third = cls && cls.skills.some(s => this.isThird(s));
+        const est = cls && cls.skills.some(s => this.isEstimated(s) && !(trackingId !== undefined && this.isExcluded(trackingId, s)));
         const janus = trackingId !== undefined && cls ? cls.skills.filter(s => this.janusIn(trackingId, s) && !this.isExcluded(trackingId, s)) : [];
         const out = [];
         if (left.length) {
@@ -1119,7 +1135,8 @@ const hexaTracker = {
             const names = [...new Set(janus.map(s => s.name))].join('、');
             out.push(`${this.escHtml(names)} は欠片・エルダの集計にだけ入れています（最終ダメージ・強化順には入れていません）。`);
         }
-        if (third) out.push('3rd Skill Core はGMS未実装のため、最終ダメージと強化順の計算には入れていません（必要なフラグメント・エルダはKMSの値で集計に入れています）。');
+        if (third) out.push('3rd Skill Core は最終ダメージの値がまだないため、最終ダメージと強化順の計算には入れていません（必要なフラグメント・エルダは集計に入れています）。');
+        if (est) out.push('3rd Skill Core の最終ダメージは、GMS のデータ元がまだ対応していないため、KMS（MapleScouter）の振り順データから換算した仮の値です。必要なフラグメント・エルダは KMS の値です。');
         return out.join('');
     },
 
@@ -1173,6 +1190,7 @@ const hexaTracker = {
             const tgtPct = fragMax > 0 ? Math.round(fragTgt / fragMax * 100) : 0;
             const counts = this.countsForDamage(s);
             const third = this.isThird(s);
+            const est = this.isEstimated(s);
             const janus = this.isJanus(s);
             const janusOn = janus && this.janusIn(trackingId, s);
             const fdNow = this.fdAt(s, lvl);
@@ -1184,12 +1202,15 @@ const hexaTracker = {
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
                     + `\nソルエルダ ${this.erdaAt(s, lvl).toLocaleString()} / 全取得 ${this.erdaAt(s, this.MAX_LEVEL).toLocaleString()}`
                 : third
-                ? `${s.name}${s.kmsName ? `（KMS: ${s.kmsName}）` : ''}\nGMS未実装のため、最終ダメージと強化順の計算には入れていません。`
+                ? `${s.name}${s.kmsName ? `（KMS: ${s.kmsName}）` : ''}\n最終ダメージの値がまだないため、最終ダメージと強化順の計算には入れていません。`
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
                     + `\nソルエルダ ${this.erdaAt(s, lvl).toLocaleString()} / 全取得 ${this.erdaAt(s, this.MAX_LEVEL).toLocaleString()}（KMSの値）`
                 : s.prov
                 ? `${s.name}\n最終ダメージは元データ待ち（振り順だけ暫定）`
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
+                : est
+                ? `${s.name}${s.kmsName ? `（KMS: ${s.kmsName}）` : ''}\n最終ダメージ 現在 +${fdNow.toFixed(2)}% / 全取得 +${s.fd.toFixed(2)}%（仮: KMS の振り順データから換算）`
+                    + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}（KMSの値）`
                 : counts
                 ? `${s.name}\n最終ダメージ 現在 +${fdNow.toFixed(2)}% / 全取得 +${s.fd.toFixed(2)}%`
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
@@ -1201,6 +1222,7 @@ const hexaTracker = {
                 : third ? `<span class="text-base-content/40">FD未計算</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
                 : !counts ? '<span class="text-base-content/40">火力計算外</span>'
                 : s.prov ? `<span class="text-base-content/40">FD —</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
+                : est ? `<span class="text-base-content/40 mr-1">仮</span><span class="text-accent">+${fdNow.toFixed(1)}%</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
                 : `<span class="text-accent">+${fdNow.toFixed(1)}%</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`;
 
             const iconUrl = this.getSkillIcon(s);
@@ -1476,7 +1498,7 @@ const hexaTracker = {
                 ? `暫定の振り順（元データにまだないため、別の情報源の順番）を、現在地から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで並べたものです。リソース消費量は正確な値です。`
                 : `
                 現在地から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで、1レベルずつ「最終ダメージ / 消費リソース」が最大の一手を選び続けた順序です。
-                同じスキルの連続レベルは1ステップにまとめています。リソース消費量は正確な値、最終ダメージ量はノード係数からの推定値です。`}
+                同じスキルの連続レベルは1ステップにまとめています。リソース消費量は正確な値、最終ダメージ量はノード係数からの推定値です。${this.estNote(classId)}`}
             </p>
         </div>`;
     },
@@ -1538,14 +1560,18 @@ const hexaTracker = {
                 効率順と同じ順番を、左上から右へ並べたものです。数字は「今のLv→上げた後のLv」。マスにマウスを乗せると消費量が出ます。クリックすると強化済みとして進捗入力に保存します。
                 ${now.noFd ? '' : now.kms ? '緑の枠と%は、そのマスで全取得時の伸び（KMS）の何%に届くかの目印です。' : '緑の枠と%は、そのマスで全取得時の最終ダメージの何%に届くかの目印です。'}
             </p>
-            ${now.kms ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.kmsNote(classId)}</p>` : ''}
+            ${now.kms ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.kmsNote(classId)}</p>`
+                : this.estNote(classId) ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.estNote(classId)}</p>` : ''}
         </div>`;
     },
 
     // One line of totals over every 強化順マップ view, with the node-type legend.
     buildPlanSummary(count, frag, erda, fdFrom, fdTo) {
-        // A provisional board (hexa_lethe.js) puts the 3rd Skill Core in its order too.
-        const types = ['origin', 'ascent', ...(this.isProvisional(this.modalClassId) || this.kmsOn(this.modalClassId) ? ['third'] : []), 'mastery', 'enhance', 'common'];
+        // The 3rd Skill Core is in the order when it has an FD weight (provisional
+        // or not), on a provisional board (hexa_lethe.js), and on the KMS order.
+        const cls = this.getClassSkills(this.modalClassId);
+        const third = !!cls && cls.skills.some(s => s.type === 'third' && (this.countsForDamage(s) || this.kmsOn(this.modalClassId)));
+        const types = ['origin', 'ascent', ...(third ? ['third'] : []), 'mastery', 'enhance', 'common'];
         const legend = types.map(t => {
             const c = this.SKILL_TYPE_CONFIG[t];
             return `<span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-0.5" style="background:${c.badge}"></span>${c.title}</span>`;
@@ -1703,7 +1729,8 @@ const hexaTracker = {
                 未強化の盤面からの強化順を、ノードごとの行に分けて並べました。今までに上げた分も同じ${now.noFd || now.kms ? '' : '効率の'}順に並べ、その先は効率順と同じ順番です。横軸は使ったフラグメントで、帯の幅がその一手の消費量、帯の数字は上げた後のLvです。
                 線は最初、今の進捗（点線）の位置にあります。上のバーか図の上をドラッグすると線が動き、その時点の各ノードのLv（白は今より上、暗いのは今より下）と、そこまでの消費量・${this.mapFdLabel(classId)}が下に出ます。バーの白い目印を押すと今の進捗に戻り${now.noFd ? 'ます。' : now.kms ? '、緑の%を押すと全取得時の伸びのその割合に届く位置へ飛びます。' : '、緑の%を押すと全取得時FDのその割合に届く位置へ飛びます。'}
             </p>
-            ${now.kms ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.kmsNote(classId)}</p>` : ''}
+            ${now.kms ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.kmsNote(classId)}</p>`
+                : this.estNote(classId) ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.estNote(classId)}</p>` : ''}
         </div>`;
         // Fill in the line-dependent parts once the markup is in the page.
         setTimeout(() => this.tlUpdate(), 0);
