@@ -160,7 +160,7 @@ const scouter = (() => {
     };
     // HEXA。hexa_data.js のキー → 先方のキー。
     const HEXA_KEYS = [
-        ['origin', 'skillCore1', 'Origin'], ['ascent', 'skillCore2', 'Ascent'],
+        ['origin', 'skillCore1', 'Origin'], ['ascent', 'skillCore2', 'Ascent'], ['skill3', 'skillCore3', '3rd'],
         ['mastery1', 'masteryCore1', 'Mastery 1'], ['mastery2', 'masteryCore2', 'Mastery 2'],
         ['mastery3', 'masteryCore3', 'Mastery 3'], ['mastery4', 'masteryCore4', 'Mastery 4'],
         ['enhance1', 'reinCore1', 'Boost 1'], ['enhance2', 'reinCore2', 'Boost 2'],
@@ -267,7 +267,7 @@ const scouter = (() => {
             },
             hexa: {
                 ...Object.fromEntries(HEXA_KEYS.filter(([, k]) => k !== 'solJanus').map(([, k]) => [k, str(f.hexa[k])])),
-                skillCore3: '0', skillCore4: '0', skillCore5: '0', skillCore6: '0', generalCore4: '0', hexaStat: 0,
+                skillCore4: '0', skillCore5: '0', skillCore6: '0', generalCore4: '0', hexaStat: 0,
             },
             seedRing: {
                 restraintRing: { level: seedLv('restraintRing'), efficiency: 0 }, weaponRing: { level: seedLv('weaponRing'), efficiency: 0 },
