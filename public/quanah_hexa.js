@@ -16,7 +16,7 @@
  *  - 予測: 「1日あたりの欠片」を直近7日間の平均（記録のない日は前後の記録を直線で結んで補完）で出し（bi 指定。手入力の欄は作らない、bi 指定）、
  *    開始日以前の最新の記録からそのペースで欠片が増えるとして終了日まで伸ばす。開始日は最初の記録より前にもでき、
  *    その間はペースから逆算する。記録が1日分しかないときは、最初の記録より前の開始日を欠片0の点として足す（bi 決定）。
- *    増えた欠片は HEXA Tracker の強化順マップと同じ順（KMS の振り順、上限も同じ設定）で振ったとして、
+ *    増えた欠片は HEXA Tracker の強化順マップと同じ順（KMS の振り順、上限・討伐時間・AS0 も同じ設定）で振ったとして、
  *    どのスキルがいつ何 Lv になるかを出す（振り順）。開始日を過去にすると、その後の記録と予測を見比べられる。
  *    強化順マップそのもの（効率順／マス／タイムライン）は HEXA Tracker の画面をこの上に開いて見る。
  *  - このタブだけの保存はヘッダーで選んだキャラ（localStorage mm-quanah-hexa の sel）。
@@ -136,8 +136,8 @@ const quanahHexa = (() => {
         return out;
     }
 
-    // 記録の Lv から、強化順マップと同じ順（KMS の振り順、上限は HEXA Tracker の設定どおり）に1 Lv ずつ並べる。
-    // KMS のデータがない職（シア・エレルライト）だけ、GMS の係数での順（並び・討伐時間の補正も Tracker の設定）
+    // 記録の Lv から、強化順マップと同じ順（KMS の振り順。上限・討伐時間・CT・AS0 の補正は HEXA Tracker の設定どおり）に1 Lv ずつ並べる。
+    // KMS のデータがない職（シア・エレルライト）だけ、GMS の係数での順（並びも Tracker の設定）
     function chain(classId, skills, levels) {
         const kms = H().kmsOn(classId) ? H().kmsClass(classId).order : null;
         const inKms = kms ? new Set(kms.map((o) => o[0])) : null;
@@ -148,7 +148,8 @@ const quanahHexa = (() => {
             to[s.key] = H().planCap === 'max' ? 30 : Math.max(from[s.key], H().targetOf(curTid, s));
         });
         if (kms || H().isProvisional(classId)) {
-            const steps = H().fixedSteps(kms || H().getClassSkills(classId).order, ds, from, to);
+            const steps = kms ? H().kmsSteps(classId, ds, from, to, H().fightMults(curTid, classId))
+                : H().fixedSteps(H().getClassSkills(classId).order, ds, from, to);
             const out = [];
             steps.forEach((st) => { for (let n = st.from + 1; n <= st.to; n++) out.push({ skill: st.skill, from: n - 1, frag: H().fragAt(st.skill, n) - H().fragAt(st.skill, n - 1), erda: H().erdaAt(st.skill, n) - H().erdaAt(st.skill, n - 1), fd: 0 }); });
             return out;

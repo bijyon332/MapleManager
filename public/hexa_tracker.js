@@ -14,6 +14,8 @@
 const hexaTracker = {
     STORAGE_KEY: 'mapleManager_hexa_v1',
     CT_STORAGE_KEY: 'mapleManager_hexa_ct_v1',   // { classId: { skillKey: CT秒（0=なし） } }
+    AS_STORAGE_KEY: 'mapleManager_hexa_as_v1',   // { classId: { skillKey: true } } — AS0 の補正を乗せるノード
+    AS_BONUS: 1.10,             // GMS の AS0（攻撃速度0段階、KMS にない）で伸びるノードの最終ダメージ倍率（bi 指定）
 
     // 討伐時間の補正（強化順マップ）。秒数はその戦闘で何秒打つかの目安。
     // 「補正なし」は元データのまま（20分戦闘とみなす）。それより長い戦闘は考えない（bi 指定）。
@@ -80,6 +82,10 @@ const hexaTracker = {
             const c = localStorage.getItem(this.CT_STORAGE_KEY);
             this.ctData = c ? JSON.parse(c) || {} : {};
         } catch (e) { this.ctData = {}; }
+        try {
+            const a = localStorage.getItem(this.AS_STORAGE_KEY);
+            this.asData = a ? JSON.parse(a) || {} : {};
+        } catch (e) { this.asData = {}; }
         this._loaded = true;
     },
 
@@ -103,6 +109,10 @@ const hexaTracker = {
 
     saveCt() {
         try { localStorage.setItem(this.CT_STORAGE_KEY, JSON.stringify(this.ctData || {})); } catch (e) {}
+    },
+
+    saveAs() {
+        try { localStorage.setItem(this.AS_STORAGE_KEY, JSON.stringify(this.asData || {})); } catch (e) {}
     },
 
     getClassSkills(id) {
@@ -424,6 +434,23 @@ const hexaTracker = {
         this.refreshAll();
     },
 
+    // AS0: GMS では攻撃速度を0段階まで上げられる（KMS は2段階まで）。攻撃速度で
+    // 打つ回数が増えるノードを選ぶと、順番を決めるときの最終ダメージを AS_BONUS 倍にする。職業ごとに共通。
+    asOn(classId, skill) {
+        return !!((this.asData || {})[classId] || {})[skill.key];
+    },
+
+    toggleAs(skillKey) {
+        const classId = this.modalClassId;
+        if (!this.findSkill(classId, skillKey)) return;
+        if (!this.asData) this.asData = {};
+        const a = this.asData[classId] || (this.asData[classId] = {});
+        if (a[skillKey]) delete a[skillKey]; else a[skillKey] = true;
+        if (!Object.keys(a).length) delete this.asData[classId];
+        this.saveAs();
+        this.refreshAll();
+    },
+
     fightFactor(sec, skill, ct) {
         if (!sec) return 1;
         const base = this.FIGHT_BASE_SEC;
@@ -432,15 +459,19 @@ const hexaTracker = {
         return (Math.ceil(sec / ct) / sec) / (Math.ceil(base / ct) / base);
     },
 
-    // { skillKey: 倍率 } for the planner, or null when nothing changes.
+    // { skillKey: 倍率 } for the planner (討伐時間 × AS0), or null when nothing changes.
     fightMults(trackingId, classId) {
-        const sec = this.fightOf(trackingId);
-        if (!sec || this.isProvisional(classId)) return null;
+        if (this.isProvisional(classId) && !this.kmsOn(classId)) return null;
         const cls = this.getClassSkills(classId);
         if (!cls) return null;
+        const sec = this.fightOf(trackingId);
         const out = {};
-        for (const s of cls.skills) out[s.key] = this.fightFactor(sec, s, this.ctOf(classId, s));
-        return out;
+        let any = false;
+        for (const s of cls.skills) {
+            out[s.key] = this.fightFactor(sec, s, this.ctOf(classId, s)) * (this.asOn(classId, s) ? this.AS_BONUS : 1);
+            if (Math.abs(out[s.key] - 1) > 1e-9) any = true;
+        }
+        return any ? out : null;
     },
 
     // Greedy chain from current levels to targets: repeatedly take the single
@@ -507,7 +538,7 @@ const hexaTracker = {
     buildPlan(trackingId, classId) {
         const { skills, current, target, max } = this.planScope(trackingId, classId);
         const upTo = this.planCap === 'max' ? max : target;
-        if (this.kmsOn(classId)) return this.fixedSteps(this.kmsClass(classId).order, skills, current, upTo, this.kmsFdFn(classId));
+        if (this.kmsOn(classId)) return this.kmsSteps(classId, skills, current, upTo, this.fightMults(trackingId, classId));
         if (this.isProvisional(classId)) return this.fixedSteps(this.getClassSkills(classId).order, skills, current, upTo);
         return this.mergeSteps(this.planSingles(skills, current, upTo, this.prioritySort === 'erda', this.fightMults(trackingId, classId)));
     },
@@ -613,6 +644,59 @@ const hexaTracker = {
         return (s, lv) => cum[s.key] ? cum[s.key][Math.max(0, Math.min(this.MAX_LEVEL, lv))] : 0;
     },
 
+    // The KMS order from `from` to `to`, merged for display. With no correction it
+    // is the KMS order as it is. With one (討伐時間・CT・AS0: `mult`), each step of
+    // the order gets a key — its damage per fragment, raised to the best of the
+    // steps after it so the keys never rise along the order (that way, with every
+    // multiplier at 1, sorting by key gives back the KMS order exactly) — and the
+    // key is multiplied by that node's multiplier. Then, keeping each node's own
+    // steps in order, the step with the highest key goes next (ties: KMS order).
+    kmsSteps(classId, skills, from, to, mult) {
+        const k = this.kmsClass(classId);
+        const fdAt = this.kmsFdFn(classId);
+        if (!mult) return this.fixedSteps(k.order, skills, from, to, fdAt);
+        const byKey = Object.fromEntries(skills.map(s => [s.key, s]));
+        const blocks = [], prev = {};
+        for (const [key, hi] of k.order) {
+            const s = byKey[key];
+            if (!s) continue;
+            const lo = key in prev ? prev[key] : this.minLevel(s);
+            if (hi <= lo) continue;
+            prev[key] = hi;
+            const frag = this.fragAt(s, hi) - this.fragAt(s, lo);
+            const g = fdAt(s, hi) - fdAt(s, lo);
+            blocks.push({ s, lo, hi, eff: frag > 0 ? g / frag : (g > 0 ? Infinity : 0) });
+        }
+        let top = -Infinity;
+        for (let i = blocks.length - 1; i >= 0; i--) { top = Math.max(top, blocks[i].eff); blocks[i].key = top * (mult[blocks[i].s.key] ?? 1); }
+        const queue = {};
+        blocks.forEach((b, i) => { b.i = i; (queue[b.s.key] = queue[b.s.key] || []).push(b); });
+        const cursor = { ...from };
+        const singles = [];
+        const raise = (s, lv) => {
+            for (let n = cursor[s.key] + 1; n <= Math.min(lv, to[s.key]); n++) {
+                singles.push({ skill: s, from: n - 1, frag: this.fragAt(s, n) - this.fragAt(s, n - 1),
+                    erda: this.erdaAt(s, n) - this.erdaAt(s, n - 1), fd: fdAt(s, n) - fdAt(s, n - 1), ratio: 0 });
+                cursor[s.key] = n;
+            }
+        };
+        for (;;) {
+            let best = null;
+            for (const key in queue) {
+                const q = queue[key];
+                // Drop steps already behind where this node is, or past its cap.
+                while (q.length && (q[0].hi <= cursor[key] || cursor[key] >= to[key])) q.shift();
+                const b = q[0];
+                if (b && (!best || b.key > best.key || (b.key === best.key && b.i < best.i))) best = b;
+            }
+            if (!best) break;
+            queue[best.s.key].shift();
+            raise(best.s, best.hi);
+        }
+        for (const s of this.boardOrder(skills)) raise(s, this.MAX_LEVEL);
+        return this.mergeSteps(singles);
+    },
+
     // The nodes 強化順マップ lays out: those with damage on GMS, or every node
     // the KMS order touches (the 3rd Skill Core included).
     mapSkills(trackingId, classId) {
@@ -655,7 +739,7 @@ const hexaTracker = {
     kmsNote(classId) {
         const k = this.kmsClass(classId);
         const d = window.HEXA_KMS || {};
-        return `MapleScouter（KMS）の振り順です（${this.escHtml(d.fetchedAt || '')} 取得、初期化後・フラグメント基準・一般ボス、${this.escHtml(k ? k.from : '')} のデータ）。今の進捗から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで並べています。
+        return `MapleScouter（KMS）の振り順です（${this.escHtml(d.fetchedAt || '')} 取得、初期化後・フラグメント基準・一般ボス、${this.escHtml(k ? k.from : '')} のデータ）。今の進捗から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで並べています。${this.fightMults(this.modalTrackingId, classId) ? '討伐時間・CT・AS0 の補正をかけて、1回ごとの伸び÷フラグメントの大きい順に組み直しています（補正のないノードの前後関係は KMS のまま）。' : ''}
             ダメージは MapleScouter の「その時点のダメージから何%伸びるか」で、合計は未強化の盤面からの伸びとして掛け合わせています。KMS の係数なので GMS とは違うことがあります。リソース消費量は GMS の正確な値です。`;
     },
 
@@ -1083,7 +1167,7 @@ const hexaTracker = {
         return tab('progress', 'Progress', 'sliders-horizontal')
             + tab('map', 'Order Map', 'layout-grid')
             + tab('curve', 'Curve', 'activity')
-            + (this.isProvisional(this.modalClassId) || this.kmsExpected(this.modalClassId) ? '' : tab('ct', 'CT', 'timer'));
+            + (this.isProvisional(this.modalClassId) && !this.kmsExpected(this.modalClassId) ? '' : tab('ct', 'CT・AS', 'timer'));
     },
 
     setTab(tab) {
@@ -1321,7 +1405,7 @@ const hexaTracker = {
             ${group('上限',
                 seg(this.planCap === 'target', "hexaTracker.setPlanCap('target')", '目標値まで', '進捗入力で決めた目標値で止める')
                 + seg(this.planCap === 'max', "hexaTracker.setPlanCap('max')", '最大 Lv.30 まで', '目標値を無視して全ノードLv.30まで並べる'))}
-            ${this.modalTab === 'map' && !fixed ? this.buildFightControls() : ''}
+            ${this.modalTab === 'map' && this.correctable(this.modalClassId) ? this.buildFightControls() : ''}
             ${undo}
         </div>`;
     },
@@ -1329,7 +1413,7 @@ const hexaTracker = {
     multTag(m) {
         if (!m || Math.abs(m - 1) < 0.005) return '';
         const up = m > 1;
-        return `<span class="text-[10px] font-bold tabular-nums shrink-0 ${up ? 'text-amber-300' : 'text-sky-300'}" title="討伐時間の補正で、順番を決めるときの最終ダメージを ${m.toFixed(2)} 倍にしています（表示の最終ダメージは元の値）">×${m >= 10 ? m.toFixed(0) : m.toFixed(1)}</span>`;
+        return `<span class="text-[10px] font-bold tabular-nums shrink-0 ${up ? 'text-amber-300' : 'text-sky-300'}" title="討伐時間・AS0 の補正で、順番を決めるときの最終ダメージを ${m.toFixed(2)} 倍にしています（表示の最終ダメージは元の値）">×${m >= 10 ? m.toFixed(0) : m.toFixed(1)}</span>`;
     },
 
     // 討伐時間の補正: 戦闘の長さ。ノードごとのCTは上の「CT」タブ。
@@ -1343,34 +1427,48 @@ const hexaTracker = {
                 <span class="text-[10px] text-slate-500">討伐時間</span>
                 <div class="inline-flex border border-slate-700 bg-slate-950 divide-x divide-slate-700">${fightBtns}</div>
             </div>
-            ${sec ? `<button onclick="hexaTracker.setTab('ct')" class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-200 transition-colors" title="ノードごとのCTは「CT」タブで選びます">
-                <i data-lucide="timer" class="w-3.5 h-3.5"></i>CT設定 <span class="font-bold text-slate-200">${set}</span></button>` : ''}
+            <button onclick="hexaTracker.setTab('ct')" class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-200 transition-colors" title="ノードごとのCTと AS0 は「CT・AS」タブで選びます">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i>${sec ? `CT <span class="font-bold text-slate-200">${set.ct}</span>` : ''}AS0 <span class="font-bold text-slate-200">${set.as}</span></button>
         </div>`;
     },
 
-    // How many nodes have a CT picked on the CT tab, for the map's band.
-    ctSummary(classId) {
-        const cls = this.getClassSkills(classId);
-        if (!cls) return '';
-        const on = cls.skills.filter(s => this.countsForDamage(s) && s.type !== 'ascent' && this.ctOf(classId, s) > 0);
-        return on.length ? `${on.length}件` : 'なし';
+    // Whether 討伐時間・CT・AS0 can steer this class's order: the KMS order, or the
+    // GMS greedy one (a provisional board without KMS data has neither).
+    correctable(classId) {
+        return this.kmsExpected(classId) || !this.isProvisional(classId);
     },
 
-    // CT設定タブ: この職のダメージのあるノードごとに CT を選ぶ。職業ごとに共通。
+    // The nodes the CT・AS tab lists: those the order is built from.
+    ctSkills(trackingId, classId) {
+        const cls = this.getClassSkills(classId);
+        if (!cls) return [];
+        return this.kmsOn(classId) ? this.mapSkills(trackingId, classId) : cls.skills.filter(s => this.countsForDamage(s));
+    },
+
+    // How many nodes have a CT / AS0 picked on the CT・AS tab, for the map's band.
+    ctSummary(classId) {
+        const list = this.ctSkills(this.modalTrackingId, classId);
+        const ct = list.filter(s => s.type !== 'ascent' && this.ctOf(classId, s) > 0).length;
+        const as = list.filter(s => this.asOn(classId, s)).length;
+        return { ct: ct ? `${ct}件 ` : 'なし ', as: as ? `${as}件` : 'なし' };
+    },
+
+    // CT・AS タブ: 振り順に入るノードごとに CT と AS0 を選ぶ。職業ごとに共通。
     buildCtTab(classId, trackingId) {
         const cls = this.getClassSkills(classId);
-        if (!cls || this.isProvisional(classId)) return this.buildEmptyState();
+        if (!cls || !this.correctable(classId)) return this.buildEmptyState();
         const sec = this.fightOf(trackingId);
         const fight = this.FIGHT_OPTIONS.find(o => o.sec === sec);
         const ctLabel = v => v ? `${v / 60}分` : 'なし';
-        const rows = this.boardOrder(cls.skills.filter(s => this.countsForDamage(s))).map((s, i) => {
+        const rows = this.boardOrder(this.ctSkills(trackingId, classId)).map((s, i) => {
             const sCfg = this.SKILL_TYPE_CONFIG[s.type] || this.SKILL_TYPE_CONFIG.mastery;
             const iconUrl = this.getSkillIcon(s);
             const icon = iconUrl
                 ? `<img src="${iconUrl}" class="w-8 h-8 object-contain shrink-0" loading="lazy" alt="">`
                 : `<div class="w-8 h-8 flex items-center justify-center text-[11px] font-bold text-white shrink-0" style="background:${sCfg.badge}">${sCfg.label}</div>`;
             const ct = this.ctOf(classId, s);
-            const m = this.fightFactor(sec, s, ct);
+            const as = this.asOn(classId, s);
+            const m = this.fightFactor(sec, s, ct) * (as ? this.AS_BONUS : 1);
             const pick = s.type === 'ascent'
                 ? `<span class="inline-flex items-center h-7 px-3 text-[11px] font-bold whitespace-nowrap text-slate-300 border border-slate-700 bg-slate-950">ボス1体 3回まで</span>`
                 : `<div class="inline-flex h-7 border border-slate-700 bg-slate-950 divide-x divide-slate-700">${this.CT_OPTIONS.map(v => `<button onclick="hexaTracker.setCt('${s.key}', ${v})"
@@ -1382,13 +1480,16 @@ const hexaTracker = {
                     <span class="text-[9px] font-bold uppercase tracking-wider shrink-0" style="color:${sCfg.color}">${sCfg.title}</span>
                 </div>
                 ${pick}
-                <span class="w-10 text-right shrink-0">${sec ? (this.multTag(m) || '<span class="text-[10px] text-slate-600">×1</span>') : ''}</span>
+                <button onclick="hexaTracker.toggleAs('${s.key}')" title="AS0（攻撃速度0段階）で打つ回数が増えるノード。順番を決めるときの最終ダメージを +${Math.round((this.AS_BONUS - 1) * 100)}% にします"
+                    class="h-7 w-14 text-[11px] font-bold border transition-colors ${as ? 'bg-violet-600 border-violet-600 text-white' : 'border-slate-700 bg-slate-950 text-slate-500 hover:text-slate-200'}">AS0</button>
+                <span class="w-10 text-right shrink-0">${this.multTag(m) || '<span class="text-[10px] text-slate-600">×1</span>'}</span>
             </div>`;
         }).join('');
         return `<div>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2 px-1">
                 <span>${this.escHtml(this.getClassInfo(classId)?.name || cls.gms || '')} 共通</span>
                 <span>討伐時間 <span class="font-bold text-slate-200">${fight ? fight.label : '補正なし'}</span></span>
+                <span>AS0 を選んだノードは +${Math.round((this.AS_BONUS - 1) * 100)}%</span>
             </div>
             <div class="bg-slate-900/40 border border-slate-800 divide-y divide-slate-800/40">${rows}</div>
         </div>`;
@@ -1406,7 +1507,7 @@ const hexaTracker = {
         const kms = !!now.kms;
         const perErda = this.prioritySort === 'erda' && !kms;
         const noFd = now.noFd;
-        const mult = kms ? null : this.fightMults(trackingId, classId);
+        const mult = this.fightMults(trackingId, classId);
         const fdText = (v, d) => this.mapFdText(classId, v, d);
         const fdLabel = this.mapFdLabel(classId);
 
@@ -1608,7 +1709,7 @@ const hexaTracker = {
         // have come first, in the order the same greedy rule would have taken
         // them, so where you are now is an exact point on the line.
         const past = kms
-            ? this.fixedSteps(this.kmsClass(classId).order, skills, start, current, this.kmsFdFn(classId))
+            ? this.kmsSteps(classId, skills, start, current, this.fightMults(trackingId, classId))
             : this.isProvisional(classId)
             ? this.fixedSteps(this.getClassSkills(classId).order, skills, start, current)
             : this.mergeSteps(this.planSingles(skills, start, current, this.prioritySort === 'erda', this.fightMults(trackingId, classId)));
@@ -2532,8 +2633,8 @@ const hexaTracker = {
     },
 
     buildModalContent() {
-        // CT only steers the GMS order; a class on the KMS order has no CT tab.
-        if (this.modalTab === 'ct' && (this.isProvisional(this.modalClassId) || this.kmsExpected(this.modalClassId))) this.modalTab = 'map';
+        // A provisional board with no KMS order has nothing for CT・AS to steer.
+        if (this.modalTab === 'ct' && this.isProvisional(this.modalClassId) && !this.kmsExpected(this.modalClassId)) this.modalTab = 'map';
         if (this.modalTab === 'map') {
             if (!window.HEXA_KMS && !this._kmsFailed) {
                 this.ensureKms();
