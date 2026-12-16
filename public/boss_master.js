@@ -24,7 +24,7 @@
  *
  *  メモ:
  *  - 最初の対敵者ハード/エクストリームのボスLv（285/290）は Mapler House の値。MapleStory Wiki は 270。
- *  - ベローナは KMS で 2026-08 実装。GMS に来ているかは未確認のまま載せている（結晶価格なし）。
+ *  - ベローナは GMS v.273（2026-12-16）で実装。結晶価格は bi がゲーム内で確認した値。
  *  - GMS v.272（2026-11-11）でヒルラ Hard・ピンクビーン Chaos・シグナス Normal がデイリーボスに
  *    （シグナス Easy は削除）。デイリーの結晶価格もこのとき改定（v.272 パッチノートの表、Heroic の値）。
  *    type: "DAILY" は Character Manager の編集画面・カード・週のメルには出さない。
@@ -118,9 +118,9 @@ const BOSS_MASTER = [
         force: "sac", entry: 280,
         party: { id: "bellona", difficulties: ["NORMAL","HARD"], color: "#06b6d4", icon: "swords" },
         diffs: [
-            { d: "EASY", lv: 280, sac: 400 },
-            { d: "NORMAL", lv: 280, sac: 450 },
-            { d: "HARD", lv: 280, sac: 550 },
+            { d: "EASY", id: "b_bellona_easy", type: "WEEKLY", meso: 1165000000, lv: 280, sac: 400 },
+            { d: "NORMAL", id: "b_bellona_normal", type: "WEEKLY", meso: 1730400000, lv: 280, sac: 450 },
+            { d: "HARD", id: "b_bellona_hard", type: "WEEKLY", meso: 4135000000, lv: 280, sac: 550 },
         ],
     },
     {
