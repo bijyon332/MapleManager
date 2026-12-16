@@ -16,7 +16,7 @@
 // "HEXA Stat" lines are not board nodes and are left out, which leaves 164 steps.
 //
 // Node mapping (assumed): Dominus: Eye of Eternity is Origin (its first line is
-// Lv.2, and Origin Lv.1 is free on 6th job). Void Origin is the 3rd Skill Core
+// Lv.2, and Origin Lv.1 is free on 6th job). Void Origin (GMS: Devouring Shadow, v.273) is the 3rd Skill Core
 // and Sovereign Everlasting the Ascent (bi, 2026-11-18). Sol Janus is not in the order and carries no FD, as for every class.
 //
 // Icons: KMS skill icons from the Nexon Open API static path (as in
@@ -45,7 +45,7 @@
     const skills = [
         node('origin', 'origin', 'skillNodes', 0, 'Dominus: Eye of Eternity'),
         node('ascent', 'ascent', 'skillNodes', 1, 'Sovereign Everlasting'),
-        node('skill3', 'third', 'skillNodes', 2, 'Void Origin'),
+        node('skill3', 'third', 'skillNodes', 2, 'Devouring Shadow'),
         node('mastery1', 'mastery', 'mastery', 0, 'HEXA Assize / HEXA Edict: Fell Storm'),
         node('mastery2', 'mastery', 'mastery', 1, 'HEXA Beckon: Vargr / HEXA Edict: Rampage'),
         node('mastery3', 'mastery', 'mastery', 2, 'HEXA Beckon: Dread Knight / HEXA Edict: Dread Advance'),
