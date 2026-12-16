@@ -1292,14 +1292,14 @@ const hexaTracker = {
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
                     + `\nソルエルダ ${this.erdaAt(s, lvl).toLocaleString()} / 全取得 ${this.erdaAt(s, this.MAX_LEVEL).toLocaleString()}`
                 : third
-                ? `${s.name}${s.kmsName ? `（KMS: ${s.kmsName}）` : ''}\n最終ダメージの値がまだないため、最終ダメージと強化順の計算には入れていません。`
+                ? `${s.name}\n最終ダメージの値がまだないため、最終ダメージと強化順の計算には入れていません。`
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
                     + `\nソルエルダ ${this.erdaAt(s, lvl).toLocaleString()} / 全取得 ${this.erdaAt(s, this.MAX_LEVEL).toLocaleString()}（KMSの値）`
                 : s.prov
                 ? `${s.name}\n最終ダメージは元データ待ち（振り順だけ暫定）`
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
                 : est
-                ? `${s.name}${s.kmsName ? `（KMS: ${s.kmsName}）` : ''}\n最終ダメージ 現在 +${fdNow.toFixed(2)}% / 全取得 +${s.fd.toFixed(2)}%（仮: KMS の振り順データから換算）`
+                ? `${s.name}\n最終ダメージ 現在 +${fdNow.toFixed(2)}% / 全取得 +${s.fd.toFixed(2)}%（仮: KMS の振り順データから換算）`
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}（KMSの値）`
                 : counts
                 ? `${s.name}\n最終ダメージ 現在 +${fdNow.toFixed(2)}% / 全取得 +${s.fd.toFixed(2)}%`

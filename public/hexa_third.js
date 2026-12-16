@@ -16,9 +16,8 @@
 // (MapleScouter, hexa_kms.js) by tools/gen_hexa_third_fd.js — bi 決定 2026-12-15.
 // Swap it out for the source's value once hexa_data.js carries the node.
 //
-// Names: GMS names as Nexon has published them (Maplayer One site, 2026-12);
-// classes without one yet show "3rd Skill Core". kmsName is the unofficial
-// English KMS name (Journal column 「3次HEXAスキルの歴史」), shown in the tooltip.
+// Names: GMS v.273 names (GMS_SKILL below). A class missing there shows
+// "3rd Skill Core".
 //
 // Icons: KMS skill icons from the Nexon Open API static path
 // (open.api.nexon.com/static/maplestory/skill/icon/<code>, code = skill id
@@ -92,7 +91,7 @@
     HEXA_COST.skill3 = { frag: cumulative(STEP_FRAG), erda: cumulative(STEP_ERDA) };
 
     // classId -> KMS skill name (unofficial English, as in the Journal column
-    // 「3次HEXAスキルの歴史」). Classes with an entry also have an icon file.
+    // 「3次HEXAスキルの歴史」). Only says which classes have an icon file now.
     const KMS_SKILL = {
         hero: 'Rage Explosion', paladin: 'Divine Convergence', darkknight: 'Darkness of Grace',
         archmagefp: 'Infernal Wave', archmageil: 'Subzero Fulmination', bishop: 'Angels Pledge',
@@ -112,9 +111,31 @@
         lara: 'Embracing Breath', hoyoung: 'Four Perils Taotie',
     };
 
-    // GMS skill names published so far. The rest come with the patch notes.
+    // GMS skill names (v.273, 2026-12-16; list from bi). Several skills in one
+    // node are joined with " / ", as hexa_data.js does for the other nodes.
+    // Corsair is written as Nexon's page has it ("Tern the Tide"); recheck once
+    // the GMS v.273 data is out.
     const GMS_SKILL = {
-        archmageil: 'Subzero Flash', cannoneer: 'Bombastic Bombard', phantom: 'Fleche Retour',
+        hero: 'Exquisite Wrath', darkknight: "Darkness's Grace / Darkness's Grace: Evil Eye of Devastation",
+        paladin: 'Divine Convergence', archmageil: 'Subzero Flash', archmagefp: 'Infernal Wave',
+        bishop: 'Vow of Angels', bowmaster: 'Eye of Aquila', marksman: 'Lethal Barrage / Lethal Burst',
+        pathfinder: 'Quintessence Burst / Ancient Burst', nightlord: 'Shadow Ritual',
+        shadower: 'Silent Void / Assassinate: Annihilation / Pulverize: Annihilation', dualblade: 'Whirlwind of Steel',
+        corsair: 'Tern the Tide', buccaneer: 'Advent of Scylla', cannoneer: 'Bombastic Bombard',
+        mihile: 'Radiant Valor', dawnwarrior: 'Celestial Cleave', blazewizard: 'Ignis Requiem',
+        windarcher: 'Sylvan Breath', nightwalker: 'Umbral Throw', thunderbreaker: 'Sea Emperor Smash',
+        aran: 'Maha Unleashed / Beyond Blade Absolute / Final Beyond Blade Absolute', luminous: 'Absolute Gravity',
+        evan: 'Dragon Soar / Vertical Plummet / Return Soar', mercedes: 'Glory of Belit / Stampede of Belit',
+        phantom: 'Fleche Retour', shade: 'Loving Downpour', blaster: 'Overheat Punch', battlemage: 'Mortis Edge',
+        wildhunter: 'Resonance: Wild Pierce', mechanic: 'Barrage Base', xenon: 'Railgun Cannonade',
+        demonslayer: 'Underworld Wrath', demonavenger: 'Total Carnage', kaiser: 'Draconic Devastation',
+        angelicbuster: 'Hearts in Harmony',
+        kain: '[Possess] Strike Impact / HEXA [Possess] Strike Arrow / [Execute] Phantom Requiem / HEXA [Execute] Phantom Requiem',
+        cadena: 'Chain Arts: Cyclone', zero: "Time's Dominion", adele: 'Aether Torrent', illium: 'Brilliant Wingbeat',
+        khali: 'Hex: Dune Burst', ark: 'Primal Tide', ren: 'Rising Azure Dragon: Creation Asunder',
+        lara: 'Harmonious Rhythm', hoyoung: 'Sage: Taotie the Peril Unleashed', kinesis: 'Gravitation',
+        hayato: 'Misty Echo', kanna: 'Order: Fly Heavenly Arrow', lynn: 'Tooth and Claw',
+        moxuan: 'Supreme Divine Assault / Divine Art: Sky-Shattering Strike',
     };
 
     // Sia and Erel Light level through Erda Link, not the HEXA Matrix.
@@ -130,7 +151,6 @@
             key: 'skill3', type: 'third', tier: 'skillNodes', slot: 2,
             name: GMS_SKILL[cls.id] || '3rd Skill Core', fd: est ? est.fd : 0, c, icon: null, est: !!est,
             iconSrc: KMS_SKILL[cls.id] ? 'assets/hexa_icons/kms3rd/' + cls.id + '.png' : null,
-            kmsName: KMS_SKILL[cls.id] || null,
         });
     }
 })();
