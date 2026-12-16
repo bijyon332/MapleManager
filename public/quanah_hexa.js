@@ -16,7 +16,7 @@
  *  - 予測: 「1日あたりの欠片」を直近7日間の平均（記録のない日は前後の記録を直線で結んで補完）で出し（bi 指定。手入力の欄は作らない、bi 指定）、
  *    開始日以前の最新の記録からそのペースで欠片が増えるとして終了日まで伸ばす。開始日は最初の記録より前にもでき、
  *    その間はペースから逆算する。記録が1日分しかないときは、最初の記録より前の開始日を欠片0の点として足す（bi 決定）。
- *    増えた欠片は HEXA Tracker の強化順マップと同じ順（並び・上限・討伐時間の補正も同じ設定）で振ったとして、
+ *    増えた欠片は HEXA Tracker の強化順マップと同じ順（KMS の振り順、上限も同じ設定）で振ったとして、
  *    どのスキルがいつ何 Lv になるかを出す（振り順）。開始日を過去にすると、その後の記録と予測を見比べられる。
  *    強化順マップそのもの（効率順／マス／タイムライン）は HEXA Tracker の画面をこの上に開いて見る。
  *  - このタブだけの保存はヘッダーで選んだキャラ（localStorage mm-quanah-hexa の sel）。
@@ -28,7 +28,7 @@ const quanahHexa = (() => {
     const LS = 'mm-quanah-hexa';
     const DEFAULT_END = '2027-02-09';
     const PACE_DAYS = 7;   // ペースを出す期間（直近1週間、bi 指定）
-    const DEPS = ['hexa_data.js', 'hexa_lethe.js', 'hexa_third.js', 'hexa_tracker.js'];
+    const DEPS = ['hexa_data.js', 'hexa_lethe.js', 'hexa_third.js', 'hexa_tracker.js', 'hexa_kms.js'];
     const CHART_SRC = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
 
     let store = null;
@@ -136,16 +136,19 @@ const quanahHexa = (() => {
         return out;
     }
 
-    // 記録の Lv から、強化順マップと同じ順（並び・上限・討伐時間の補正も HEXA Tracker の設定どおり）に1 Lv ずつ並べる
+    // 記録の Lv から、強化順マップと同じ順（KMS の振り順、上限は HEXA Tracker の設定どおり）に1 Lv ずつ並べる。
+    // KMS のデータがない職（シア・エレルライト）だけ、GMS の係数での順（並び・討伐時間の補正も Tracker の設定）
     function chain(classId, skills, levels) {
-        const ds = skills.filter(dmg);
+        const kms = H().kmsOn(classId) ? H().kmsClass(classId).order : null;
+        const inKms = kms ? new Set(kms.map((o) => o[0])) : null;
+        const ds = kms ? skills.filter((s) => !H().isExcluded(curTid, s) && inKms.has(s.key)) : skills.filter(dmg);
         const from = {}, to = {};
         ds.forEach((s) => {
             from[s.key] = lvOf(levels, s);
             to[s.key] = H().planCap === 'max' ? 30 : Math.max(from[s.key], H().targetOf(curTid, s));
         });
-        if (H().isProvisional(classId)) {
-            const steps = H().fixedSteps(H().getClassSkills(classId).order, ds, from, to);
+        if (kms || H().isProvisional(classId)) {
+            const steps = H().fixedSteps(kms || H().getClassSkills(classId).order, ds, from, to);
             const out = [];
             steps.forEach((st) => { for (let n = st.from + 1; n <= st.to; n++) out.push({ skill: st.skill, from: n - 1, frag: H().fragAt(st.skill, n) - H().fragAt(st.skill, n - 1), erda: H().erdaAt(st.skill, n) - H().erdaAt(st.skill, n - 1), fd: 0 }); });
             return out;

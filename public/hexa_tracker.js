@@ -60,7 +60,6 @@ const hexaTracker = {
     prioritySort: 'frag',   // 'frag' | 'erda'
     planCap: 'target',      // 'target' | 'max' — where the 効率順 chain stops
     mapView: 'list',        // 'list' | 'tiles' | 'timeline' — how 強化順マップ draws the chain
-    mapSource: 'gms',       // 'gms' | 'kms' — whose build order 強化順マップ follows (KMS: hexa_kms.js)
     mapCursor: 0,           // timeline position, in levels taken from where you are now
     markLog: [],            // 「強化した」の取り消し用。モーダルを閉じると消える
     data: {},
@@ -535,15 +534,16 @@ const hexaTracker = {
         return this.mergeSteps(singles);
     },
 
-    // ========== KMS build order (強化順マップ only) ==========
+    // ========== KMS build order (強化順マップ) ==========
     //
     // hexa_kms.js (tools/gen_hexa_kms.js) carries MapleScouter's KMS order for
     // each class: [node key, level to raise it to, damage gained in % of damage at
-    // that point]. With 強化順マップ switched to KMS the map walks that order, and
-    // "FD" there means MapleScouter's damage gain instead of the GMS node weights.
-    // Gains are kept as 100·ln(1 + gain): those add up along the order, and
-    // kmsPct turns a sum back into a damage increase. 進捗入力, the efficiency
-    // curve and the rankings stay on the GMS data.
+    // that point]. 強化順マップ always walks that order (2026-12-16 bi: GMS の振り順は
+    // なし、切り替えも不要), and "FD" there means MapleScouter's damage gain
+    // instead of the GMS node weights. Only a class the KMS data lacks (Sia,
+    // Erel Light) keeps the GMS greedy order. Gains are kept as 100·ln(1 + gain):
+    // those add up along the order, and kmsPct turns a sum back into a damage
+    // increase. 進捗入力, the efficiency curve and the rankings stay on the GMS data.
 
     kmsClass(classId) {
         const d = window.HEXA_KMS;
@@ -551,23 +551,29 @@ const hexaTracker = {
     },
 
     kmsOn(classId) {
-        return this.mapSource === 'kms' && !!this.kmsClass(classId);
+        return !!this.kmsClass(classId);
+    },
+
+    // Before hexa_kms.js has arrived we can't tell yet; assume the class has it.
+    kmsExpected(classId) {
+        return window.HEXA_KMS ? this.kmsOn(classId) : true;
     },
 
     kmsPct(v) {
         return (Math.exp(v / 100) - 1) * 100;
     },
 
-    setMapSource(src) {
-        this.mapSource = src;
-        this._tlKey = null;
-        if (src === 'kms' && !window.HEXA_KMS && window.app && window.app.loadScript) {
-            this._kmsLoading = true;
-            window.app.loadScript('hexa_kms.js')
-                .catch(e => console.error(e))
-                .finally(() => { this._kmsLoading = false; this.refreshAll(); });
-        }
-        this.refreshAll();
+    // hexa_kms.js is large, so it loads when a HEXA popup opens rather than with
+    // the app (the dashboard loads this file in the background). Resolves once
+    // it is in, or has failed.
+    ensureKms() {
+        if (window.HEXA_KMS) return Promise.resolve();
+        if (this._kmsLoad) return this._kmsLoad;
+        const load = window.app && window.app.loadScript
+            ? window.app.loadScript('hexa_kms.js') : Promise.reject(new Error('no loader'));
+        this._kmsLoad = load.catch(e => { console.error(e); this._kmsFailed = true; })
+            .finally(() => { this._kmsLoad = null; this._kmsGain = null; this._tlKey = null; this.refreshAll(); });
+        return this._kmsLoad;
     },
 
     // Cumulative gain per node and level, from an untouched board walked in the
@@ -1077,7 +1083,7 @@ const hexaTracker = {
         return tab('progress', 'Progress', 'sliders-horizontal')
             + tab('map', 'Order Map', 'layout-grid')
             + tab('curve', 'Curve', 'activity')
-            + (this.isProvisional(this.modalClassId) ? '' : tab('ct', 'CT', 'timer'));
+            + (this.isProvisional(this.modalClassId) || this.kmsExpected(this.modalClassId) ? '' : tab('ct', 'CT', 'timer'));
     },
 
     setTab(tab) {
@@ -1302,22 +1308,12 @@ const hexaTracker = {
             seg(this.mapView === 'list', "hexaTracker.setMapView('list')", '効率順', '次に上げるものを1行ずつ並べる')
             + seg(this.mapView === 'tiles', "hexaTracker.setMapView('tiles')", 'マス', '同じ順番を左上から右へアイコンで並べる')
             + seg(this.mapView === 'timeline', "hexaTracker.setMapView('timeline')", 'タイムライン', 'ノードごとの行に、上げる時期を横に並べる')) : '';
-        // GMS / KMS: whose build order the map follows. KMS data loads on first use.
-        const kmsLoaded = !!window.HEXA_KMS;
-        const kmsHas = !kmsLoaded || !!this.kmsClass(this.modalClassId);
-        const kmsActive = this.mapSource === 'kms' && kmsHas;
-        const source = this.modalTab === 'map' ? group('データ',
-            seg(!kmsActive, "hexaTracker.setMapSource('gms')", 'GMS', 'GMS のノード係数から、最終ダメージ / 消費リソース の順に並べる')
-            + (kmsHas
-                ? seg(kmsActive, "hexaTracker.setMapSource('kms')", 'KMS', 'MapleScouter（KMS）の振り順とダメージ増加%で並べる')
-                : `<button disabled title="この職業は KMS のデータがありません" class="px-2.5 py-1 text-[11px] font-bold text-slate-600 cursor-not-allowed">KMS</button>`)) : '';
         const fixed = this.isProvisional(this.modalClassId) || this.kmsOn(this.modalClassId);
         const last = this.lastMark();
         const undo = last ? `<button onclick="hexaTracker.undoMark()" title="${this.escHtml(last.name)} Lv.${last.to}→${last.fromShown}\n押した順にさかのぼって戻します（残り${this.markLog.filter(m => m.trackingId === this.modalTrackingId).length}回分）"
             class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold border border-slate-600 text-slate-300 hover:border-slate-400 hover:text-slate-100 transition-colors">
             <i data-lucide="undo-2" class="w-3.5 h-3.5 shrink-0"></i>取り消す<span class="inline-flex min-w-0 font-normal text-slate-400">（<span class="max-w-[11rem] truncate">${this.escHtml(last.name)}</span>&nbsp;Lv.${last.to}→${last.fromShown}）</span></button>` : '';
         return `<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border border-slate-800 bg-slate-900 px-2.5 py-2 mb-2">
-            ${source}
             ${view}
             ${fixed ? '' : group('並べ替え',
                 seg(this.prioritySort === 'frag', "hexaTracker.setPrioritySort('frag')", 'フラグメント効率', '最終ダメージ / ソルエルダフラグメント で並べ替え')
@@ -1650,7 +1646,7 @@ const hexaTracker = {
         const L = tl.total;
         // The line starts where you are now; it stays where you left it until
         // the chain itself changes (another character, sort or cap).
-        const key = [trackingId, classId, this.planCap, this.prioritySort, this.mapSource].join('|');
+        const key = [trackingId, classId, this.planCap, this.prioritySort].join('|');
         if (this._tlKey !== key) { this._tlKey = key; this.mapCursor = tl.nowK; }
         this.mapCursor = Math.max(0, Math.min(L, this.mapCursor | 0));
         const pos = k => tl.axisMax > 0 ? tl.axis[k] / tl.axisMax : 0;
@@ -2536,7 +2532,15 @@ const hexaTracker = {
     },
 
     buildModalContent() {
-        if (this.modalTab === 'map') return this.buildPlanMap(this.modalClassId, this.modalTrackingId);
+        // CT only steers the GMS order; a class on the KMS order has no CT tab.
+        if (this.modalTab === 'ct' && (this.isProvisional(this.modalClassId) || this.kmsExpected(this.modalClassId))) this.modalTab = 'map';
+        if (this.modalTab === 'map') {
+            if (!window.HEXA_KMS && !this._kmsFailed) {
+                this.ensureKms();
+                return `<div class="flex items-center justify-center h-40 text-sm text-slate-500">振り順のデータを読み込んでいます…</div>`;
+            }
+            return this.buildPlanMap(this.modalClassId, this.modalTrackingId);
+        }
         if (this.modalTab === 'curve') return this.buildCurveTab(this.modalClassId, this.modalTrackingId);
         if (this.modalTab === 'ct') return this.buildCtTab(this.modalClassId, this.modalTrackingId);
         return this.buildSkillPanel(this.modalClassId, this.modalTrackingId);
@@ -2576,6 +2580,7 @@ const hexaTracker = {
 
     renderModalShell({ portrait, portraitClass, title, badge, actions }) {
         const overlay = this.ensureOverlay();
+        this.ensureKms();
         // One header row, laid out like the site's own top bar: who, then the
         // tabs, then the running totals, then close.
         overlay.innerHTML = `
