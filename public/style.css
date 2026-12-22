@@ -15,6 +15,8 @@
     --mm-tx-strong: #ffffff; --mm-tx: #e2e8f0; --mm-tx-body: #cbd5e1; --mm-tx-sub: #94a3b8; --mm-tx-faint: #64748b; --mm-tx-off: #475569;
     /* 藍 = 選択中・主ボタン・フォーカス・今の行 */
     --mm-accent: #6366f1; --mm-accent-fill: #4f46e5; --mm-accent-mid: #818cf8; --mm-accent-soft: #a5b4fc; --mm-accent-pale: #c7d2fe; --mm-accent-deep: #312e81; --mm-accent-bg: #1e1b4b;
+    /* 選択中の見た目はこの2つだけ（薄い地と枠）。.mm-seg・.mm-chip・サイドバー・上部タブ・一覧の選んだ行が全部これを使う */
+    --mm-sel-bg: color-mix(in srgb, var(--mm-accent) 18%, var(--mm-face)); --mm-sel-line: var(--mm-accent);
     /* 緑 = メル・収入が主。完了・成功は同じ緑を薄い地で。選択中には使わない */
     --mm-meso: #34d399; --mm-ok: #34d399; --mm-ok-soft: #6ee7b7; --mm-ok-line: #047857; --mm-ok-bg: #052e1b;
     /* サーバー */
@@ -855,7 +857,7 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 #sidebar .menu .nav-item > svg { flex-shrink: 0; }
 #sidebar .menu .nav-item:not(.menu-active) { color: var(--mm-tx-sub); }
 #sidebar .menu .nav-item:not(.menu-active):hover { color: var(--mm-tx); }
-#sidebar .menu .menu-active { color: var(--mm-tx-strong); }
+#sidebar .menu .menu-active { color: var(--mm-tx-strong); font-weight: 700; background: var(--mm-sel-bg); box-shadow: inset 0 0 0 1px var(--mm-sel-line); }
 #sidebar .menu .menu-active > svg { color: var(--mm-accent-soft); }
 #sidebar .menu-title { padding: 10px 12px 2px; white-space: nowrap; }
 #sidebar .menu-title:first-child { padding-top: 2px; }
@@ -877,13 +879,16 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 #sidebar.collapsed .menu-title { font-size: 0; height: 1px; padding: 0; margin: 8px 4px; background: color-mix(in srgb, var(--mm-line-strong) 70%, transparent); }
 #sidebar.collapsed .menu-title:first-child { display: none; }
 
-/* ---------- 上部バーのタブ（daisyUI の tabs-box） ----------
-   選択中は tab-active（各アプリの JS が付け外しする）。地より一段明るくし、アイコンを藍に。 */
-header .tabs-box { background: var(--color-base-200); padding: 3px; }
-header .tabs-box > .tab { color: var(--mm-tx-sub); font-weight: 600; }
-header .tabs-box > .tab:hover { color: var(--mm-tx); }
-header .tabs-box > .tab-active { --tab-bg: var(--color-neutral); color: var(--mm-tx-strong); }
-header .tabs-box > .tab-active svg { color: var(--mm-accent-soft); }
+/* ---------- 上部バーとモーダルのタブ（daisyUI の tabs-box） ----------
+   選択中は tab-active（各アプリの JS が付け外しする）。見た目は .mm-seg と同じ: 罫線で区切り、選択中は藍の枠と薄い地。 */
+.tabs-box { background: transparent; padding: 0; box-shadow: none; }
+.tabs-box > .tab { border: 1px solid var(--mm-line-strong); border-radius: 0; margin-left: -1px; color: var(--mm-tx-sub); font-weight: 600; box-shadow: none; }
+.tabs-box > .tab::before { display: none; }
+.tabs-box > .tab:first-child { margin-left: 0; border-radius: var(--radius-field) 0 0 var(--radius-field); }
+.tabs-box > .tab:last-child { border-radius: 0 var(--radius-field) var(--radius-field) 0; }
+.tabs-box > .tab:hover { color: var(--mm-tx-strong); }
+.tabs-box > .tab-active { position: relative; z-index: 1; color: var(--mm-tx-strong); font-weight: 700; background: var(--mm-sel-bg); border-color: var(--mm-sel-line); box-shadow: none; }
+.tabs-box > .tab-active svg { color: var(--mm-accent-soft); }
 
 /* ---------- Edit Character（daisyUI の modal / btn / input） ----------
    選択中のボタン（Role・Server・難易度）は色の枠と薄い地（--c がその色）。人数の選択中は藍の塗り。 */
@@ -915,8 +920,6 @@ header .tabs-box > .tab-active svg { color: var(--mm-accent-soft); }
 #char-modal .ed-pb:disabled { color: var(--mm-line-strong); background: transparent; }
 #char-modal .ed-pon { background: var(--mm-accent); color: var(--mm-tx-strong); border-color: var(--mm-accent); }
 
-/* Job Art Position: 選択中の札（立ち絵／イラスト、左右反転）は藍で塗る。daisyUI の btn より強くするためレイヤーの外。 */
-.ja-kind .btn.is-on, .ja-flip.is-on { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); }
 .sc-bc-head p i.sc-bc-est { color: var(--mm-warn); border-color: var(--mm-warn-line); }
 .sc-bc-out { margin-left: auto; display: flex; gap: 4px; }
 .sc-bc-h .sc-bc-out svg { width: 12px; height: 12px; color: currentColor; }
@@ -1286,5 +1289,94 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 /* 警告の帯。黄はここと注意の文字だけ。取り消せない操作・人に渡してはいけない物の前に、太字で置く */
 .mm-warn { padding: 7px 10px; border-left: 3px solid var(--mm-warn); background: color-mix(in srgb, var(--mm-warn) 10%, transparent); color: var(--mm-warn-soft); font-size: var(--mm-fs-sm); font-weight: 700; line-height: 1.55; }
 
+
+/* =====================================================================
+   共通部品（2026-12-22 Phase 2、bi 決定）。使い分けは docs/ui-guide.md の 5。
+   選択の見せ方は2通りだけ:
+     .mm-seg  どれか1つを選ぶ。つながったボタン。未選択＝灰の文字＋罫線、選択中＝藍の薄い地＋藍の枠＋太字の白
+     .mm-chip いくつでも選ぶ・オンオフ。離れたボタン。選択中の色は .mm-seg と同じで、四角いチェックが付く
+   選択中の印は aria-pressed="true"（読み上げにも伝わる）。種類の色は --c の小さな四角（.mm-dot）で、選択中かどうかに関係なく出す。
+   例外は難易度のボタン（.ed-db・.chip[data-d]）で、選択中も難易度色の枠のまま（bi 指定）。
+   daisyUI の部品より強くするためレイヤーの外に書く。
+   ===================================================================== */
+.mm-seg { display: inline-flex; flex-wrap: nowrap; flex-shrink: 0; }
+.mm-seg > button, .mm-chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--size-field) * 8); padding: 0 10px;
+    border: 1px solid var(--mm-line-strong); background: transparent; color: var(--mm-tx-sub); font-size: var(--mm-fs-sm); font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s;
+}
+.mm-seg > button { position: relative; margin-left: -1px; }
+.mm-seg > button:first-child { margin-left: 0; border-radius: var(--radius-field) 0 0 var(--radius-field); }
+.mm-seg > button:last-child { border-radius: 0 var(--radius-field) var(--radius-field) 0; }
+.mm-seg > button:only-child { border-radius: var(--radius-field); }
+.mm-seg > button:hover:not(:disabled), .mm-chip:hover:not(:disabled) { color: var(--mm-tx-strong); background: color-mix(in srgb, var(--mm-tx) 5%, transparent); }
+.mm-seg > button[aria-pressed="true"], .mm-chip[aria-pressed="true"], .mm-chip.is-on, .btn[aria-pressed="true"], .btn[aria-expanded="true"] {
+    z-index: 1; color: var(--mm-tx-strong); font-weight: 700; background: var(--mm-sel-bg); border-color: var(--mm-sel-line);
+}
+.mm-seg > button:disabled, .mm-chip:disabled { opacity: .4; cursor: not-allowed; }
+.mm-seg.is-xs > button, .mm-chip.is-xs { height: calc(var(--size-field) * 6 + 1px); padding: 0 8px; font-size: var(--mm-fs-xs); }
+.mm-seg.is-fill { display: flex; } .mm-seg.is-fill > button { flex: 1; }
+.mm-seg > button svg, .mm-chip svg { flex-shrink: 0; }
+.mm-seg > button[aria-pressed="true"] svg { color: var(--mm-accent-soft); }
+
+.mm-chip { justify-content: flex-start; border-radius: var(--radius-field); }
+/* 四角いチェック。絵のある .is-ico は幅を増やさないため付けず、選んでいない絵を灰にして見分ける */
+.mm-chip:not(.is-ico)::before { content: ""; width: 13px; height: 13px; flex: none; border: 1.5px solid var(--mm-tx-off); border-radius: 3px; background: center / 9px no-repeat; }
+.mm-chip[aria-pressed="true"]:not(.is-ico)::before, .mm-chip.is-on:not(.is-ico)::before {
+    border-color: var(--mm-accent); background-color: var(--mm-accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E");
+}
+.mm-chip.is-ico:not([aria-pressed="true"], .is-on) img { filter: grayscale(.8); opacity: .55; }
+/* 横いっぱいのマス（Scouter のバフ・リンクスキルなど）。中に数値欄を置ける */
+.mm-chip.is-tile { width: 100%; min-width: 0; height: calc(var(--size-field) * 9 + .5px); padding: 0 6px; gap: 8px; border-color: var(--mm-line); font-weight: 500; }
+.mm-chip.is-tile:is([aria-pressed="true"], .is-on) { border-color: color-mix(in srgb, var(--mm-sel-line) 75%, transparent); }
+.mm-dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--c); }
+
+/* ---------- ボタン3種 ----------
+   主＝btn-primary（藍のベタ塗り、1画面に1つ）、ふつう＝btn、危険＝btn-error btn-outline（赤枠）。
+   btn-error のベタ塗りは、もう一度聞く最後の確認だけ。 */
+.btn:not(.btn-primary, .btn-error, .btn-ghost, .btn-soft, .btn-outline, .btn-dash, .btn-dashed, .btn-link, .btn-danger, [aria-pressed="true"], [aria-expanded="true"], :disabled) { background: var(--mm-line); border-color: var(--mm-line-strong); color: var(--mm-tx); }
+.btn:not(.btn-primary, .btn-error, .btn-ghost, .btn-soft, .btn-outline, .btn-dash, .btn-dashed, .btn-link, .btn-danger, [aria-pressed="true"], [aria-expanded="true"], :disabled):hover { background: var(--mm-line-strong); color: var(--mm-tx-strong); }
+.btn-error.btn-outline:not(:disabled), .btn.btn-danger:not(:disabled) { background: transparent; border-color: var(--mm-danger-line); color: var(--mm-danger); }
+.btn-error.btn-outline:not(:disabled):hover, .btn.btn-danger:not(:disabled):hover { background: color-mix(in srgb, var(--mm-danger) 12%, transparent); border-color: var(--mm-danger); color: var(--mm-danger-soft); }
+.btn-error:not(.btn-outline, .btn-soft, :disabled) { background: var(--mm-danger-fill); border-color: var(--mm-danger-fill); color: var(--mm-tx-strong); font-weight: 700; }
+
+/* ---------- 入力欄 ----------
+   どこでも沈んだ地と同じ枠。高さは sm（28px）、表の中だけ xs。未入力は value を空にして placeholder="—"（0 と見分ける）。 */
+.input, .select, .textarea { background-color: var(--mm-inset); --input-color: var(--mm-line-strong); }
+.input::placeholder, .input input::placeholder, .textarea::placeholder { color: var(--mm-tx-off); font-weight: 400; }
 /* 入力中の枠はどの欄も藍。欄ごとに枠の色を変えない（daisyUI の既定は白枠） */
 .input:focus, .input:focus-within, .select:focus, .select:focus-within, .textarea:focus { --input-color: var(--mm-accent); }
+
+/* ---------- 札（押せない印） ---------- */
+.badge.badge-xs, .badge.badge-sm { font-size: var(--mm-fs-xs); }
+.badge.badge-xs { height: 16px; padding-inline: 5px; }
+/* 仮の値の印（仮・推測・KMSの見込み・暫定）。黄の点線枠で全アプリ同じ形にする */
+.mm-tent { display: inline-flex; align-items: center; height: 16px; padding: 0 5px; border: 1px dashed var(--mm-warn-line); border-radius: 3px; color: var(--mm-warn); font: 600 11px/1 "IBM Plex Sans JP", sans-serif; white-space: nowrap; vertical-align: middle; }
+
+/* ---------- 空のとき ---------- 表の形（行に「—」）を出し、下に案内1行と導線1つ */
+.mm-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; color: var(--mm-tx-sub); font-size: var(--mm-fs-sm); }
+.mm-ghost-row > * { color: var(--mm-tx-off); }
+
+/* ---------- 読み込み中の骨格（ui.js の mmUI.skeleton） ---------- */
+.mm-skel { display: grid; gap: 16px; align-items: start; }
+.mm-skel.is-split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.mm-skel.is-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+@media (max-width: 64rem) { .mm-skel.is-split { grid-template-columns: minmax(0, 1fr); } }
+.mm-skel-b { display: block; height: 12px; border-radius: 2px; background: var(--mm-line); }
+.mm-skel-h { width: 28%; height: 14px; background: var(--mm-line-strong); }
+.mm-skel-r { height: 28px; }
+/* すぐ読み終わるときにちらつかないよう、少し遅らせて出す */
+.mm-skel { animation: mm-skel-in .2s .08s both; }
+@keyframes mm-skel-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .mm-skel-b { animation: mm-skel-pulse 1.4s ease-in-out infinite alternate; } @keyframes mm-skel-pulse { to { opacity: .5; } } }
+.is-loading > :not(.mm-skel) { display: none !important; }
+.mm-skel-over { position: absolute; inset: 0; z-index: 2; padding: 24px; background: var(--mm-bg); }
+
+/* ---------- お知らせと「戻す」（ui.js の mmUI.toast） ---------- */
+.mm-toast { position: fixed; left: 50%; bottom: 24px; z-index: 1100; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; min-height: 40px; max-width: calc(100vw - 32px); padding: 5px 14px;
+    border: 1px solid var(--mm-line-strong); border-radius: var(--radius-field); background: var(--mm-line); color: var(--mm-tx); font-size: var(--mm-fs-sm); font-weight: 600; box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+.mm-toast.has-undo { padding-right: 6px; }
+.mm-toast.ok { border-color: var(--mm-ok-line); background: var(--mm-ok-bg); color: var(--mm-ok-soft); }
+.mm-toast.warn { border-color: var(--mm-warn-line); background: var(--mm-warn-bg); color: var(--mm-warn-soft); }
+.mm-toast.err { border-color: var(--mm-danger-line); background: var(--mm-danger-bg); color: var(--mm-danger-soft); }

@@ -584,6 +584,7 @@ const app = {
     //   init    … 初回オープン時に1度だけ
     //   reopen  … 2回目以降オープンするたびに
     //   open    … 読み込みと関係なく、オープンのたびに同期で
+    //   skel    … 読み終わるまで出す骨格の形（mmUI.skeleton: split / table / cards / read）。省くと table
     //
     // planner だけは navigate() が中の画面を持っているので view を持たない。
     // 上部バーの並びも planner のときだけ元に戻す（chrome: 'planner'）。
@@ -594,17 +595,20 @@ const app = {
         },
         jobart: {
             view: 'view-jobart',
+            skel: 'split',
             scripts: ['job_art_tool.js'],
             init() { jobArtTool.init('view-jobart'); },
             reopen() { jobArtTool.render(); }
         },
         cheatsheet: {
             view: 'view-cheatsheet',
+            skel: 'cards',
             scripts: ['cheatsheet.js'],
             init() { cheatsheet.init('view-cheatsheet'); }
         },
         scouter: {
             view: 'view-scouter',
+            skel: 'split',
             nav: 'scouter-nav',
             scripts: ['hexa_data.js', 'hexa_lethe.js', 'hexa_third.js', 'hexa_tracker.js', 'hexa_reader.js', 'scouter_reader.js', 'scouter_bosscut.js', 'scouter_hyper.js', 'scouter_hexastat.js', 'scouter_kinoko.js', 'scouter.js'],
             init() { scouter.init('view-scouter'); },
@@ -619,11 +623,13 @@ const app = {
         },
         familiar: {
             view: 'view-familiar',
+            skel: 'split',
             scripts: ['familiar_data.js', 'familiar_badges.js'],
             init() { familiarBadges.init('view-familiar'); }
         },
         ptscouter: {
             view: 'view-ptscouter',
+            skel: 'split',
             // ボスカットの表と換算の曲線は Scouter と同じファイル（読み込み済みなら読み直さない）。
             scripts: ['scouter_bosscut.js', 'scouter_kinoko.js', 'party_scouter.js'],
             init() { partyScouter.init('view-ptscouter'); },
@@ -632,6 +638,7 @@ const app = {
         // Quanah Tools（旧名 Libae's Gear）。ファイル名と保存キーは libae のまま
         quanah: {
             view: 'view-quanah',
+            skel: 'split',
             nav: 'quanah-nav',
             // 6次進捗タブの HEXA のデータ（hexa_*.js）と Chart.js は、そのタブを開いたときに quanah_hexa.js が読む
             scripts: ['libae_battlesim.js', 'quanah_maps_skills.js', 'quanah_maps.js', 'quanah_hexa.js', 'quanah_pot_rates.js', 'quanah_enhance.js', 'libae_gear.js'],
@@ -640,6 +647,7 @@ const app = {
         },
         ultima: {
             view: 'view-ultima',
+            skel: 'split',
             nav: 'ultima-nav',
             // 計算と画面は EXP Simulator のアカウント計画（exp_plan.js）と共通。イベントが終わったらこの項目とサイドバーの行を外す
             cdn: [CHART_JS],
@@ -654,6 +662,7 @@ const app = {
         },
         updates: {
             view: 'view-updates',
+            skel: 'read',
             nav: 'updates-nav',
             scripts: ['gms_updates.js'],
             // 回ごとの URL（#updates/<id>、一覧は #updates/gms など）。中身は gms_updates.js
@@ -664,6 +673,7 @@ const app = {
         },
         guide: {
             view: 'view-guide',
+            skel: 'read',
             scripts: ['guide.js'],
             init() { guide.init('view-guide'); }
         },
@@ -682,11 +692,19 @@ const app = {
             // 中身は iframe（boss_scheduler.html）。初回に src を入れたら以降はそのまま。
             open() {
                 const frame = document.getElementById('scheduler-frame');
-                if (frame && !frame.getAttribute('src')) frame.setAttribute('src', 'boss_scheduler.html');
+                if (!frame || frame.getAttribute('src')) return;
+                // iframe の中身が出るまで真っ黒になるので、上に骨格をかぶせておく
+                const over = document.createElement('div');
+                over.className = 'mm-skel-over';
+                over.innerHTML = mmUI.skeleton('table');
+                frame.parentElement.appendChild(over);
+                frame.addEventListener('load', () => over.remove(), { once: true });
+                frame.setAttribute('src', 'boss_scheduler.html');
             }
         },
         gear: {
             view: 'view-gear-priority',
+            skel: 'split',
             scripts: ['gear_items.js', 'cube_rates.js', 'gear_reader.js', 'gear_priority.js'],
             init() { gearPriority.init('gear-priority-root'); }
         },
@@ -698,6 +716,7 @@ const app = {
         },
         exp: {
             view: 'view-exp-sim',
+            skel: 'split',
             nav: 'exp-nav',
             html: 'exp_sim.html',
             // アカウント計画の Lv の推移グラフに使う（読めなくても表は出す）
@@ -709,6 +728,7 @@ const app = {
         },
         cost: {
             view: 'view-cost-calc',
+            skel: 'split',
             scripts: ['cost_calc.js'],
             init() { costCalc.init(); }
         },
@@ -728,6 +748,7 @@ const app = {
         },
         liberation: {
             view: 'view-liberation-calc',
+            skel: 'split',
             nav: 'liberation-nav',
             // liberation_calc.js の createLiberationCalc を3つが読み込み時点で使うので、
             // 必ずこの順で読む。
@@ -899,7 +920,10 @@ const app = {
         const p = (async () => {
             const res = await fetch(url);
             if (!res.ok) throw new Error(`読み込めませんでした: ${url} (${res.status})`);
-            document.getElementById(targetId).innerHTML = await res.text();
+            const box = document.getElementById(targetId);
+            const skel = box.querySelector(':scope > .mm-skel');
+            box.innerHTML = await res.text();
+            if (skel) box.prepend(skel);  // JS を読み終えるまでは骨格のまま（showSkeleton）
         })();
         p.catch(() => { delete this._html[url]; });
         return this._html[url] = p;
@@ -925,11 +949,30 @@ const app = {
         return this._assets[name] = p;
     },
 
+    // 初めて開いたアプリは JS を読み終えるまで何も出ないので、その間だけ骨格を出す。
+    // is-loading の間は、先に入った HTML 断片（まだ動かない入力欄）を見せない。
+    showSkeleton(name) {
+        const entry = this.APPS[name];
+        const box = entry.view && document.getElementById(entry.view);
+        if (!box || this._started[name] || box.querySelector(':scope > .mm-skel')) return;
+        box.insertAdjacentHTML('afterbegin', mmUI.skeleton(entry.skel));
+        box.classList.add('is-loading');
+    },
+    hideSkeleton(name) {
+        const box = document.getElementById(this.APPS[name].view);
+        if (!box) return;
+        box.classList.remove('is-loading');
+        box.querySelector(':scope > .mm-skel')?.remove();
+    },
+
     async openApp(name) {
         const entry = this.APPS[name];
+        this.showSkeleton(name);
         try {
             await this.loadAppAssets(name);
+            this.hideSkeleton(name);
         } catch (e) {
+            this.hideSkeleton(name);
             console.error(e);
             const box = entry.view && document.getElementById(entry.view);
             if (box) {
