@@ -105,7 +105,8 @@ const SHOTS = [
   ['22-scheduler-members-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('members');`],
   ['22-scheduler-builder-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('builder');`],
   ['22-scheduler-dashboard-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('dashboard');`],
-  ['22-scheduler-member-detail', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('members'); pb.querySelector('.member-card').click();`],
+  // テストデータを入れた直後の描き直しで一覧に戻るので、少し待ってから開く
+  ['22-scheduler-member-detail', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('members'); setTimeout(() => pb.querySelector('.member-card').click(), 400);`],
 ];
 (async () => {
   const browser = await chromium.launch();
