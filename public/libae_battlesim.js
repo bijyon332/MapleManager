@@ -158,10 +158,10 @@ const libaeBattlesim = (() => {
         return h + '</section>';
     }
     function toolbarHTML() {
-        const btn = (id, label) => `<button type="button" class="btn btn-xs join-item ${filter === id ? 'btn-primary' : ''}" data-bs-filter="${id}" aria-pressed="${filter === id}">${label}</button>`;
+        const btn = (id, label) => `<button type="button" data-bs-filter="${id}" aria-pressed="${filter === id}">${label}</button>`;
         return `<div class="bs-toolbar">
             <label class="input input-sm flex-1 min-w-[200px] max-w-[420px]"><i data-lucide="search" class="w-3.5 h-3.5 opacity-50"></i><input type="search" data-bs-q value="${esc(query)}" placeholder="名前や効果で検索（例: 最終ダメージ, Bytes）" aria-label="プログラムを検索"></label>
-            <div class="join flex-wrap" role="group" aria-label="分類で絞り込み">${btn('all', 'すべて')}${GROUPS.map((g) => btn(g.id, g.label)).join('')}</div>
+            <div class="mm-seg" role="group" aria-label="分類で絞り込み">${btn('all', 'すべて')}${GROUPS.map((g) => btn(g.id, g.label)).join('')}</div>
         </div>`;
     }
     function cardHTML(p) {
@@ -215,7 +215,7 @@ const libaeBattlesim = (() => {
         root.querySelectorAll('[data-bs-card]').forEach((el) => { el.hidden = !matches(byName[el.dataset.bsCard]); });
         root.querySelectorAll('[data-bs-tier]').forEach((el) => { el.hidden = !el.querySelector('[data-bs-card]:not([hidden])'); });
         const empty = root.querySelector('[data-bs-empty]'); if (empty) empty.hidden = !!root.querySelector('[data-bs-card]:not([hidden])');
-        root.querySelectorAll('[data-bs-filter]').forEach((b) => { const on = b.dataset.bsFilter === filter; b.classList.toggle('btn-primary', on); b.setAttribute('aria-pressed', on); });
+        root.querySelectorAll('[data-bs-filter]').forEach((b) => { const on = b.dataset.bsFilter === filter; b.setAttribute('aria-pressed', on); });
     }
     function bind(root) {
         root.addEventListener('input', (ev) => {

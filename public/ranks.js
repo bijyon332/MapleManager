@@ -394,17 +394,14 @@ const ranks = {
             const face = c.imgURL
                 ? `<img src="${esc(c.imgURL)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-contain">`
                 : '<div class="absolute inset-0 flex items-center justify-center text-slate-700"><i data-lucide="user" class="w-6 h-6"></i></div>';
-            return `<button type="button" data-cid="${c.id}"
-    class="text-left flex gap-3 p-2 border transition-colors ${on ? 'border-indigo-500 bg-indigo-500/10' : 'border-base-content/10 bg-base-200 hover:border-base-content/30'}">
+            return `<button type="button" data-cid="${c.id}" aria-pressed="${on}" class="mm-pick text-left flex gap-3 p-2">
     <span class="relative w-14 h-14 bg-base-300 overflow-hidden shrink-0">${face}</span>
     <span class="min-w-0 flex-1">
         <span class="block text-[13px] font-bold text-white truncate">${esc(c.name)}</span>
         <span class="block text-[11px] text-slate-400">${c.level ? 'Lv.' + c.level : 'Lv.--'}${c.job ? ' · ' + esc(c.job) : ''}</span>
         <span class="block text-[10px] text-slate-500 truncate mt-0.5">${esc(e.who)}</span>
     </span>
-    <span class="shrink-0 self-start w-4 h-4 rounded border ${on ? 'bg-indigo-500 border-indigo-500' : 'border-slate-600'} flex items-center justify-center">
-        ${on ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
-    </span>
+    <span class="mm-check"></span>
 </button>`;
         };
         const visible = () => {
@@ -433,20 +430,12 @@ const ranks = {
     <span class="text-[10px] text-slate-500 font-mono">${g.items.length}体</span>
     <span class="flex-1 h-px bg-slate-800"></span>
     <button type="button" data-mid="${g.member.id}"
-        class="text-[10px] font-bold text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-slate-800 transition-colors">${memberPicked(g.member.id) ? 'この人を解除' : 'この人をすべて選択'}</button>
+        class="btn btn-ghost btn-xs">${memberPicked(g.member.id) ? 'この人を解除' : 'この人をすべて選択'}</button>
 </div>`;
         // 選択の切り替えで一覧を作り直すと、スクロール位置が先頭に戻ってしまう。
         // 押したカードと下のボタンだけを塗り替える。
         const paintCard = (btn) => {
-            const on = picked.has(btn.dataset.cid);
-            btn.className = 'text-left flex gap-3 p-2 border transition-colors '
-                + (on ? 'border-indigo-500 bg-indigo-500/10' : 'border-base-content/10 bg-base-200 hover:border-base-content/30');
-            const box = btn.lastElementChild;
-            box.className = 'shrink-0 self-start w-4 h-4 rounded border '
-                + (on ? 'bg-indigo-500 border-indigo-500' : 'border-slate-600')
-                + ' flex items-center justify-center';
-            box.innerHTML = on ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : '';
-            if (on && window.lucide) lucide.createIcons();
+            btn.setAttribute('aria-pressed', picked.has(btn.dataset.cid));
         };
         const paintFooter = () => {
             $('status').textContent = picked.size ? `${picked.size}体を選択中` : '';
@@ -467,7 +456,7 @@ const ranks = {
             const gs = groups();
             $('grid').innerHTML = gs.length
                 ? gs.map(g => header(g) + g.items.map(card).join('')).join('')
-                : '<div class="col-span-full text-center text-slate-500 text-xs py-10">条件に合うキャラがいません。</div>';
+                : '<div class="col-span-full mm-empty">条件に合うキャラがいません。</div>';
             paintFooter();
             if (window.lucide) lucide.createIcons();
         };
@@ -571,7 +560,8 @@ const ranks = {
         const byDate = this._hasDateRange();
         document.querySelectorAll('.ranks-range-btn').forEach(btn => {
             const active = !byDate && parseInt(btn.dataset.range, 10) === this.selectedRange;
-            btn.className = `ranks-range-btn join-item btn btn-xs ${active ? 'bg-indigo-600 border-indigo-600 text-white' : 'text-base-content/60'}${byDate ? ' opacity-50' : ''}`;
+            btn.setAttribute('aria-pressed', active);
+            btn.classList.toggle('opacity-50', byDate);
         });
 
         const f = document.getElementById('ranks-date-from');
@@ -597,13 +587,13 @@ const ranks = {
     renderModeButtons() {
         document.querySelectorAll('.ranks-mode-btn').forEach(btn => {
             const active = btn.dataset.mode === this.yMode;
-            btn.className = `ranks-mode-btn join-item btn btn-xs ${active ? 'bg-indigo-600 border-indigo-600 text-white' : 'text-base-content/60'}`;
+            btn.setAttribute('aria-pressed', active);
         });
     },
     renderRegionButtons() {
         document.querySelectorAll('.ranks-region-btn').forEach(btn => {
             const active = btn.dataset.region === this.pickedRegion;
-            btn.className = `ranks-region-btn join-item btn btn-sm ${active ? 'bg-indigo-600 border-indigo-600 text-white' : 'text-base-content/60'}`;
+            btn.setAttribute('aria-pressed', active);
         });
     },
 
@@ -788,6 +778,9 @@ const ranks = {
     },
 
     removeCharacter(key) {
+        // 記録した推移も一緒に消えるので、数秒だけ戻せるようにする
+        const at = this.roster.findIndex(r => this._key(r) === key), gone = this.roster[at], cached = this.cache[key];
+        const picked = Array.isArray(this.selectedKeys) && this.selectedKeys.includes(key);
         this.roster = this.roster.filter(r => this._key(r) !== key);
         delete this.cache[key];
         if (Array.isArray(this.selectedKeys)) this.selectedKeys = this.selectedKeys.filter(k => k !== key);
@@ -796,6 +789,16 @@ const ranks = {
         this.saveCache();
         this.savePrefs();
         this.renderAll();
+        if (!gone) return;
+        mmUI.toast(`${gone.name} を消しました`, { undo: () => {
+            // 戻す前に同じキャラを追加し直していたら、新しい方を残す
+            if (this.roster.some(r => this._key(r) === key)) return;
+            this.roster.splice(Math.min(at, this.roster.length), 0, gone);
+            if (cached) this.cache[key] = cached;
+            if (picked && Array.isArray(this.selectedKeys)) this.selectedKeys.push(key);
+            this.saveRoster(); this.saveCache(); this.savePrefs();
+            this.renderAll();
+        } });
     },
 
     /* ---------- labels ---------- */
@@ -1002,13 +1005,8 @@ const ranks = {
         const body = document.getElementById('ranks-board-body');
         if (!wrap || !empty || !head || !body) return;
 
-        if (this.roster.length === 0) {
-            wrap.classList.add('hidden');
-            empty.classList.remove('hidden');
-            return;
-        }
-        empty.classList.add('hidden');
-        wrap.classList.remove('hidden');
+        // キャラがいないときも表の形（見出しと「—」の行）は出す
+        empty.classList.toggle('hidden', this.roster.length > 0);
 
         const rows = this.roster.map((r, idx) => {
             const key = this._key(r);
@@ -1038,7 +1036,8 @@ const ranks = {
         }).join('') + '</tr>';
 
         this.boardOrder = rows.map(row => row.key);
-        body.innerHTML = rows.map(row => this._boardRowHtml(row, rank290, rank295)).join('');
+        body.innerHTML = rows.map(row => this._boardRowHtml(row, rank290, rank295)).join('')
+            || `<tr class="mm-ghost-row">${this.BOARD_COLUMNS.map(c => `<td class="${c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : ''}">${c.key === 'del' ? '' : '—'}</td>`).join('')}</tr>`.repeat(3);
 
         // listeners
         head.querySelectorAll('th[data-sort]').forEach(th => {
@@ -1180,7 +1179,7 @@ const ranks = {
         }
 
         const seg = (attr, val, label, on) => `
-            <button type="button" ${attr}="${val}" class="join-item btn btn-xs ${on ? 'bg-indigo-600 border-indigo-600 text-white' : 'text-base-content/60'}">${label}</button>`;
+            <button type="button" ${attr}="${val}" aria-pressed="${on}">${label}</button>`;
         const navBtn = (d, icon, title) => `
             <button type="button" data-detail-step="${d}" title="${title}" class="btn btn-sm btn-square"><i data-lucide="${icon}" class="w-4 h-4"></i></button>`;
         const pos = this.boardOrder.indexOf(key);
@@ -1208,11 +1207,11 @@ const ranks = {
     </div>
     <div class="flex items-center gap-2 flex-wrap px-3 py-2 border-b border-base-content/10">
         <span class="text-[11px] text-base-content/50">グラフ</span>
-        <div class="join">
+        <div class="mm-seg is-xs">
             ${seg('data-detail-mode', 'level', 'レベル推移', this.detailMode === 'level')}${seg('data-detail-mode', 'exp', '獲得経験値', this.detailMode === 'exp')}
         </div>
         <span class="text-[11px] text-base-content/50 ml-2">期間</span>
-        <div class="join">
+        <div class="mm-seg is-xs">
             ${[7, 14, 30, 90].map(n => seg('data-detail-range', n, `${n}d`, this.detailRange === n)).join('')}
         </div>
     </div>
@@ -1344,17 +1343,17 @@ const ranks = {
                 ? `Lv.${info.level}${Number.isFinite(info.expPct) ? ` (${info.expPct.toFixed(2)}%)` : ''}`
                 : 'データなし';
             return `
-                <button type="button" data-key="${this._escape(key)}"
-                        class="ranks-trend-item w-full flex items-center gap-2 border px-2 py-1 transition-colors text-left ${selected ? 'bg-indigo-500/10 border-indigo-500/50' : 'bg-base-200 border-base-content/10 hover:border-base-content/30 opacity-60 hover:opacity-100'}">
-                    <span class="w-1 self-stretch shrink-0" style="background:${selected ? color : 'var(--mm-tx-off)'}"></span>
+                <button type="button" data-key="${this._escape(key)}" aria-pressed="${selected}"
+                        class="ranks-trend-item mm-pick w-full flex items-center gap-2 px-2 py-1 text-left">
+                    <span class="mm-check"></span>
+                    <span class="w-1 self-stretch shrink-0 ${selected ? '' : 'opacity-40'}" style="background:${color}"></span>
                     ${img}
                     <div class="flex-1 min-w-0">
-                        <div class="text-xs font-bold text-white truncate">${this._escape(r.name)}
-                            <span class="text-[9px] uppercase tracking-wider text-base-content/40 ml-1">${r.region}</span>
+                        <div class="text-xs font-bold ${selected ? 'text-white' : ''} truncate">${this._escape(r.name)}
+                            <span class="text-[11px] uppercase tracking-wider text-base-content/40 ml-1">${r.region}</span>
                         </div>
                         <div class="text-[10px] text-base-content/60 font-mono">${lvTxt}</div>
                     </div>
-                    ${selected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>' : ''}
                 </button>`;
         }).join('');
 

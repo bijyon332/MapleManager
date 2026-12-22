@@ -63,6 +63,7 @@
             const cancel = $("#confirm-cancel");
             $("#confirm-text").textContent = message;
             ok.textContent = okLabel || "削除する";
+            // 聞くのは取り返しのつかない操作だけなので、最後のボタンはいつも赤のベタ塗り
 
             const close = (v) => {
                 bg.classList.add("hidden");
@@ -89,13 +90,19 @@
         });
     }
 
-    let toastTimer = 0;
-    function toast(msg, kind) {
-        $$(".sb-toast").forEach((t) => t.remove());
-        const t = el("div", { class: "sb-toast" + (kind ? " " + kind : ""), role: "status", text: msg });
-        document.body.appendChild(t);
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => t.remove(), 2600);
+    // お知らせは本体と同じ部品（ui.js）。undo を渡すと数秒「戻す」が出る
+    const toast = (msg, kind, undo) => mmUI.toast(msg, { kind: kind || "", undo: undo || null });
+
+    // 空のとき: 表の形（「—」の行か、PTカードの形）を出し、下に案内を1行だけ書く
+    function emptyNode(text, shape) {
+        const box = el("div");
+        if (shape === "cards") {
+            box.appendChild(el("div", { class: "party-grid" }, [1, 2, 3].map((n) => el("div", { class: "mm-ghost-card", text: "PT" + n }))));
+        } else if (shape === "rows") {
+            box.appendChild(el("div", { class: "gap-list" }, [1, 2, 3].map(() => el("div", { class: "gap-row mm-ghost-row" }, el("span", { text: "—" }), el("span", { class: "spacer" }), el("span", { text: "—" })))));
+        }
+        box.appendChild(el("div", { class: "mm-empty", text }));
+        return box;
     }
 
     // 戦闘力の整形と解釈（「1.2億」「9800万」「120000000」を受け付ける）
@@ -674,12 +681,9 @@
 
         const body = el("div", { class: "panel-body" });
         if (!state.members.length) {
-            body.appendChild(el("div", {
-                class: "empty-state",
-                text: CS()
-                    ? "名簿にメンバーがいません。Community（名簿）で登録するか、ここで「メンバーを追加」してください。"
-                    : "メンバーがいません。「メンバーを追加」から始めてください。"
-            }));
+            body.appendChild(emptyNode(CS()
+                ? "名簿にメンバーがいません。Community（名簿）で登録するか、ここで「メンバーを追加」してください。"
+                : "メンバーがいません。「メンバーを追加」から始めてください。", "rows"));
         } else {
             const grid = el("div", { class: "member-grid" });
             state.members.forEach((m) => {
@@ -787,7 +791,7 @@
                 }), "活動中"),
             el("span", { class: "spacer" }),
             el("button", {
-                class: "btn btn-ghost btn-sm btn-danger", onclick: async () => {
+                class: "btn btn-sm btn-error btn-outline", onclick: async () => {
                     if (!await confirmDialog(displayName(me) + " と、そのキャラ・希望・PT配置をすべて削除します。よろしいですか？")) return;
                     const ids = me.characters.map((c) => c.id);
                     state.wishes = state.wishes.filter((w) => !ids.includes(w.characterId));
@@ -800,7 +804,7 @@
         ));
 
         if (!me.characters.length) {
-            body.appendChild(el("div", { class: "empty-state", text: "キャラがまだありません。「キャラを追加」すると、下に参加希望の入力欄が出ます。" }));
+            body.appendChild(emptyNode("キャラがまだありません。「キャラを追加」すると、下に参加希望の入力欄が出ます。", "rows"));
         } else {
             const grid = el("div", { class: "char-grid" });
             me.characters.forEach((c) => grid.appendChild(charCard(me, c)));
@@ -827,7 +831,7 @@
             me.characters.forEach((c) => {
                 const n = state.wishes.filter((w) => w.characterId === c.id).length;
                 tabs.appendChild(el("button", {
-                    class: "char-tab", "aria-pressed": String(c.id === state.ui.editorCharId),
+                    class: "mm-pick char-tab", "aria-pressed": String(c.id === state.ui.editorCharId),
                     onclick: () => { state.ui.editorCharId = c.id; saveState(); render(); }
                 },
                     charIconNode(c, "icon"),
@@ -869,7 +873,7 @@
                     onchange: (e) => { c.isActive = e.target.checked; saveState(); render(); }
                 }), "使用中"),
             el("button", {
-                class: "btn btn-ghost btn-xs btn-square btn-danger", title: "このキャラを削除",
+                class: "btn btn-ghost btn-xs btn-square pb-del", title: "このキャラを削除",
                 onclick: async () => {
                     if (!await confirmDialog(c.name + " を削除します。希望とPT配置も消えます。")) return;
                     state.wishes = state.wishes.filter((w) => w.characterId !== c.id);
@@ -922,7 +926,12 @@
             mine.length > 0 && el("button", {
                 class: "btn btn-ghost btn-xs", onclick: () => {
                     state.wishes = state.wishes.filter((w) => w.characterId !== c.id);
-                    toast(c.name + " の希望をすべて消しました");
+                    toast(c.name + " の希望をすべて消しました", "", () => {
+                        // 戻すまでの間に付け直した希望や、読み直しで消えたキャラは重ねない
+                        if (!charById(c.id)) return;
+                        mine.forEach((w) => { if (!wishOf(w.characterId, w.bossId, w.difficulty)) state.wishes.push(w); });
+                        saveState(); render();
+                    });
                     saveState(); render();
                 }
             }, "すべて解除")
@@ -942,7 +951,7 @@
             b.difficulties.forEach((d) => {
                 const on = !!wishOf(c.id, b.id, d);
                 chips.appendChild(el("button", {
-                    class: "chip" + (on ? " on" : ""), "data-d": d,
+                    class: "chip" + (on ? " on" : ""), "data-d": d, "aria-pressed": String(on),
                     title: b.name + " " + diffLabelEn(d) + (on ? "：行きたい" : "：希望なし"),
                     onclick: () => { toggleWish(member, c.id, b.id, d); saveState(); render(); }
                 }, diffLabelEn(d), on && el("span", { class: "mark", text: "✓" })));
@@ -990,7 +999,7 @@
         bossList().forEach((x) => {
             const n = partiesOf(x.id, null).length;
             const chip = el("button", {
-                class: "boss-chip" + (x.id === state.ui.bossId ? " active" : ""),
+                class: "mm-chip is-ico boss-chip", "aria-pressed": String(x.id === state.ui.bossId),
                 onclick: () => {
                     state.ui.bossId = x.id;
                     // 難しい方から組めるよう、初期選択は最も難しい難易度にする
@@ -1006,11 +1015,11 @@
 
         bar.appendChild(el("span", { class: "builder-sep" }));
         bar.appendChild(el("span", { class: "bar-label", text: "難易度" }));
-        const diffs = el("div", { class: "diff-select" });
+        const diffs = el("div", { class: "mm-seg diff-select" });
         b.difficulties.forEach((d) => {
             const cands = candidateRows(b.id, d).length;
             diffs.appendChild(el("button", {
-                class: "diff-btn" + (d === state.ui.difficulty ? " active" : ""),
+                "aria-pressed": String(d === state.ui.difficulty),
                 title: "希望者 " + cands + "人 / PT " + partiesOf(b.id, d).length,
                 onclick: () => { state.ui.difficulty = d; state.ui.selectedCharId = null; saveState(); render(); }
             }, diffLabelEn(d), el("span", { class: "dcount", text: partiesOf(b.id, d).length + "PT・希望" + cands })));
@@ -1092,7 +1101,7 @@
         const rows = candidateRows(b.id, d);
         const list = el("div", { class: "cand-list" });
         if (!rows.length) {
-            list.appendChild(el("div", { class: "empty-state", text: b.name + " " + diffLabelEn(d) + " に希望を出している人がいません。" }));
+            list.appendChild(emptyNode(b.name + " " + diffLabelEn(d) + " に希望を出している人がいません。", "rows"));
         }
         rows.forEach(({ c, m, elsewhere, upper }) => {
             const card = el("div", {
@@ -1156,7 +1165,7 @@
         pane.textContent = "";
         const list = partiesOf(state.ui.bossId, state.ui.difficulty);
         if (!list.length) {
-            pane.appendChild(el("div", { class: "empty-state", text: "PT枠がありません。右上の「PT枠を追加」から作ります。" }));
+            pane.appendChild(emptyNode("PT枠がありません。右上の「PT枠を追加」から作ります。", "cards"));
         } else {
             const grid = el("div", { class: "party-grid" });
             list.forEach((p) => grid.appendChild(partyCard(p)));
@@ -1191,7 +1200,7 @@
             el("span", { class: "solo-title", text: SOLO_LABEL }),
             el("span", { class: "solo-count", text: slots.length + "人" }),
             el("span", { class: "spacer" }),
-            state.ui.selectedCharId && el("button", { class: "add-here", onclick: add }, "ここに追加")
+            state.ui.selectedCharId && el("button", { class: "btn btn-xs add-here", onclick: add }, "ここに追加")
         ));
 
         if (!slots.length) {
@@ -1320,7 +1329,7 @@
                     el("span", { class: "slot-body", text: "空き" }));
                 if (state.ui.selectedCharId && check && check.ok) {
                     li.appendChild(el("button", {
-                        class: "add-here",
+                        class: "btn btn-xs add-here",
                         onclick: () => placeChar(state.ui.selectedCharId, p.id, null)
                     }, "ここに追加"));
                 }
@@ -1339,7 +1348,7 @@
                 onchange: (e) => { p.memo = e.target.value; saveState(); render(); }
             }),
             el("button", {
-                class: "btn btn-ghost btn-xs btn-square btn-danger", title: "このPTを削除",
+                class: "btn btn-ghost btn-xs btn-square pb-del", title: "このPTを削除",
                 onclick: async () => {
                     if (p.slots.length && !await confirmDialog((p.label || "このPT") + " を削除します。よろしいですか？")) return;
                     state.parties = state.parties.filter((x) => x.id !== p.id);
@@ -1445,14 +1454,14 @@
         // ボス絞り込みチップ（既存ダッシュボードのフィルタを踏襲）
         const filter = el("div", { class: "boss-chip-list", style: "margin-bottom:10px" });
         const allChip = el("button", {
-            class: "boss-chip" + (ui.dashBossIds.length ? "" : " active"),
+            class: "mm-chip is-ico boss-chip is-all", "aria-pressed": String(!ui.dashBossIds.length),
             onclick: () => { ui.dashBossIds = []; saveState(); render(); }
         }, "すべて");
         filter.appendChild(allChip);
         bossList().forEach((b) => {
             const n = shown.filter((p) => p.bossId === b.id && !p.isSolo).length;
             const chip = el("button", {
-                class: "boss-chip" + (ui.dashBossIds.includes(b.id) ? " active" : ""),
+                class: "mm-chip is-ico boss-chip", "aria-pressed": String(ui.dashBossIds.includes(b.id)),
                 onclick: () => {
                     ui.dashBossIds = ui.dashBossIds.includes(b.id)
                         ? ui.dashBossIds.filter((x) => x !== b.id)
@@ -1467,7 +1476,7 @@
 
         const visibleBosses = bossList().filter((b) => !ui.dashBossIds.length || ui.dashBossIds.includes(b.id));
         if (!shown.length) {
-            allBody.appendChild(el("div", { class: "empty-state", text: "表示できる編成がありません。編成編集でPTを組み、「下書き」を押して公開してください。" }));
+            allBody.appendChild(emptyNode("表示できる編成がありません。編成編集でPTを組み、「下書き」を押して公開してください。", "cards"));
         } else {
             const grid = el("div", { class: "boss-grid" });
             visibleBosses.forEach((b) => {
@@ -1908,7 +1917,7 @@
         const vac = shown.filter((p) => !p.isSolo && p.slots.length < bossById(p.bossId).maxMembers);
         left.appendChild(el("div", { class: "col-header", text: "空きのあるPT（" + vac.length + "）" }));
         if (!vac.length) {
-            left.appendChild(el("div", { class: "empty-state", text: "空き枠はありません。" }));
+            left.appendChild(emptyNode("空き枠はありません。"));
         } else {
             const list = el("div", { class: "gap-list" });
             vac.forEach((p) => {
@@ -1959,7 +1968,7 @@
         right.appendChild(el("div", { class: "col-header",
             text: "希望を出しているのに、行き先が決まっていない人（" + unplaced.length + "）" }));
         if (!unplaced.length) {
-            right.appendChild(el("div", { class: "empty-state", text: "取りこぼしはありません。" }));
+            right.appendChild(emptyNode("取りこぼしはありません。"));
         } else {
             const list = el("div", { class: "gap-list" });
             unplaced.forEach(({ c, m, bossId, difficulty }) => {

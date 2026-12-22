@@ -83,7 +83,7 @@ const expSim = {
 
         ['exp-hyperBurning', 'exp-hyperBurningBeyond'].forEach(id => {
             const btn = document.getElementById(id);
-            if (btn) btn.addEventListener('click', () => btn.classList.toggle('active'));
+            if (btn) btn.addEventListener('click', () => btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') !== 'true'));
         });
 
         // Section toggles
@@ -219,8 +219,8 @@ const expSim = {
             const cbEl = document.getElementById(`exp-wk-${w.id}`);
             return cbEl && cbEl.checked;
         });
-        this.hyperBurning = document.getElementById('exp-hyperBurning').classList.contains('active');
-        this.hyperBurningBeyond = document.getElementById('exp-hyperBurningBeyond').classList.contains('active');
+        this.hyperBurning = document.getElementById('exp-hyperBurning').getAttribute('aria-pressed') === 'true';
+        this.hyperBurningBeyond = document.getElementById('exp-hyperBurningBeyond').getAttribute('aria-pressed') === 'true';
         const dailyMultVal = parseFloat(document.getElementById('exp-dailyMult').value);
         const monpaBaseMultVal = parseFloat(document.getElementById('exp-monpaMult').value);
         // イベントバフ（exp_plan.js）。その日に効いている％の合計を足す。

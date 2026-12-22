@@ -135,7 +135,7 @@ const partyScouter = (() => {
         if (!cur && choices.length) { cur = choices[0]; state.boss = cur.name; }
         if (cur && !cur.diffs.includes(state.diff)) state.diff = cur.diffs[cur.diffs.length - 1];
         const field = (label, html) => `<label class="sc-q-f"><span>${label}</span>${html}</label>`;
-        const inp = (key, ph = '0') => `<input data-ps="${key}" inputmode="numeric" class="input input-xs w-full font-mono text-right ${num(state[key]) ? 'font-bold' : 'text-base-content/35'}" value="${esc(state[key])}" placeholder="${ph}">`;
+        const inp = (key, ph = '—') => `<input data-ps="${key}" inputmode="numeric" class="input input-xs w-full font-mono text-right font-bold" value="${esc(state[key])}" placeholder="${ph}">`;
         rootEl.innerHTML = `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden"><div class="sc-body sc-resbody">
                 <div class="sc-side">
                     <h3><i data-lucide="users"></i>3人PTの討伐タイム</h3>

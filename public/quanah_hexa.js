@@ -37,7 +37,6 @@ const quanahHexa = (() => {
     let loading = null;
     // 入力欄の状態（保存はしない）。editing = 編集中の記録の日付（新規は null）
     let draft = null;     // { charId, date, levels, editing }
-    let delAsk = null;    // 削除の確認中の日付
     let msg = null;       // { text, ok }
 
     /* ---------- 日付 ---------- */
@@ -255,7 +254,7 @@ const quanahHexa = (() => {
         if (!root) return;
         syncHead(true);
         if (!ready()) {
-            root.innerHTML = '<div class="lg-root"><p class="lg-empty p-4">読み込み中…</p></div>';
+            root.innerHTML = `<div class="lg-root">${mmUI.skeleton('split')}</div>`;
             ensureDeps().then(() => { if (root && root.isConnected && active) mount(); })
                 .catch(() => { root.innerHTML = '<div class="lg-root"><p class="lg-empty p-4 text-error">HEXA のデータを読み込めませんでした。開き直してください。</p></div>'; });
             return;
@@ -295,7 +294,7 @@ const quanahHexa = (() => {
         const img = head.querySelector('img');
         if (img) { const src = cur ? (cur.classImage || '') : ''; img.src = src; img.classList.toggle('hidden', !src); }
     }
-    function pickChar(id) { load().sel = id; save(); draft = null; delAsk = null; msg = null; refresh(); }
+    function pickChar(id) { load().sel = id; save(); draft = null; msg = null; refresh(); }
 
     function draftFor(char, e, skills) {
         if (draft && draft.charId === String(char.id)) return draft;
@@ -406,7 +405,6 @@ const quanahHexa = (() => {
             const df = older ? r.st.frag - older.st.frag : 0;
             const ups = older ? skills.filter((s) => lvOf(r.levels, s) !== lvOf(older.levels, s)).map((s) => `${esc(s.name)} ${lvOf(older.levels, s)}→${lvOf(r.levels, s)}`).join('\n') : '';
             const editing = draft && !draft.auto && draft.editing === r.date;
-            const ask = delAsk === r.date;
             return `<tr class="${editing ? 'qh-editing' : ''}">
                 <td class="font-mono whitespace-nowrap">${withWd(r.date)}</td>
                 <td class="text-right font-mono text-violet-300 font-bold">${fmt(r.st.frag)}</td>
@@ -414,9 +412,7 @@ const quanahHexa = (() => {
                 <td class="text-right font-mono text-cat-green">${r.st.fdMax > 0 ? `+${r.st.fd.toFixed(1)}%` : '—'}</td>
                 <td class="text-right font-mono text-base-content/70" ${ups ? `title="${ups}"` : ''}>${older ? `+${fmt(df)} <span class="text-base-content/40">/ ${gap}日</span>` : '<span class="text-base-content/35">—</span>'}</td>
                 <td class="text-right font-mono text-base-content/70">${older && gap > 0 ? fmt(df / gap) : '<span class="text-base-content/35">—</span>'}</td>
-                <td class="text-right whitespace-nowrap">${ask
-                    ? `<span class="text-[11px] text-error mr-1">消しますか？</span><button type="button" class="btn btn-xs btn-error" data-qh="del-yes" data-date="${r.date}">削除</button><button type="button" class="btn btn-xs btn-ghost" data-qh="del-no">やめる</button>`
-                    : `<button type="button" class="btn btn-xs btn-ghost" data-qh="edit" data-date="${r.date}"><i data-lucide="pencil" class="w-3 h-3"></i>編集</button><button type="button" class="btn btn-xs btn-ghost text-error/80" data-qh="del" data-date="${r.date}" aria-label="${short(r.date)} の記録を削除"><i data-lucide="trash-2" class="w-3 h-3"></i></button>`}</td>
+                <td class="text-right whitespace-nowrap"><button type="button" class="btn btn-xs btn-ghost" data-qh="edit" data-date="${r.date}"><i data-lucide="pencil" class="w-3 h-3"></i>編集</button><button type="button" class="btn btn-xs btn-ghost text-error/80" data-qh="del" data-date="${r.date}" aria-label="${short(r.date)} の記録を削除"><i data-lucide="trash-2" class="w-3 h-3"></i></button></td>
             </tr>`;
         }).join('');
         return `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
@@ -610,19 +606,24 @@ const quanahHexa = (() => {
             const replaced = upsert(c.e, draft.date, fullLevels(draft.levels, c.skills), draft.editing);
             syncLevels(c.e, c.skills); saveEntry(c.e);
             setMsg(draft.editing && !draft.auto ? `${withWd(draft.date)} の記録を直しました` : draft.auto ? `${withWd(draft.date)} の記録を更新しました` : replaced ? `${withWd(draft.date)} の記録を置き換えました` : `${withWd(draft.date)} を記録しました`);
-            draft = null; delAsk = null;
+            draft = null;
         } else if (k === 'cancel') { draft = null; }
         else if (k === 'edit') {
             const r = c.e.records.find((x) => x.date === el.dataset.date); if (!r) return;
-            draft = { charId: String(c.char.id), date: r.date, levels: fullLevels(r.levels, c.skills), editing: r.date }; delAsk = null;
+            draft = { charId: String(c.char.id), date: r.date, levels: fullLevels(r.levels, c.skills), editing: r.date };
             const main = root && root.closest('main'); if (main) main.scrollTop = 0;
-        } else if (k === 'del') { delAsk = el.dataset.date; }
-        else if (k === 'del-no') { delAsk = null; }
-        else if (k === 'del-yes') {
-            const d = el.dataset.date;
+        } else if (k === 'del') {
+            const d = el.dataset.date, id = String(c.char.id), gone = c.e.records.find((r) => r.date === d); if (!gone) return;
+            const wasLast = gone === c.e.records[c.e.records.length - 1], levels = { ...c.e.t.levels }, targets = { ...c.e.t.targets };
             c.e.records = c.e.records.filter((r) => r.date !== d); syncLevels(c.e, c.skills); saveEntry(c.e);
             if (draft && draft.editing === d) draft = null;
-            delAsk = null; setMsg(`${withWd(d)} の記録を消しました`);
+            mmUI.toast(`${withWd(d)} の記録を消しました`, { undo: () => {
+                const e = entry(id);
+                if (!e.records.some((r) => r.date === d)) upsert(e, d, gone.levels, null);
+                // 一番新しい記録を消すと HEXA Tracker の今の Lv も1つ前の記録に下がるので、消す前の Lv に戻す
+                if (wasLast && e.records[e.records.length - 1].date === d) { e.t.levels = levels; e.t.targets = targets; }
+                saveEntry(e); refresh();
+            } });
         } else if (k === 'start-auto') { delete c.e.opt.start; saveEntry(c.e); }
         else if (k === 'map') { openMap(c.char.id); return; }
         else if (k === 'export') {

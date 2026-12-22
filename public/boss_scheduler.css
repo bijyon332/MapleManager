@@ -39,8 +39,8 @@ body {
 /* === Badges（難易度）。daisyUI の badge と名前が重なるので、大きさまでここで決める === */
 .badge {
     display: inline-flex; align-items: center; height: auto; gap: 0;
-    font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em;
-    padding: 1px 6px; border-radius: var(--r); text-transform: uppercase;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+    padding: 0 6px; border-radius: var(--r); text-transform: uppercase;
     line-height: 1.5; white-space: nowrap;
 }
 /* 難易度の色は style.css の --mm-diff-* 。枠・薄い地・文字だけで見せる */
@@ -62,27 +62,27 @@ body {
 /* 一覧に混ざるサブを見分けるための小さな札。色だけに頼らないための併記。 */
 .role-tag {
     display: inline-block; margin-left: 5px; padding: 0 4px;
-    font-size: 9px; font-weight: 700; line-height: 1.5;
+    font-size: 11px; font-weight: 700; line-height: 1.5;
     color: var(--role-sub-text); background: transparent; border: 1px solid var(--role-sub); border-radius: var(--r);
     vertical-align: middle;
 }
 /* キャラカードのメイン／サブ切り替え */
 .role-pill {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
     height: 22px; padding: 0 9px; border-radius: var(--r); cursor: pointer; flex-shrink: 0;
     background: transparent; border: 1px solid var(--role-sub); color: var(--role-sub-text);
 }
 .role-pill:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); }
 .role-pill.main {
-    background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); cursor: default;
+    background: var(--mm-sel-bg); border-color: var(--mm-sel-line); color: var(--mm-tx-strong); cursor: default;
 }
 .char-card.main { border-left: 3px solid var(--role-main); }
 .char-card.sub  { border-left: 3px solid var(--role-sub); }
 
 /* === Form controls（daisyUI の input-sm と同じ見た目）。:where で強さを0にし、下の個別の指定が勝つようにする === */
 :where(input:not([type="checkbox"]):not([type="file"]), select, textarea) {
-    background: var(--mm-face);
-    border: 1px solid var(--line-strong);
+    background: var(--mm-inset);
+    border: 1px solid var(--mm-line-strong);
     color: var(--mm-tx);
     border-radius: var(--r);
     padding: 0 8px;
@@ -102,16 +102,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--mm-accent); }
 input::placeholder, textarea::placeholder { color: var(--mm-tx-off); }
 select option { background: var(--mm-face); }
 
-/* daisyUI の btn に足すもの */
-.btn-danger { color: var(--mm-danger-soft); }
-.btn-danger:hover { color: var(--mm-danger); background: color-mix(in srgb, var(--mm-danger) 10%, transparent); }
+/* カードの隅の小さな削除。赤枠を付けるとカードの数だけ赤が並ぶので、触ったときだけ赤くする */
+.pb-del { color: var(--mm-tx-faint); }
+.pb-del:hover { color: var(--mm-danger); background: color-mix(in srgb, var(--mm-danger) 10%, transparent); }
 
 /* === Shared bits === */
-.empty-state {
-    padding: 1.25rem 1rem; text-align: center;
-    border: 1px dashed var(--line-strong); border-radius: var(--r);
-    color: var(--mm-tx-faint); font-size: 12px;
-}
 .col-header {
     font-size: 11px; font-weight: 700;
     color: var(--muted);
@@ -167,24 +162,17 @@ select option { background: var(--mm-face); }
 .panel-head .sub { font-size: 11px; color: var(--mm-tx-faint); }
 .panel-body { padding: 10px 14px 14px; }
 
-/* === Boss chips (selector / filter) === */
+/* === ボスを選ぶボタン。形と選択中の色は共通の .mm-chip、ここは大きさと絵だけ === */
 .boss-chip-list { display: flex; flex-wrap: wrap; gap: 4px; }
-.boss-chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    height: 30px; padding: 0 10px 0 4px;
-    background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r);
-    cursor: pointer; font-size: 12px; font-weight: 600; color: var(--mm-tx-sub);
-    transition: background 0.12s, border-color 0.12s, color 0.12s;
-}
-.boss-chip:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); color: var(--mm-tx-strong); }
-/* 選んだボスは本体の切り替えボタンと同じく藍で塗る */
-.boss-chip.active { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); }
+.boss-chip { height: 30px; padding: 0 10px 0 4px; }
+.boss-chip.is-all { padding: 0 12px; }
+/* 選んでいないボスも絵で見分けて探すので、共通の「灰にする」は使わず彩度だけ落とす */
+.mm-chip.boss-chip:not([aria-pressed="true"]) img { filter: saturate(.6); opacity: 1; }
 .boss-chip .chip-count {
-    font-size: 10px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-sub);
-    background: color-mix(in srgb, var(--mm-tx) 8%, transparent); padding: 0 5px; border-radius: var(--r);
+    font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-sub);
+    background: color-mix(in srgb, var(--mm-tx) 10%, transparent); padding: 1px 5px; border-radius: var(--r);
 }
-.boss-chip.active .chip-count { color: var(--mm-tx-strong); background: rgb(255 255 255 / 0.18); }
-
+.boss-chip[aria-pressed="true"] .chip-count { color: var(--mm-tx-strong); }
 .boss-icon {
     width: 32px; height: 32px; border-radius: var(--r);
     display: flex; align-items: center; justify-content: center;
@@ -199,21 +187,10 @@ select option { background: var(--mm-face); }
     image-rendering: -webkit-optimize-contrast;
 }
 
-/* === Difficulty selector (builder)。join と同じく隙間なしで並べる === */
-.diff-select { display: inline-flex; flex-wrap: wrap; }
-.diff-btn {
-    background: transparent; border: 1px solid var(--line-strong); color: var(--mm-tx-sub);
-    height: 30px; padding: 0 12px; font-size: 12px; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    margin-left: -1px; border-radius: 0;
-}
-.diff-btn:first-child { margin-left: 0; border-radius: var(--r) 0 0 var(--r); }
-.diff-btn:last-child  { border-radius: 0 var(--r) var(--r) 0; }
-.diff-btn:only-child  { border-radius: var(--r); }
-.diff-btn:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); color: var(--mm-tx); }
-.diff-btn.active { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); position: relative; }
-.diff-btn .dcount { font-size: 10px; font-weight: 500; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-faint); }
-.diff-btn.active .dcount { color: var(--mm-accent-pale); }
+/* === 難易度の切り替え（編成編集）。.mm-seg の右に件数を添える === */
+.diff-select > button { height: 30px; }
+.diff-select .dcount { font-size: 11px; font-weight: 500; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-faint); }
+.diff-select [aria-pressed="true"] .dcount { color: var(--mm-tx-sub); }
 
 /* =========================================================
  *  ① メンバーと希望
@@ -247,7 +224,7 @@ select option { background: var(--mm-face); }
 .cc-fields .wide { grid-column: 1 / -1; }
 .cc-fields input, .cc-fields select { width: 100%; }
 .cc-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.cc-ranks { font-size: 10.5px; color: var(--mm-tx-faint); }
+.cc-ranks { font-size: 11px; color: var(--mm-tx-faint); }
 .cc-ranks a { color: var(--mm-tx-sub); }
 .cc-ranks a:hover { color: var(--mm-accent-soft); text-decoration: underline; }
 .char-icon {
@@ -258,22 +235,16 @@ select option { background: var(--mm-face); }
 }
 .char-icon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 
-/* --- キャラ切り替えタブ（本体の切り替えボタンと同じ: 選んだものだけ藍で塗る） --- */
+/* --- キャラ切り替え（色は共通の .mm-pick） --- */
 .char-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
-.char-tab {
-    background: transparent; border: 1px solid var(--line-strong); color: var(--mm-tx-sub);
-    border-radius: var(--r); height: 30px; padding: 0 11px 0 5px; font-size: 12px; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-}
-.char-tab:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); color: var(--mm-tx-strong); }
-.char-tab[aria-pressed="true"] { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); }
+.char-tab { height: 30px; padding: 0 11px 0 5px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .char-tab .icon {
     width: 20px; height: 20px; border-radius: var(--r); flex-shrink: 0; overflow: hidden;
     background: var(--mm-bg); display: flex; align-items: center; justify-content: center;
 }
 .char-tab .icon img { width: 100%; height: 100%; object-fit: contain; }
-.char-tab .ct-sub { font-size: 10px; font-weight: 500; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; }
-.char-tab[aria-pressed="true"] .ct-sub { color: var(--mm-accent-pale); }
+.char-tab .ct-sub { font-size: 11px; font-weight: 500; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.char-tab[aria-pressed="true"] .ct-sub { color: var(--mm-tx-sub); }
 
 /* --- ボス行 × 難易度チップ（表と同じく行を線で区切る） --- */
 .wish-summary {
@@ -289,7 +260,7 @@ select option { background: var(--mm-face); }
 .wish-row:hover { background: color-mix(in srgb, var(--mm-tx) 3%, transparent); }
 .wr-boss { display: flex; align-items: center; gap: 8px; min-width: 178px; }
 .wr-boss-name { font-size: 13px; font-weight: 700; color: var(--mm-tx); line-height: 1.25; }
-.wr-cap { display: block; font-size: 10px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 400; }
+.wr-cap { display: block; font-size: 11px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 400; }
 .wr-chips { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
 .chip {
     display: inline-flex; align-items: center; gap: 5px;
@@ -343,7 +314,7 @@ select option { background: var(--mm-face); }
 .cand.main { border-left-color: var(--role-main); }
 .cand.sub  { border-left-color: var(--role-sub); }
 .cand.sub .cand-name { color: var(--role-sub-text); }
-.cand.selected { background: var(--mm-accent-bg); border-color: var(--mm-accent); border-left-color: var(--mm-accent); }
+.cand.selected { background: var(--mm-sel-bg); border-color: var(--mm-sel-line); }
 .cand.dragging { opacity: 0.4; }
 .cand.placed-elsewhere { opacity: 0.45; cursor: default; }
 .cand .icon {
@@ -353,13 +324,13 @@ select option { background: var(--mm-face); }
 .cand .icon img { width: 100%; height: 100%; object-fit: contain; }
 .cand-main { flex: 1; min-width: 0; }
 .cand-name { font-size: 12.5px; font-weight: 700; color: var(--mm-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cand-meta { font-size: 10.5px; color: var(--mm-tx-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cand-meta { font-size: 11px; color: var(--mm-tx-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cand-meta.warn { color: var(--mm-danger-soft); }
 .cand-cp { text-align: right; flex-shrink: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; }
 .cand-cp .cp { font-size: 11.5px; font-weight: 700; color: var(--mm-accent-soft); }
-.cand-cp .hx { font-size: 10px; color: var(--mm-tx-faint); }
+.cand-cp .hx { font-size: 11px; color: var(--mm-tx-faint); }
 .upper-badge {
-    display: inline-block; font-size: 9.5px; font-weight: 700;
+    display: inline-block; font-size: 11px; font-weight: 700;
     color: var(--mm-danger-soft); background: var(--mm-danger-bg); border: 1px solid var(--mm-danger-line);
     border-radius: var(--r); padding: 0 4px; margin-top: 2px;
 }
@@ -386,14 +357,14 @@ select option { background: var(--mm-face); }
 .party-name-input { width: 82px; height: 26px; font-size: 13px; font-weight: 700; color: var(--mm-tx-strong); }
 .party-count { font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-faint); }
 .party-count.full { color: var(--mm-ok-soft); font-weight: 700; }
-/* 公開／下書きの切り替え。公開中は緑で塗り、下書きは枠だけ。 */
+/* 公開／下書きの切り替え。選択ではなく状態なので、公開中は完了と同じ緑の薄い地、下書きは枠だけ。 */
 .pill {
     font-size: 11px; font-weight: 700;
     height: 24px; padding: 0 10px; border-radius: var(--r); cursor: pointer;
     background: transparent; border: 1px solid var(--line-strong); color: var(--mm-tx-sub);
 }
 .pill:hover { border-color: var(--mm-tx-off); color: var(--mm-tx); }
-.pill.published { background: var(--mm-ok-line); border-color: var(--mm-ok-line); color: var(--mm-tx-strong); }
+.pill.published { background: var(--mm-ok-bg); border-color: var(--mm-ok-line); color: var(--mm-ok-soft); }
 
 /* --slot-h: 空きスロットを埋まっているスロット（アイコン＋キャラ名＋メンバー名の
    2行ぶん）と同じ高さに揃える。PTごとに枠の位置がずれると人数が読み取りにくい。 */
@@ -402,12 +373,12 @@ select option { background: var(--mm-face); }
 .slot.filled { background: var(--mm-inset); border: 1px solid var(--line); cursor: grab; }
 .slot.filled:active { cursor: grabbing; }
 .slot.filled.dragging { opacity: 0.4; }
-/* メイン=藍 / サブ=琥珀。左端の線と名前の色で見分ける（バッジは色に頼らない保険）*/
+/* メイン=藍 / サブ=灰。左端の線と名前の色で見分ける（バッジは色に頼らない保険）*/
 .slot.filled.main { border-left: 3px solid var(--role-main); }
 .slot.filled.sub  { border-left: 3px solid var(--role-sub); }
 .slot.filled.sub .slot-name { color: var(--role-sub-text); }
 .slot.empty { border: 1px dashed var(--line); color: var(--mm-tx-off); font-size: 11px; }
-.slot-no { font-size: 10px; color: var(--mm-tx-off); font-family: "IBM Plex Mono", ui-monospace, monospace; width: 12px; text-align: right; flex-shrink: 0; }
+.slot-no { font-size: 11px; color: var(--mm-tx-off); font-family: "IBM Plex Mono", ui-monospace, monospace; width: 12px; text-align: right; flex-shrink: 0; }
 .slot .icon {
     width: 24px; height: 24px; border-radius: var(--r); flex-shrink: 0; overflow: hidden;
     background: var(--mm-bg); display: flex; align-items: center; justify-content: center;
@@ -417,21 +388,19 @@ select option { background: var(--mm-face); }
 .slot-name { font-size: 12.5px; font-weight: 700; color: var(--mm-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot-name a { color: inherit; }
 .slot-name a:hover { color: var(--mm-accent-soft); text-decoration: underline; }
-.slot-owner { font-size: 10.5px; color: var(--mm-tx-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-owner { font-size: 11px; color: var(--mm-tx-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot-cp { text-align: right; flex-shrink: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; }
 .slot-cp .cp { font-size: 11.5px; font-weight: 700; color: var(--mm-accent-soft); }
-.slot-cp .hx { font-size: 10px; color: var(--mm-tx-faint); }
+.slot-cp .hx { font-size: 11px; color: var(--mm-tx-faint); }
 .slot-x {
     background: none; border: 0; color: var(--mm-tx-off); cursor: pointer; flex-shrink: 0;
     width: 20px; height: 20px; border-radius: var(--r);
     display: flex; align-items: center; justify-content: center;
 }
 .slot-x:hover { color: var(--mm-danger); background: color-mix(in srgb, var(--mm-danger) 10%, transparent); }
-.add-here {
-    font-size: 11px; font-weight: 700; height: 22px; padding: 0 9px; border-radius: var(--r);
-    background: var(--mm-accent-fill); border: 1px solid var(--mm-accent-fill); color: var(--mm-tx-strong); cursor: pointer;
-}
-.add-here:hover { background: var(--mm-accent); }
+/* 人を選ぶとPTの数だけ出るので、主のボタン（藍のベタ塗り）にはしない */
+.btn.add-here { background: transparent; border-color: var(--mm-accent); color: var(--mm-accent-soft); }
+.btn.add-here:hover { background: var(--mm-sel-bg); color: var(--mm-tx-strong); }
 .block-reason { font-size: 11px; color: var(--mm-danger-soft); padding: 0 10px 7px; }
 .party-foot {
     display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
@@ -522,7 +491,7 @@ select option { background: var(--mm-face); }
     padding: 0 1px 3px;
 }
 .party-mini-letter {
-    font-family: "Orbitron", sans-serif; font-size: 10px; font-weight: 700;
+    font-family: "Orbitron", sans-serif; font-size: 11px; font-weight: 700;
     background: color-mix(in srgb, var(--mm-tx) 10%, transparent); color: var(--mm-tx-body); padding: 1px 5px; border-radius: var(--r);
 }
 .party-mini-name { font-size: 12px; font-weight: 700; color: var(--mm-tx); flex: 1; min-width: 0;
@@ -542,13 +511,15 @@ select option { background: var(--mm-face); }
 .party-mini-member .mini-icon img { width: 100%; height: 100%; object-fit: contain; }
 .party-mini-member .pmm-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
                                text-overflow: ellipsis; color: var(--mm-tx); font-size: 12px; font-weight: 500; }
-.party-mini-member .pmm-owner { font-size: 10.5px; color: var(--mm-tx-faint); flex-shrink: 0; max-width: 84px;
+.party-mini-member .pmm-owner { font-size: 11px; color: var(--mm-tx-faint); flex-shrink: 0; max-width: 84px;
                                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .party-mini-member .pmm-cp { color: var(--mm-accent-soft); font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; font-size: 11px; flex-shrink: 0; }
 .party-mini-member .pmm-vacant { flex: 1; font-size: 11px; color: var(--mm-danger-soft); font-weight: 700; }
-.party-mini-member.me { border-color: var(--mm-accent); background: var(--mm-accent-bg); }
-.party-mini-memo { font-size: 10.5px; color: var(--mm-tx-faint); border-top: 1px solid var(--line); padding-top: 4px; }
-.party-mini-total { font-size: 10.5px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; margin-left: auto; padding-top: 3px; }
+/* 自分のキャラ。藍は「選択中」に見えるので、明るさで目立たせる */
+.party-mini-member.me { border-color: var(--mm-tx-off); background: var(--mm-line); }
+.party-mini-member.me .pmm-name { color: var(--mm-tx-strong); font-weight: 700; }
+.party-mini-memo { font-size: 11px; color: var(--mm-tx-faint); border-top: 1px solid var(--line); padding-top: 4px; }
+.party-mini-total { font-size: 11px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; margin-left: auto; padding-top: 3px; }
 .party-mini-total strong { color: var(--mm-accent-soft); font-weight: 700; }
 
 /* 空き枠 / 未配置 */
@@ -601,23 +572,6 @@ select option { background: var(--mm-face); }
     display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap;
 }
 
-/* === Toast（daisyUI の toast と名前が重なるので sb-toast） === */
-.sb-toast {
-    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
-    background: var(--mm-line); border: 1px solid var(--mm-line-strong); color: var(--mm-tx);
-    padding: 8px 16px; border-radius: var(--r); font-size: 12px; font-weight: 600;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 1100;
-}
-.sb-toast.warn { background: var(--mm-danger-bg); border-color: var(--mm-danger-line); color: var(--mm-danger-soft); }
-.sb-toast.ok   { background: var(--mm-ok-bg); border-color: var(--mm-ok-line); color: var(--mm-ok-soft); }
-@media (prefers-reduced-motion: no-preference) {
-    .sb-toast { animation: rise 0.16s ease-out; }
-    @keyframes rise {
-        from { opacity: 0; transform: translate(-50%, 6px); }
-        to   { opacity: 1; transform: translate(-50%, 0); }
-    }
-}
-
 /* === Animations / utility === */
 .fade-in { animation: fadeIn 0.15s ease-out; }
 @keyframes fadeIn {
@@ -664,7 +618,7 @@ select option { background: var(--mm-face); }
 .solo-chip .icon img { width: 100%; height: 100%; object-fit: contain; }
 .solo-body { flex: 1; min-width: 0; line-height: 1.25; }
 .solo-name { font-size: 12.5px; font-weight: 700; color: var(--mm-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.solo-owner { font-size: 10.5px; color: var(--mm-tx-faint); }
+.solo-owner { font-size: 11px; color: var(--mm-tx-faint); }
 .solo-cp { font-size: 11.5px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; color: var(--mm-accent-soft); flex-shrink: 0; }
 
 /* === ソロ消化（ダッシュボード） === */
@@ -679,4 +633,4 @@ select option { background: var(--mm-face); }
     background: var(--mm-face); border: 1px solid var(--line); border-radius: var(--r); padding: 1px 6px;
 }
 .solo-name-chip.sub { color: var(--role-sub-text); border-color: var(--line-strong); }
-.solo-name-chip.me { border-color: var(--mm-accent); background: var(--mm-accent-bg); }
+.solo-name-chip.me { border-color: var(--mm-tx-off); background: var(--mm-line); color: var(--mm-tx-strong); font-weight: 700; }

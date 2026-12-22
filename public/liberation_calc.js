@@ -124,7 +124,7 @@ function createLiberationCalc(cfg) {
                 }
                 .lc-table td { padding: 2px 8px; height: 32px; border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); vertical-align: middle; }
                                 .lc-boss-name { font-weight: 700; color: var(--mm-tx-strong); white-space: nowrap; }
-                .lc-monthly-tag { margin-left: 5px; font-size: 9px; background: color-mix(in srgb, var(--mm-month) 16%, transparent); color: var(--mm-month); padding: 0 4px; border-radius: var(--radius-selector); }
+                .lc-monthly-tag { margin-left: 5px; font-size: 11px; background: color-mix(in srgb, var(--mm-month) 16%, transparent); color: var(--mm-month); padding: 0 4px; border-radius: var(--radius-selector); }
                 .lc-diff-sel { width: 100%; min-width: 90px; }
                 .lc-party-inp { width: 48px; text-align: center; font-family: "IBM Plex Mono", ui-monospace, monospace; }
                 .lc-center { text-align: center; }

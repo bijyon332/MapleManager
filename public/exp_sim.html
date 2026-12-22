@@ -32,9 +32,9 @@
 
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>バーニング</h3></div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button id="exp-hyperBurning" type="button" class="exp-toggle-btn">Hyper Burning<span class="exp-toggle-sub">〜Lv260（+5/Lv）</span></button>
-                    <button id="exp-hyperBurningBeyond" type="button" class="exp-toggle-btn">Burning Beyond<span class="exp-toggle-sub">Lv260〜270（+2/Lv）</span></button>
+                <div class="grid gap-1.5">
+                    <button id="exp-hyperBurning" type="button" class="mm-chip exp-burn" aria-pressed="false">Hyper Burning<span>〜Lv260（+5/Lv）</span></button>
+                    <button id="exp-hyperBurningBeyond" type="button" class="mm-chip exp-burn" aria-pressed="false">Burning Beyond<span>Lv260〜270（+2/Lv）</span></button>
                 </div>
             </section>
 
@@ -114,7 +114,12 @@
                                 <th class="px-3 py-2 text-left font-semibold">経験値</th>
                             </tr>
                         </thead>
-                        <tbody id="exp-logBody" class="divide-y divide-base-content/10"></tbody>
+                        <tbody id="exp-logBody" class="divide-y divide-base-content/10">
+                            <!-- 計算する前の骨格。計算すると exp_sim.js が書き換える -->
+                            <tr class="mm-ghost-row"><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td></tr>
+                            <tr class="mm-ghost-row"><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td></tr>
+                            <tr class="mm-ghost-row"><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td><td class="px-3 py-2">—</td></tr>
+                        </tbody>
                     </table>
                 </div>
                 <div id="exp-resultContent" class="hidden"></div>

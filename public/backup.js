@@ -129,7 +129,7 @@ const backup = {
                 <div class="mm-sec-h"><h3>ファイル</h3><span>${fileInfo}</span></div>
                 ${f ? '<p class="mm-warn">このブラウザの保存データを、ファイルの中身に置き換えます。元には戻せません。</p>' : ''}
                 <div class="flex items-center gap-2">${f ? `
-                    <button type="button" onclick="backup.apply()" class="btn btn-sm btn-primary gap-1"><i data-lucide="upload" class="w-3.5 h-3.5"></i>上書きする</button>
+                    <button type="button" onclick="backup.apply()" class="btn btn-sm btn-error gap-1"><i data-lucide="upload" class="w-3.5 h-3.5"></i>上書きする</button>
                     <button type="button" onclick="backup.cancel()" class="btn btn-sm btn-ghost">やめる</button>` : `
                     <button type="button" onclick="backup.download()" class="btn btn-sm btn-primary gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i>書き出す</button>
                     <button type="button" onclick="document.getElementById('backup-file').click()" class="btn btn-sm gap-1"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i>ファイルを読み込む</button>`}

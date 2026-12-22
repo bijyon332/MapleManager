@@ -73,10 +73,10 @@ const usageStats = {
 
     render() {
         const periodBtns = this.PERIODS.map(d => `
-            <button type="button" data-days="${d}" class="btn btn-sm join-item ${d === this.days ? 'btn-primary' : ''}">${d}日</button>`).join('');
+            <button type="button" data-days="${d}" aria-pressed="${d === this.days}">${d}日</button>`).join('');
         const head = `
             <div class="flex items-center gap-3">
-                <div class="join">${periodBtns}</div>
+                <div class="mm-seg">${periodBtns}</div>
                 ${this.data ? `<span class="text-sm text-base-content/60">${this.data.from} 〜 ${this.data.to}（JST）</span>` : ''}
             </div>`;
 

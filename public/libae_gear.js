@@ -176,7 +176,6 @@ const libaeGear = (() => {
     }
     let ownedPieces = [];
     let nextPieceId = 1;
-    let pieceDelAsk = null;   // 「本当に削除」を出しているピースの id
     // 所有ピースの右の目標ラインに、どちらの組み合わせ（自前のみ own／全部 all）の数を出すか。
     const LS_PAT = 'mm-libae-pat';
     let patView = 'all';
@@ -568,10 +567,10 @@ const libaeGear = (() => {
         if (!agg.stats.length) h += '<p class="lg-empty">ステータス能力を持つジュエルがありません</p>';
         else h += `<ul class="lg-statlist">${agg.stats.map((x) => `<li><span>${esc(x.ability)}</span><b class="font-mono text-white">+${fmt(x.total)}</b></li>`).join('')}</ul>`;
         h += `</section><section class="mt-4">${h3('arrow-up-narrow-wide', 'ジュエルを一括でレベル変更', `<span class="text-[11px] text-base-content/50 font-normal">${agg.equippedJewels}個</span>`)}
-            <div class="join w-full" role="group" aria-label="一括変更先のレベル">`;
+            <div class="mm-seg is-fill" role="group" aria-label="一括変更先のレベル">`;
         for (let lv = 1; lv <= settings.maxLevel; lv++) {
             const on = allAt(lv);
-            h += `<button type="button" data-act="bulk" data-level="${lv}" ${agg.equippedJewels === 0 ? 'disabled' : ''} class="btn btn-sm join-item flex-1 font-mono ${on ? 'btn-primary' : ''}" aria-pressed="${on}" title="装着中のジュエルを全部 Lv.${lv} にする（空きソケットはそのまま）">Lv.${lv}</button>`;
+            h += `<button type="button" data-act="bulk" data-level="${lv}" ${agg.equippedJewels === 0 ? 'disabled' : ''} class="font-mono" aria-pressed="${on}" title="装着中のジュエルを全部 Lv.${lv} にする（空きソケットはそのまま）">Lv.${lv}</button>`;
         }
         h += '</div>';
         if (agg.equippedJewels === 0) h += '<p class="lg-empty mt-1">装着中のジュエルがありません</p>';
@@ -583,7 +582,7 @@ const libaeGear = (() => {
     function targetHTML(kt, extra = '') {
         const t = targetRows(kt), isDef = isDefaultTarget(skillTarget.lines);
         const right = isDef ? '<span class="badge badge-ghost badge-xs font-normal">初期値（最適配分）</span>'
-            : '<span class="badge badge-primary badge-soft badge-xs font-normal">カスタム</span><button type="button" class="btn btn-ghost btn-xs h-5 min-h-0 px-1.5 font-normal" data-act="t-reset" title="isophi の 3L Set Solver の最適配分（合計18）に戻します">初期値に戻す</button>';
+            : '<span class="badge badge-ghost badge-xs font-normal">カスタム</span><button type="button" class="btn btn-ghost btn-xs h-5 min-h-0 px-1.5 font-normal" data-act="t-reset" title="isophi の 3L Set Solver の最適配分（合計18）に戻します">初期値に戻す</button>';
         let h = `<section class="mt-4">${h3('target', '目標ライン', `<span class="flex items-center gap-1">${right}</span>`)}`;
         const done = t.total > 0 && t.missing === 0;
         h += `${extra}<div class="lg-inset py-2"><div class="flex items-end justify-between gap-2">
@@ -616,7 +615,7 @@ const libaeGear = (() => {
             </select><button type="button" class="btn btn-xs join-item" data-act="t-add">追加</button></div>`;
         }
         h += `<label class="lg-own ${cdBossEither ? 'lg-own-on' : ''} mt-2" title="オンにすると Critical Damage Enhancement と Boss Damage Enhancement の目標を合わせて1行にし、どちらのラインでも埋まったと数えます（判定・セットソルバーとも）">
-            <input type="checkbox" class="checkbox checkbox-primary checkbox-xs" data-act="t-cdboss" ${cdBossEither ? 'checked' : ''}>クリダメ・ボスダメはどちらでもよい</label>`;
+            <input type="checkbox" class="checkbox checkbox-xs" data-act="t-cdboss" ${cdBossEither ? 'checked' : ''}>クリダメ・ボスダメはどちらでもよい</label>`;
         return h + '</section>';
     }
     function gearHTML() {
@@ -652,21 +651,19 @@ const libaeGear = (() => {
         return dup;
     }
     const dupBadge = (n) => `<span class="badge badge-xs font-bold badge-warning badge-outline" title="${n ? `同じ部位の ${n} つ目のピースと同じラインです（入力の重複）` : '同じ部位に同じラインのピースが先に登録されています（入力の重複）'}">重複</span>`;
-    // どちらの組み合わせで採用されたかの札（自前のみ＝藍、全部＝緑。カードの見出しの色と同じ）
+    // どちらの組み合わせで採用されたかの札（自前のみ＝水色、全部＝緑。カードの見出しの色と同じ。藍は選択中の色なので使わない）
     const ADOPT_BADGE = {
-        own: '<span class="badge badge-xs font-bold badge-primary badge-outline" title="自前のみの組み合わせに入っています">自前で採用</span>',
+        own: '<span class="badge badge-xs font-bold mm-cat mm-c-sky" title="自前のみの組み合わせに入っています">自前で採用</span>',
         all: '<span class="badge badge-xs font-bold badge-success badge-outline" title="全部の組み合わせに入っています">全部で採用</span>',
     };
     // adopt = { own, all }: そのピースが 自前のみ／全部 の組み合わせに入っているか
     function pieceHTML(p, v, slot, dupOf, adopt) {
         const vals = [p.skillLines[0] || '', p.skillLines[1] || '', p.skillLines[2] || ''];
-        const del = pieceDelAsk === p.id
-            ? `<button type="button" class="btn btn-error btn-xs h-5 min-h-0" data-act="p-del-yes" data-pid="${p.id}">本当に削除</button><button type="button" class="btn btn-ghost btn-xs h-5 min-h-0" data-act="p-del-no">キャンセル</button>`
-            : `<button type="button" class="btn btn-ghost btn-xs btn-square h-5 min-h-0 w-5 text-base-content/50 hover:text-error" data-act="p-del" data-pid="${p.id}" title="このピースを削除" aria-label="${esc(SLOT_LABEL[slot])}のピースを削除"><i data-lucide="trash-2" class="w-3 h-3"></i></button>`;
+        const del = `<button type="button" class="btn btn-ghost btn-xs btn-square h-5 min-h-0 w-5 text-base-content/50 hover:text-error" data-act="p-del" data-pid="${p.id}" title="このピースを削除" aria-label="${esc(SLOT_LABEL[slot])}のピースを削除"><i data-lucide="trash-2" class="w-3 h-3"></i></button>`;
         const badges = v === 'adopted' ? `${adopt.own ? ADOPT_BADGE.own : ''}${adopt.all ? ADOPT_BADGE.all : ''}` : v === 'unneeded' ? '' : v ? pvBadge(v) : '<span class="text-[11px] text-base-content/40">ライン未入力</span>';
         const box = dupOf ? 'lg-piece-dup' : v === 'adopted' ? (adopt.all ? 'lg-piece-adopted' : 'lg-piece-adopted-own') : '';
         return `<div class="lg-piece ${box}">
-            <div class="flex items-center gap-1 h-5">${dupOf ? dupBadge(dupOf) : ''}${badges}<span class="ml-auto flex items-center gap-1.5"><label class="lg-own ${p.own ? 'lg-own-on' : ''}" title="自前の装備（自分で持っているピース）。「自前のみ」の組み合わせに使います"><input type="checkbox" class="checkbox checkbox-primary checkbox-xs" data-act="p-own" data-pid="${p.id}" ${p.own ? 'checked' : ''}>自前</label>${del}</span></div>
+            <div class="flex items-center gap-1 h-5">${dupOf ? dupBadge(dupOf) : ''}${badges}<span class="ml-auto flex items-center gap-1.5"><label class="lg-own ${p.own ? 'lg-own-on' : ''}" title="自前の装備（自分で持っているピース）。「自前のみ」の組み合わせに使います"><input type="checkbox" class="checkbox checkbox-xs" data-act="p-own" data-pid="${p.id}" ${p.own ? 'checked' : ''}>自前</label>${del}</span></div>
             <div class="flex flex-col gap-1 mt-1">${vals.map((val, i) => `<select data-act="p-line" data-pid="${p.id}" data-idx="${i}" class="select select-xs w-full min-w-0 ${val ? 'font-bold' : 'text-base-content/45'}" aria-label="${esc(SLOT_LABEL[slot])}のピース スキルライン ${i + 1}">${skillOptionsHTML(val, vals.filter((_, j) => j !== i))}</select>`).join('')}</div>
         </div>`;
     }
@@ -702,8 +699,8 @@ const libaeGear = (() => {
         // 右: ソルバーの結果（自前のみ・全部）と目標ライン
         const totalT = lines.reduce((a, l) => a + l.target, 0);
         const card = (key, label, r, emptyMsg) => {
-            // 見出しの色はピースの「自前で採用」「全部で採用」の札と同じ（自前のみ＝藍、全部＝緑）
-            const head = `<div class="flex items-center gap-2"><span class="text-[13px] font-black ${key === 'own' ? 'text-primary' : 'text-success'}">${label}</span>
+            // 見出しの色はピースの「自前で採用」「全部で採用」の札と同じ（自前のみ＝水色、全部＝緑）
+            const head = `<div class="flex items-center gap-2"><span class="text-[13px] font-black ${key === 'own' ? 'text-cat-sky' : 'text-success'}">${label}</span>
                 ${r ? (r.exact ? '<span class="badge badge-success badge-soft badge-xs font-bold">目標に一致</span>' : '<span class="text-[11px] text-base-content/50">一番近い組み合わせ</span>') : ''}
                 ${r ? `<span class="ml-auto font-mono text-[12px] font-bold ${r.exact ? 'text-success' : 'text-white'}" title="目標ラインの埋まり">${r.matched}<span class="text-base-content/50 font-normal"> / ${totalT}</span></span>` : ''}</div>`;
             if (!r) return `<div class="lg-inset mt-1.5">${head}<p class="lg-empty mt-1">${emptyMsg}</p></div>`;
@@ -726,7 +723,7 @@ const libaeGear = (() => {
             side += `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-base-content/60">${ownResult ? `<span class="inline-flex items-center gap-1">${ADOPT_BADGE.own}<b class="font-mono text-white">${inOwn.size}</b>件</span>` : ''}<span class="inline-flex items-center gap-1">${ADOPT_BADGE.all}<b class="font-mono text-white">${inAll.size}</b>件</span>${['candidate'].map((k) => `<span class="inline-flex items-center gap-1" title="${esc(PIECE_VERDICT[k].tip)}（自前のピースは自前のみの組み合わせでも判定し、良い方）">${pvBadge(k)}<b class="font-mono text-white">${counts[k]}</b>件</span>`).join('')}${dupCount ? `<span class="inline-flex items-center gap-1">${dupBadge(0)}<b class="font-mono text-white">${dupCount}</b>件</span>` : ''}</div>`;
         }
         const shown = patView === 'own' ? ownResult : result;
-        const toggle = pieces.length && result ? `<div class="join w-full mb-1.5" role="group" aria-label="目標ラインに出す組み合わせ">${[['own', '自前のみ'], ['all', '全部']].map(([k, l]) => `<button type="button" class="btn btn-xs join-item flex-1 ${patView === k ? 'btn-primary' : ''}" data-act="pat" data-pat="${k}" aria-pressed="${patView === k}">${l}の組み合わせ</button>`).join('')}</div>` : '';
+        const toggle = pieces.length && result ? `<div class="mm-seg is-xs is-fill mb-1.5" role="group" aria-label="目標ラインに出す組み合わせ">${[['own', '自前のみ'], ['all', '全部']].map(([k, l]) => `<button type="button" data-act="pat" data-pat="${k}" aria-pressed="${patView === k}">${l}の組み合わせ</button>`).join('')}</div>` : '';
         side += targetHTML(shown ? shown.counts : {}, toggle);
         return `<div class="lg-gear">${left}<aside class="card card-sm bg-base-100 border border-base-content/10 p-3" id="lg-side">${side}</aside></div>`;
     }
@@ -750,7 +747,7 @@ const libaeGear = (() => {
             <div class="grid grid-cols-4 gap-1.5 mt-1">${costs.map((cost, i) => `<label class="lg-field"><span>Lv.${i + 1}→${i + 2}</span><input type="number" min="0" max="9999" value="${cost}" class="input input-xs w-full font-mono text-right lg-set-cost" data-kind="${kind}" data-idx="${i}"></label>`).join('')}</div></div>`;
         return `<div class="flex items-end gap-2">
                 <label class="lg-field w-24"><span>最大レベル</span><input type="number" min="2" max="20" value="${settings.maxLevel}" id="lg-set-max" class="input input-xs w-full font-mono text-right"></label>
-                <span class="badge badge-sm ${settings.isPreset ? 'badge-ghost' : 'badge-primary badge-soft'} ml-auto">${settings.isPreset ? 'クライアントデータ（確定値）' : 'カスタム設定'}</span>
+                <span class="badge badge-sm ${settings.isPreset ? 'badge-ghost' : 'badge-ghost font-bold text-white'} ml-auto">${settings.isPreset ? 'クライアントデータ（確定値）' : 'カスタム設定'}</span>
             </div>
             ${row('colored', 'カラージュエル', settings.coloredStepCosts)}
             ${row('prismatic', 'プリズマティックジュエル', settings.prismaticStepCosts)}
@@ -900,20 +897,13 @@ const libaeGear = (() => {
                 <button type="button" class="btn btn-xs" data-act="export-dl"><i data-lucide="download" class="w-3 h-3"></i>JSONをダウンロード</button>
                 <button type="button" class="btn btn-xs" data-act="export-copy"><i data-lucide="copy" class="w-3 h-3"></i>JSONをコピー</button>
                 <label class="btn btn-xs"><i data-lucide="upload" class="w-3 h-3"></i>JSONをインポート<input type="file" data-act="import" accept="application/json,.json" hidden></label>
-                <span id="lg-msg" class="text-[11px] font-bold ml-1" role="status"></span>
                 <span class="ml-auto flex gap-1.5">${resetAsk
                     ? '<button type="button" class="btn btn-xs btn-error" data-act="reset-yes">本当にすべて初期化する</button><button type="button" class="btn btn-xs btn-ghost" data-act="reset-no">キャンセル</button>'
-                    : '<button type="button" class="btn btn-xs btn-ghost text-error" data-act="reset" title="登録した装備・ジュエル設定・目標ライン・所有ピースをすべて初期状態に戻します（元に戻せません）"><i data-lucide="rotate-ccw" class="w-3 h-3"></i>設定内容をすべて初期化</button>'}</span>
+                    : '<button type="button" class="btn btn-xs btn-error btn-outline" data-act="reset" title="登録した装備・ジュエル設定・目標ライン・所有ピースをすべて初期状態に戻します（元に戻せません）"><i data-lucide="rotate-ccw" class="w-3 h-3"></i>設定内容をすべて初期化</button>'}</span>
             </div>
         </section>`;
     }
-    function setMsg(text, ok = true) {
-        const el = rootEl && rootEl.querySelector('#lg-msg'); if (!el) return;
-        el.textContent = text;
-        el.className = `text-[11px] font-bold ml-1 ${ok ? 'text-success' : 'text-error'}`;
-        clearTimeout(setMsg._t);
-        setMsg._t = setTimeout(() => { if (el.isConnected) el.textContent = ''; }, 4000);
-    }
+    const setMsg = (text, ok = true) => mmUI.toast(text, { kind: ok ? 'ok' : 'err' });
     const exportData = () => ({
         app: 'libae-gear', version: 1, exportedAt: new Date().toISOString(), gear, settings,
         skillTarget: { lines: skillTarget.lines.map((l) => ({ name: l.name, target: l.target })), cdBoss: cdBossEither },
@@ -965,7 +955,7 @@ const libaeGear = (() => {
             if (tl && tl.length) { skillTarget = { lines: tl, isPreset: isDefaultTarget(tl) }; if ('cdBoss' in data.skillTarget) cdBossEither = !!data.skillTarget.cdBoss; saveTarget(); notes.push('目標ライン'); }
         }
         if (Array.isArray(data.ownedPieces)) {
-            ownedPieces = sanitizePieces(data.ownedPieces, false); nextPieceId = ownedPieces.length + 1; pieceDelAsk = null;
+            ownedPieces = sanitizePieces(data.ownedPieces, false); nextPieceId = ownedPieces.length + 1;
             savePieces(); notes.push(`所有ピース ${ownedPieces.length}件`);
         }
         saveGear();
@@ -1063,7 +1053,7 @@ const libaeGear = (() => {
                 const vals = [piece.skillLines[0] || '', piece.skillLines[1] || '', piece.skillLines[2] || ''];
                 vals[idx] = el.value;
                 piece.skillLines = dedupeLines(vals.map((v) => v.trim())).filter((v) => v !== '');
-                pieceDelAsk = null; savePieces(); render();
+                savePieces(); render();
                 return;
             }
             // スキルラインは他の部位の判定（寄与／超過）も変えるので描き直す。
@@ -1116,11 +1106,16 @@ const libaeGear = (() => {
                 try { localStorage.setItem(LS_PAT, JSON.stringify(patView)); } catch (e) { /* 何もしない */ }
                 render();
             } else if (act === 'p-add') {
-                ownedPieces.push({ id: nextPieceId++, slot: el.dataset.slot, skillLines: [] }); pieceDelAsk = null; savePieces(); render();
-            } else if (act === 'p-del') { pieceDelAsk = Number(el.dataset.pid); render(); }
-            else if (act === 'p-del-no') { pieceDelAsk = null; render(); }
-            else if (act === 'p-del-yes') {
-                const pid = Number(el.dataset.pid); ownedPieces = ownedPieces.filter((p) => p.id !== pid); pieceDelAsk = null; savePieces(); render();
+                ownedPieces.push({ id: nextPieceId++, slot: el.dataset.slot, skillLines: [] }); savePieces(); render();
+            } else if (act === 'p-del') {
+                // 確認は挟まず、消したあとに数秒「戻す」を出す（全アプリ共通のやり方）
+                const at = ownedPieces.findIndex((p) => p.id === Number(el.dataset.pid)); if (at < 0) return;
+                const [gone] = ownedPieces.splice(at, 1); savePieces(); render();
+                mmUI.toast(`${SLOT_LABEL[gone.slot]}のピースを消しました`, { undo: () => {
+                    // 戻す前に読み込みや追加で同じ番号が使われていたら、新しい番号を付ける
+                    if (ownedPieces.some((p) => p.id === gone.id)) gone.id = nextPieceId++;
+                    ownedPieces.splice(Math.min(at, ownedPieces.length), 0, gone); savePieces(); if (tab === 'pieces') render();
+                } });
             } else if (act === 'add-socket') {
                 const item = ensureSlot(el.dataset.slot);
                 if (item.sockets.length < 3) { item.sockets.push({ color: 'red', jewelLevel: 0, abilities: ['', ''], prismaticSkills: ['', ''] }); saveGear(); render(); }
@@ -1150,7 +1145,7 @@ const libaeGear = (() => {
             } else if (act === 'reset') { resetAsk = true; render(); }
             else if (act === 'reset-no') { resetAsk = false; render(); }
             else if (act === 'reset-yes') {
-                resetAsk = false; gear = blankGear(); settings = presetSettings(); skillTarget = presetTarget(); cdBossEither = false; ownedPieces = []; nextPieceId = 1; pieceDelAsk = null;
+                resetAsk = false; gear = blankGear(); settings = presetSettings(); skillTarget = presetTarget(); cdBossEither = false; ownedPieces = []; nextPieceId = 1;
                 saveGear(); saveSettings(); saveTarget(); savePieces(); render(); setMsg('初期化しました');
             }
         });

@@ -156,12 +156,12 @@ const quanahMaps = (() => {
     /* ---------- 描画 ---------- */
     function toolBtn(tool, inner, title, color) {
         const on = sameTool(st.tool, tool);
-        return `<button type="button" class="qm-tool ${on ? 'qm-tool-on' : ''}" data-qm="tool" data-tool='${esc(JSON.stringify(tool))}' title="${esc(title)}" aria-label="${esc(title)}" aria-pressed="${on}" style="--qm-c:${color}">${inner}</button>`;
+        return `<button type="button" class="qm-tool" data-qm="tool" data-tool='${esc(JSON.stringify(tool))}' title="${esc(title)}" aria-label="${esc(title)}" aria-pressed="${on}" style="--qm-c:${color}">${inner}</button>`;
     }
     function sideHTML(m) {
         const tierRows = TIERS.map(([t, lv]) => `<div class="qm-tier">
                 <span class="qm-tier-k">${t}<small>Lv ${lv}</small></span>
-                <div class="join">${MAPS.filter((x) => x.tier === t).map((x) => `<button type="button" class="btn btn-sm join-item font-mono w-11 ${x.id === m.id ? 'btn-primary' : ''}" data-qm="map" data-id="${x.id}" aria-pressed="${x.id === m.id}">${x.n}</button>`).join('')}</div>
+                <div class="mm-seg">${MAPS.filter((x) => x.tier === t).map((x) => `<button type="button" class="font-mono w-11" data-qm="map" data-id="${x.id}" aria-pressed="${x.id === m.id}">${x.n}</button>`).join('')}</div>
             </div>`).join('');
         const jobOpts = (cur) => `<option value="">—</option>${DATA().jobs.map((j) => `<option value="${j.id}"${j.id === cur ? ' selected' : ''}>${esc(j.name)}</option>`).join('')}`;
         const slots = st.party.map((jid, i) => {
@@ -176,7 +176,7 @@ const quanahMaps = (() => {
         }).join('');
         const dawn = commonOf('janusDawn');
         const others = DATA().common.filter((c) => c.base); // Dusk・エルダファウンテン
-        const seg = (key, val, label) => `<button type="button" class="btn btn-xs join-item ${st[key] === val ? 'btn-active btn-primary' : ''}" data-qm="${key}" data-v="${val}">${label}</button>`;
+        const seg = (key, val, label) => `<button type="button" data-qm="${key}" data-v="${val}" aria-pressed="${st[key] === val}">${label}</button>`;
         return `<div class="mm-face">
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>狩場</h3><span>Proving Fields</span></div>
@@ -184,7 +184,7 @@ const quanahMaps = (() => {
             </section>
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>パーティー</h3>
-                    <div class="mm-sec-r join">${seg('vi', false, '5次まで')}${seg('vi', true, 'VI')}</div></div>
+                    <div class="mm-sec-r mm-seg is-xs">${seg('vi', false, '5次まで')}${seg('vi', true, 'VI')}</div></div>
                 <div class="flex flex-col gap-3">${slots}</div>
             </section>
             <section class="mm-sec">
@@ -194,11 +194,11 @@ const quanahMaps = (() => {
                     ${others.map((c) => toolBtn({ t: c.id }, `<img src="${iconSrc(c.icon)}" alt="">`, c.name, COMMON_COLOR)).join('')}
                     ${toolBtn({ t: 'semi' }, SEMI_IMG, '蝉（はしごで拾う人）', COMMON_COLOR)}
                 </div>
-                ${dawn ? `<div class="flex items-center gap-2"><span class="lg-k w-10">Dawn</span><div class="join">${dawn.tiers.map((t, i) => `<button type="button" class="btn btn-xs join-item ${st.dawnTier === i ? 'btn-active btn-primary' : ''}" data-qm="dawnTier" data-v="${i}">${t[0]}</button>`).join('')}</div></div>` : ''}
+                ${dawn ? `<div class="flex items-center gap-2"><span class="lg-k w-10">Dawn</span><div class="mm-seg is-xs">${dawn.tiers.map((t, i) => `<button type="button" data-qm="dawnTier" data-v="${i}" aria-pressed="${st.dawnTier === i}">${t[0]}</button>`).join('')}</div></div>` : ''}
             </section>
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>向き</h3>
-                    <div class="mm-sec-r join">${seg('dir', 'left', '← 左')}${seg('dir', 'right', '右 →')}</div></div>
+                    <div class="mm-sec-r mm-seg is-xs">${seg('dir', 'left', '← 左')}${seg('dir', 'right', '右 →')}</div></div>
             </section>
             <section class="mm-sec">
                 <p class="mm-note">マップ: <a href="https://maplemaps.net/quanah" target="_blank" rel="noreferrer" class="link link-hover">maplemaps.net</a><br>
@@ -229,7 +229,7 @@ const quanahMaps = (() => {
             if (it.t === 'semi') return `<div class="qm-semi" style="${pos}">${SEMI_IMG}</div>`;
             return `<div class="qm-pin" style="${pos};--qm-c:${colorOf(it)}">${iconOf(it)}</div>`;
         }).join('');
-        const zoomBtn = (v, label) => `<button type="button" class="btn btn-xs join-item ${st.zoom === v ? 'btn-active btn-primary' : ''}" data-qm="zoom" data-v="${v}">${label}</button>`;
+        const zoomBtn = (v, label) => `<button type="button" data-qm="zoom" data-v="${v}" aria-pressed="${st.zoom === v}">${label}</button>`;
         const dash = '<span class="text-base-content/30">—</span>';
         const rows = items.length ? items.map((it, i) => {
             const r = rangeOf(it);
@@ -247,7 +247,7 @@ const quanahMaps = (() => {
         return `<div class="mm-face">
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>Proving Fields: ${m.tier} ${m.n}</h3><span>Lv ${m.lv}・${esc(m.mob)}</span>
-                    <div class="mm-sec-r join">${zoomBtn('fit', '全体')}${zoomBtn(0.5, '50%')}${zoomBtn(1, '100%')}</div></div>
+                    <div class="mm-sec-r mm-seg is-xs">${zoomBtn('fit', '全体')}${zoomBtn(0.5, '50%')}${zoomBtn(1, '100%')}</div></div>
                 <div class="qm-now"><span class="lg-k">置くもの</span>${ti ? `<span class="qm-li" style="--qm-c:${colorOf(ti)}">${iconOf(ti)}</span>` : ''}<b class="${ti ? 'text-white' : 'text-base-content/40'}">${esc(toolLabel())}</b>
                     <span class="ml-auto text-base-content/40">クリックで置く・右クリックで消す</span></div>
                 <div class="qm-stage ${st.zoom === 'fit' ? '' : 'qm-zoomed'}">
@@ -309,7 +309,11 @@ const quanahMaps = (() => {
             else if (act === 'zoom') st.zoom = btn.dataset.v === 'fit' ? 'fit' : Number(btn.dataset.v);
             else if (act === 'flip') { const it = itemsOf(m)[Number(btn.dataset.i)]; if (it) it.dir = it.dir === 'right' ? 'left' : 'right'; }
             else if (act === 'del') itemsOf(m).splice(Number(btn.dataset.i), 1);
-            else if (act === 'clear') st.items[m.id] = [];
+            else if (act === 'clear') {
+                const prev = itemsOf(m);
+                st.items[m.id] = [];
+                mmUI.toast(`${prev.length}個 消しました`, { undo: () => { st.items[m.id] = prev.concat(itemsOf(m)); save(); if (rootEl && rootEl.querySelector('.qm-root')) render(false); } });
+            }
             else return;
             save(); render(act === 'map' || act === 'zoom');
             return;

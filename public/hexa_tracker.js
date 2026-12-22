@@ -977,9 +977,8 @@ const hexaTracker = {
 
     // Switch between the two ranking views, shown in both.
     buildRankModeSwitch() {
-        const btn = (mode, label) => `<button onclick="hexaTracker.setRankMode('${mode}')"
-            class="join-item btn btn-sm ${this.rankMode === mode ? 'btn-primary' : 'text-base-content/60'}">${label}</button>`;
-        return `<div class="join shrink-0">${btn('need', '必要欠片')}${btn('reach', '到達率')}</div>`;
+        const btn = (mode, label) => `<button onclick="hexaTracker.setRankMode('${mode}')" aria-pressed="${this.rankMode === mode}">${label}</button>`;
+        return `<div class="mm-seg">${btn('need', '必要欠片')}${btn('reach', '到達率')}</div>`;
     },
 
     buildReachRanking() {
@@ -987,8 +986,7 @@ const hexaTracker = {
         const rows = this.reachRows(frag);
         if (!rows.length) return this.buildEmptyState();
 
-        const steps = this.RANK_FRAGS.map(f => `<button onclick="hexaTracker.setRankFrag(${f})"
-            class="join-item btn btn-sm ${frag === f ? 'btn-primary' : 'text-base-content/60'}">${f.toLocaleString()}</button>`).join('');
+        const steps = this.RANK_FRAGS.map(f => `<button onclick="hexaTracker.setRankFrag(${f})" aria-pressed="${frag === f}">${f.toLocaleString()}</button>`).join('');
 
         let list = '';
         rows.forEach((r, i) => {
@@ -1010,7 +1008,7 @@ const hexaTracker = {
         const top = rows[0], bottom = rows[rows.length - 1];
         return `<div class="mm-face">
             <section class="mm-sec">
-                <div class="flex flex-wrap items-center gap-2">${this.buildRankModeSwitch()}<div class="join shrink-0">${steps}</div></div>
+                <div class="flex flex-wrap items-center gap-2">${this.buildRankModeSwitch()}<div class="mm-seg">${steps}</div></div>
                 <p class="mm-note">ソルエルダフラグメントを <b class="text-violet-300">${frag.toLocaleString()}</b> 個使ったときの、全取得時の最終ダメージに対する到達率が高い順です。</p>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-base-content/60">
                     <span class="badge badge-sm badge-ghost">${rows.length}職</span>
@@ -1053,8 +1051,7 @@ const hexaTracker = {
         const maxFrag = rows[rows.length - 1].frag || 1;
         const isBreak = this.rankStep === 'break';
 
-        const steps = this.RANK_STEPS.map(s => `<button onclick="hexaTracker.setRankStep('${s.key}')"
-            class="join-item btn btn-sm ${this.rankStep === s.key ? 'btn-primary' : 'text-base-content/60'}">${s.label}</button>`).join('');
+        const steps = this.RANK_STEPS.map(s => `<button onclick="hexaTracker.setRankStep('${s.key}')" aria-pressed="${this.rankStep === s.key}">${s.label}</button>`).join('');
 
         let list = '';
         rows.forEach((r, i) => {
@@ -1077,7 +1074,7 @@ const hexaTracker = {
         const fastest = rows[0], slowest = rows[rows.length - 1];
         return `<div class="mm-face">
             <section class="mm-sec">
-                <div class="flex flex-wrap items-center gap-2">${this.buildRankModeSwitch()}<div class="join shrink-0">${steps}</div></div>
+                <div class="flex flex-wrap items-center gap-2">${this.buildRankModeSwitch()}<div class="mm-seg">${steps}</div></div>
                 <p class="mm-note">
                             ${isBreak
                                 ? 'コスパの分岐点（1レベルの効率が全体平均まで落ちる地点）に必要なソルエルダフラグメントが少ない順です。'
@@ -1125,7 +1122,7 @@ const hexaTracker = {
                 const p = this.getProgress(cls.id, cls.id);
                 const started = p.fragSpent > 0;
                 cards += `<button onclick="hexaTracker.openForClass('${cls.id}')"
-                    class="flex items-center gap-2 px-1.5 h-[52px] border text-left transition-colors ${started ? 'bg-secondary/10 border-secondary/40 hover:border-secondary' : 'bg-base-200 border-base-content/10 hover:border-base-content/30'}">
+                    class="flex items-center gap-2 px-1.5 h-[52px] border text-left transition-colors ${started ? 'bg-base-300 border-line-strong hover:border-slate-500' : 'bg-base-200 border-base-content/10 hover:border-base-content/30'}">
                     <img src="${cls.path}" class="w-9 h-9 object-contain shrink-0 ${started ? '' : 'opacity-60'}" loading="lazy" alt="">
                     <div class="flex-1 min-w-0">
                         <div class="text-[13px] font-bold ${started ? 'text-white' : 'text-base-content/60'} truncate">${this.escHtml(cls.name)}</div>
@@ -1306,13 +1303,13 @@ const hexaTracker = {
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
                 : `${s.name}\n最終ダメージに寄与しないため、画面上のすべての集計から除外しています。`
                     + `\nレベルの記録だけできます（フラグメント ${fragNow.toLocaleString()}）。`;
-            const stat = isExcl ? '<span class="text-base-content/40">除外</span>'
+            const stat = isExcl ? '<span class="text-base-content/40">進捗に含めない</span>'
                 : janus && !janusOn ? '<span class="text-base-content/40">集計外</span>'
                 : janusOn ? `<span class="text-base-content/40">FD対象外</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
                 : third ? `<span class="text-base-content/40">FD未計算</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
                 : !counts ? '<span class="text-base-content/40">火力計算外</span>'
                 : s.prov ? `<span class="text-base-content/40">FD —</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
-                : est ? `<span class="text-base-content/40 mr-1">仮</span><span class="text-accent">+${fdNow.toFixed(1)}%</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
+                : est ? `<span class="mm-tent mr-1.5">仮</span><span class="text-accent">+${fdNow.toFixed(1)}%</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
                 : `<span class="text-accent">+${fdNow.toFixed(1)}%</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`;
 
             const iconUrl = this.getSkillIcon(s);
@@ -1320,14 +1317,18 @@ const hexaTracker = {
                 ? `<img src="${iconUrl}" class="w-6 h-6 object-contain ${(counts || third || janusOn) && !isExcl ? '' : 'grayscale'}" loading="lazy" alt="">`
                 : `<div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white" style="background:${sCfg.badge}">${sCfg.label}</div>`;
             const tracked = counts || third || janusOn;
-            // Sol Janus's box is the opt-in to the resource totals; every other
-            // node's box is the usual "count toward progress".
+            // 右端のチェックは全部「進捗に含める」の向き（オン＝含める。列の見出しも同じ言葉）。
+            // 保存している印は向きが逆で、excluded[key] = true が「含めない」。前の保存データをそのまま読めるように、
+            // キーと意味は変えず、表示のところ（checked と文言）だけで反転している。excluded を included に直さないこと。
+            // ソルヤヌスだけは costIn[key] = true が「フラグメント・エルダの集計に入れる」。
             const box = janus
                 ? `<input type="checkbox" class="checkbox checkbox-xs" ${janusOn ? 'checked' : ''}
-                    title="${janusOn ? 'フラグメント・ソルエルダの集計から外す' : 'フラグメント・ソルエルダの集計に入れる（最終ダメージには入れません）'}"
+                    aria-label="${this.escHtml(s.name)} をフラグメント・ソルエルダの集計に含める"
+                    title="フラグメント・ソルエルダの集計に含める（今は${janusOn ? '含めています' : '含めていません'}。最終ダメージにはどちらでも入りません）"
                     onchange="hexaTracker.toggleCostIn('${trackingId}','${s.key}')">`
                 : `<input type="checkbox" class="checkbox checkbox-xs" ${tracked ? '' : 'disabled'} ${tracked && !isExcl ? 'checked' : ''}
-                    title="${!tracked ? '最終ダメージに寄与しないため集計外' : isExcl ? '進捗に含める' : '進捗から除外'}"
+                    aria-label="${this.escHtml(s.name)} を進捗に含める"
+                    title="${!tracked ? '最終ダメージに寄与しないため、進捗には含めません' : `進捗に含める（今は${isExcl ? '含めていません' : '含めています'}）`}"
                     ${tracked ? `onchange="hexaTracker.toggleExclude('${trackingId}','${s.key}')"` : ''}>`;
             rows += `<li class="grid grid-cols-[24px_minmax(0,1fr)_auto_auto] items-center gap-x-2 py-1 ${(isExcl || !tracked) && !janus ? 'opacity-50' : ''}">
                 ${iconHtml}
@@ -1362,7 +1363,7 @@ const hexaTracker = {
         }
 
         return `<section class="mm-sec gap-1">
-            <div class="mm-sec-h"><span class="mm-mark" style="background:${tier.color}"></span><h3>${tier.label}</h3></div>
+            <div class="mm-sec-h"><span class="mm-mark" style="background:${tier.color}"></span><h3>${tier.label}</h3><span class="ml-auto">進捗に含める</span></div>
             <ul>${rows}</ul>${pendingHtml}
         </section>`;
     },
@@ -1382,11 +1383,10 @@ const hexaTracker = {
     // Sort key and upper bound for the plan. Shared by every 強化順マップ view, so
     // flipping either one keeps all views describing the same chain.
     buildPlanControls() {
-        const seg = (active, onclick, label, hint) => `<button onclick="${onclick}" title="${hint}"
-            class="px-2.5 py-1 text-[11px] font-bold transition-colors ${active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}">${label}</button>`;
+        const seg = (active, onclick, label, hint) => `<button onclick="${onclick}" title="${hint}" aria-pressed="${active}">${label}</button>`;
         const group = (title, buttons) => `<div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-500">${title}</span>
-            <div class="inline-flex border border-slate-700 bg-slate-950 divide-x divide-slate-700">${buttons}</div>
+            <span class="text-[11px] text-slate-500">${title}</span>
+            <div class="mm-seg is-xs">${buttons}</div>
         </div>`;
         const view = this.modalTab === 'map' ? group('表示',
             seg(this.mapView === 'list', "hexaTracker.setMapView('list')", '効率順', '次に上げるものを1行ずつ並べる')
@@ -1395,7 +1395,7 @@ const hexaTracker = {
         const fixed = this.isProvisional(this.modalClassId) || this.kmsOn(this.modalClassId);
         const last = this.lastMark();
         const undo = last ? `<button onclick="hexaTracker.undoMark()" title="${this.escHtml(last.name)} Lv.${last.to}→${last.fromShown}\n押した順にさかのぼって戻します（残り${this.markLog.filter(m => m.trackingId === this.modalTrackingId).length}回分）"
-            class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold border border-slate-600 text-slate-300 hover:border-slate-400 hover:text-slate-100 transition-colors">
+            class="btn btn-xs ml-auto gap-1.5">
             <i data-lucide="undo-2" class="w-3.5 h-3.5 shrink-0"></i>取り消す<span class="inline-flex min-w-0 font-normal text-slate-400">（<span class="max-w-[11rem] truncate">${this.escHtml(last.name)}</span>&nbsp;Lv.${last.to}→${last.fromShown}）</span></button>` : '';
         return `<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border border-slate-800 bg-slate-900 px-2.5 py-2 mb-2">
             ${view}
@@ -1419,13 +1419,12 @@ const hexaTracker = {
     // 討伐時間の補正: 戦闘の長さ。ノードごとのCTは上の「CT」タブ。
     buildFightControls() {
         const sec = this.fightOf(this.modalTrackingId);
-        const fightBtns = this.FIGHT_OPTIONS.map(o => `<button onclick="hexaTracker.setFight(${o.sec})" title="${o.hint}"
-            class="px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition-colors ${sec === o.sec ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}">${o.label}</button>`).join('');
+        const fightBtns = this.FIGHT_OPTIONS.map(o => `<button onclick="hexaTracker.setFight(${o.sec})" title="${o.hint}" aria-pressed="${sec === o.sec}">${o.label}</button>`).join('');
         const set = this.ctSummary(this.modalClassId);
         return `<div class="contents">
             <div class="flex items-center gap-2">
-                <span class="text-[10px] text-slate-500">討伐時間</span>
-                <div class="inline-flex border border-slate-700 bg-slate-950 divide-x divide-slate-700">${fightBtns}</div>
+                <span class="text-[11px] text-slate-500">討伐時間</span>
+                <div class="mm-seg is-xs">${fightBtns}</div>
             </div>
             <button onclick="hexaTracker.setTab('ct')" class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-200 transition-colors" title="ノードごとのCTと AS0 は「CT・AS」タブで選びます">
                 <i data-lucide="timer" class="w-3.5 h-3.5"></i>${sec ? `CT <span class="font-bold text-slate-200">${set.ct}</span>` : ''}AS0 <span class="font-bold text-slate-200">${set.as}</span></button>
@@ -1471,17 +1470,15 @@ const hexaTracker = {
             const m = this.fightFactor(sec, s, ct) * (as ? this.AS_BONUS : 1);
             const pick = s.type === 'ascent'
                 ? `<span class="inline-flex items-center h-7 px-3 text-[11px] font-bold whitespace-nowrap text-slate-300 border border-slate-700 bg-slate-950">ボス1体 3回まで</span>`
-                : `<div class="inline-flex h-7 border border-slate-700 bg-slate-950 divide-x divide-slate-700">${this.CT_OPTIONS.map(v => `<button onclick="hexaTracker.setCt('${s.key}', ${v})"
-                    class="w-12 text-[11px] font-bold whitespace-nowrap transition-colors ${ct === v ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-200'}">${ctLabel(v)}</button>`).join('')}</div>`;
+                : `<div class="mm-seg">${this.CT_OPTIONS.map(v => `<button onclick="hexaTracker.setCt('${s.key}', ${v})" style="width:48px;padding:0" aria-pressed="${ct === v}">${ctLabel(v)}</button>`).join('')}</div>`;
             return `<div class="flex items-center gap-3 py-1.5 px-2.5 ${i % 2 ? 'bg-slate-900/40' : ''}">
                 ${icon}
                 <div class="flex-1 min-w-0 flex items-baseline gap-2">
                     <span class="text-xs text-slate-200 truncate" title="${this.escHtml(s.name)}">${this.escHtml(s.name)}</span>
-                    <span class="text-[9px] font-bold uppercase tracking-wider shrink-0" style="color:${sCfg.color}">${sCfg.title}</span>
+                    <span class="text-[11px] font-bold shrink-0" style="color:${sCfg.color}">${sCfg.title}</span>
                 </div>
                 ${pick}
-                <button onclick="hexaTracker.toggleAs('${s.key}')" title="AS0（攻撃速度0段階）で打つ回数が増えるノード。順番を決めるときの最終ダメージを +${Math.round((this.AS_BONUS - 1) * 100)}% にします"
-                    class="h-7 w-14 text-[11px] font-bold border transition-colors ${as ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-700 bg-slate-950 text-slate-500 hover:text-slate-200'}">AS0</button>
+                <button onclick="hexaTracker.toggleAs('${s.key}')" title="AS0（攻撃速度0段階）で打つ回数が増えるノード。順番を決めるときの最終ダメージを +${Math.round((this.AS_BONUS - 1) * 100)}% にします" class="mm-chip" aria-pressed="${!!as}">AS0</button>
                 <span class="w-10 text-right shrink-0">${this.multTag(m) || '<span class="text-[10px] text-slate-600">×1</span>'}</span>
             </div>`;
         }).join('');
@@ -1547,7 +1544,7 @@ const hexaTracker = {
                 <div class="flex-1 min-w-0">
                     <div class="flex items-baseline gap-2">
                         <span class="text-xs text-slate-200 truncate" title="${this.escHtml(s.name)}">${this.escHtml(s.name)}</span>
-                        <span class="text-[9px] font-bold uppercase tracking-wider shrink-0" style="color:${sCfg.color}">${sCfg.title}</span>
+                        <span class="text-[11px] font-bold shrink-0" style="color:${sCfg.color}">${sCfg.title}</span>
                         ${mult ? this.multTag(mult[s.key]) : ''}
                     </div>
                     <div class="text-[10px] text-slate-500 tabular-nums">
@@ -2303,7 +2300,7 @@ const hexaTracker = {
             <button onclick="document.getElementById('hexa-scan-file').click()" class="btn btn-sm" ${st.busy ? 'disabled' : ''}
                 title="HEXA Matrix（HEXA Skill タブ）のスクショを読み取る。貼り付け・ドロップでも読めます">
                 <i data-lucide="image" class="w-3.5 h-3.5"></i>スクショ読み取り</button>
-            <button onclick="hexaTracker.toggleScanLive()" class="btn btn-sm ${st.live ? 'btn-error btn-soft' : ''}"
+            <button onclick="hexaTracker.toggleScanLive()" class="btn btn-sm" aria-pressed="${!!st.live}"
                 title="ゲーム画面を共有して、HEXA Matrix を読み取り続ける">
                 <i data-lucide="monitor" class="w-3.5 h-3.5"></i>${st.live ? 'ライブ停止' : 'ライブ読み取り'}</button>
             <input id="hexa-scan-file" type="file" accept="image/*" class="hidden" onchange="hexaTracker.scanFile(this)">
@@ -2588,14 +2585,14 @@ const hexaTracker = {
                 for (const cls of hexaClasses) {
                     const sel = (cls.id === current);
                     cards += `<button onclick="hexaTracker.assignClass('${charId}','${cls.id}')"
-                        title="${this.escHtml(cls.name)}"
-                        class="flex flex-col items-center gap-1 p-2 rounded-lg border transition-colors ${sel ? 'bg-violet-700/40 border-violet-400 ring-1 ring-violet-400' : 'bg-slate-800/60 border-slate-700 hover:bg-violet-700/30 hover:border-violet-500'}">
+                        title="${this.escHtml(cls.name)}" aria-pressed="${sel}"
+                        class="mm-pick flex flex-col items-center gap-1 p-2">
                         <img src="${cls.path}" class="w-9 h-9 object-contain" loading="lazy">
-                        <span class="text-[9px] text-slate-300 text-center leading-tight">${this.escHtml(cls.name)}</span>
+                        <span class="text-[11px] text-center leading-tight">${this.escHtml(cls.name)}</span>
                     </button>`;
                 }
                 groupsHtml += `<div class="mb-3">
-                    <div class="text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-1.5">${this.escHtml(label)}</div>
+                    <div class="text-[11px] text-slate-500 font-bold mb-1.5">${this.escHtml(label)}</div>
                     <div class="grid grid-cols-5 sm:grid-cols-6 gap-1.5">${cards}</div>
                 </div>`;
             }
@@ -2690,7 +2687,7 @@ const hexaTracker = {
                         ${portrait ? `<img src="${portrait}" class="${portraitClass} shrink-0">` : ''}
                         <span class="font-bold text-white truncate">${title}</span>
                         ${badge}
-                        ${this.isProvisional(this.modalClassId) ? '<span class="badge badge-sm badge-warning badge-soft shrink-0 whitespace-nowrap" title="元データにまだないため、別の情報源の振り順だけ入れています。最終ダメージは出ません。">暫定の振り順</span>' : ''}
+                        ${this.isProvisional(this.modalClassId) ? '<span class="mm-tent shrink-0" title="元データにまだないため、別の情報源の振り順だけ入れています。最終ダメージは出ません。">暫定の振り順</span>' : ''}
                     </div>
                     <nav id="hexa-modal-tabs" role="tablist" class="tabs tabs-box tabs-sm flex-nowrap ml-2 shrink-0">${this.buildTabs()}</nav>
                     <div id="hexa-modal-progress" class="ml-auto flex items-center gap-4 text-xs text-base-content/50 font-mono tabular-nums whitespace-nowrap">${this.buildModalHeaderStat()}</div>
