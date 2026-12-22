@@ -65,7 +65,7 @@ const scouter = (() => {
         statPotion: true, stat: '30', superPower: true, unionsPower: true, urus: true, heroesHawl: true,
         noblessBoss: true, noblessDmg: true, noblessCriDmg: true, noblessIgnore: true, nobless: ['15', '15', '15', '15'],
         sayram: true, collector: true, buff275: false, additional1: true, additional2: false,
-        championAll: '0', championAtk: '0', championBoss: '0', championIgnore: '0', championCriDmg: '0',
+        championAll: '', championAtk: '', championBoss: '', championIgnore: '', championCriDmg: '',
         moonshine: false, cake: false, apple: false, tengu: false, candy: false, house: false, potion4: false,
         wedding: false, specialWedding: false, whiteBear: false, ultraVip: false, superVip: false, truffle: false,
         medal: false, hyperRainbow: false, rainbow: false, thanks: false, genePass: false, criDmgRing: '0',
@@ -105,7 +105,7 @@ const scouter = (() => {
         ['restraintRing', 'Restraint Ring', 'seed/restraint.png'], ['continuosRing', 'Continuous Ring', 'seed/continuos.png'],
     ];
     // バフアイテム（ボス戦で使う前提のもの）。先方の手入力ページで GMS のときに出る項目と同じ。
-    // lv: レベルを入れるもの（0 で使わない）。group: 同じ group の中では1つしか使えない。
+    // lv: レベルを入れるもの（空欄か 0 で使わない）。group: 同じ group の中では1つしか使えない。
     const BUFFS = [
         { title: 'ギルドスキル', items: [
             ['noblessBoss', 'Boss Slayers', 'buff/noblessboss.png', { lv: 0, max: 15 }],
@@ -190,17 +190,25 @@ const scouter = (() => {
             dmg: '', bossDmg: '', ignoreDef: '', normalDmg: '', critical: '', criticalDmg: '',
             coolSec: '', coolPer: '', buffDuration: '', resetCool: '', ignoreElem: '', statusDmg: '', summonDur: '',
             arcane: '', sacred: '',
-            hexa: Object.fromEntries(HEXA_KEYS.map(([, k]) => [k, k === 'solJanus' ? '30' : '0'])),
-            link: { ark: '2', illium: '2', kadena: '2', kain: '2', magician: '6', thief: '6', angel: '2', hoyoung: '0', mukhyun: '0', mihile: '0', kaiser: '0', kanna: '0' },
+            hexa: Object.fromEntries(HEXA_KEYS.map(([, k]) => [k, k === 'solJanus' ? '30' : ''])),
+            link: { ark: '2', illium: '2', kadena: '2', kain: '2', magician: '6', thief: '6', angel: '2', hoyoung: '', mukhyun: '', mihile: '', kaiser: '', kanna: '' },
             seed: { restraintRing: '4', continuosRing: '4' },
             doping: dopingDefault(),
             symbol: Object.fromEntries(SYMBOLS.map(([k]) => [k, false])),
-            wildhunterUnion: '0',
+            wildhunterUnion: '',
+            blankV: 1,    // 未入力を空欄で持つ形（blankZeros を通した印）
             // ハイパーステータスの今のレベル（scouter_hyper.js の KEYS）と、画面の残りポイント。
             hyper: Object.fromEntries(HYPER_KEYS.map((k) => [k, '0'])), hyperPoint: '',
             hexaStat: blankHexaStat(),
             screen: {},   // 画面から読んだ最終値（STR などの検算用）と戦闘力
         };
+    }
+
+    // 以前はレベルの欄の既定値が '0' で、未入力と「0 と入れた」が見分けられなかった。
+    // 前の保存データの '0' は一度だけ空欄に直す（blankV が印。計算では空欄も 0 なので結果は変わらない）。
+    // ハイパーと HEXA ステのレベルはプルダウンで 0 も選択肢なので、そのまま。
+    function blankZeros(o, keys = Object.keys(o || {})) {
+        for (const k of keys) if (o[k] === '0' || o[k] === 0) o[k] = '';
     }
 
     const num = (v) => { const n = Number(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
@@ -305,6 +313,7 @@ const scouter = (() => {
         const e = data[id];
         // 以前の「シンボル最大（ダメージ20%）」は全ボスにダメージ +20% を足していた。オンだった人は全地域 Lv11 として引き継ぐ。
         const legacySym = !!(e.form && e.form.doping && e.form.doping.authenticDmg);
+        const oldZeros = !(e.form && e.form.blankV);
         e.form = { ...DEFAULT_FORM(), ...e.form };
         for (const k of ['main', 'sub', 'sub2', 'atk']) e.form[k] = { ...blankStat(), ...e.form[k] };
         for (const k of ['hexa', 'link', 'seed', 'doping', 'hyper', 'symbol']) e.form[k] = { ...DEFAULT_FORM()[k], ...e.form[k] };
@@ -332,7 +341,14 @@ const scouter = (() => {
         const sh = shared();
         e.form.link = sh.link;
         e.form.wildhunterUnion = sh.wildhunterUnion;
-        if (migrate20(e)) save();
+        if (oldZeros) {
+            // link と wildhunterUnion は全キャラ共通なので shared() が直す
+            for (const o of [e.form.hexa, e.form.seed, e.form.doping.nobless]) blankZeros(o);
+            // doping のほかの項目は画面にない固定値で、そのまま計算元へ送るので触らない
+            blankZeros(e.form.doping, ['stat', 'championAll', 'championAtk', 'championBoss', 'championIgnore', 'championCriDmg']);
+            e.form.blankV = 1;
+        }
+        if (migrate20(e) || oldZeros) save();
         return e;
     }
     // 全キャラ共通の値。初めて作るときは、最後に計算したキャラ（なければ仮入力）の値を引き継ぐ。
@@ -342,9 +358,14 @@ const scouter = (() => {
             const src = Object.entries(data).filter(([k, v]) => (k === 'free' || k.startsWith('char:')) && v && v.form)
                 .map(([, v]) => v).sort((a, b) => at(b).localeCompare(at(a)))[0];
             const f = (src && src.form) || {};
-            data.shared = { link: { ...DEFAULT_FORM().link, ...(f.link || {}) }, wildhunterUnion: f.wildhunterUnion !== undefined ? f.wildhunterUnion : '0' };
+            data.shared = { link: { ...DEFAULT_FORM().link, ...(f.link || {}) }, wildhunterUnion: f.wildhunterUnion !== undefined ? f.wildhunterUnion : '' };
         }
         data.shared.link = { ...DEFAULT_FORM().link, ...data.shared.link };
+        if (!data.shared.blankV) {
+            blankZeros(data.shared.link);
+            blankZeros(data.shared, ['wildhunterUnion']);
+            data.shared.blankV = 1;
+        }
         return data.shared;
     }
     // 入力のあと、共通の値を共通の入れ物へ戻す（link は同じ入れ物なので wildhunterUnion だけ）。
@@ -503,7 +524,7 @@ const scouter = (() => {
         const tab = cur.tab || 'input';
         return `<div class="ml-auto flex gap-1 shrink-0">
                 ${tab !== 'result' && tab !== 'hstat' ? `<button data-sc="file" class="btn btn-sm" title="ステータス画面のスクショを読み取る（貼り付け・ドロップでも可）"><i data-lucide="image" class="w-3.5 h-3.5"></i>スクショ読み取り</button>` : ''}
-                ${(tab !== 'result' && tab !== 'hstat') || cur.live ? `<button data-sc="live" class="btn btn-sm ${cur.live ? 'btn-error btn-soft' : ''}" title="ゲーム画面を共有して、ステータス画面を読み取り続ける"><i data-lucide="monitor" class="w-3.5 h-3.5"></i>${cur.live ? 'ライブ停止' : 'ライブ読み取り'}</button>` : ''}
+                ${(tab !== 'result' && tab !== 'hstat') || cur.live ? `<button data-sc="live" class="btn btn-sm" aria-pressed="${!!cur.live}" title="ゲーム画面を共有して、ステータス画面を読み取り続ける"><i data-lucide="monitor" class="w-3.5 h-3.5"></i>${cur.live ? 'ライブ停止' : 'ライブ読み取り'}</button>` : ''}
                 ${tab === 'input' ? `<button data-sc="calc" class="btn btn-sm btn-primary" ${cur.busy ? 'disabled' : ''}><i data-lucide="calculator" class="w-3.5 h-3.5"></i>${cur.busy ? '計算中…' : '計算する'}</button>` : ''}
                 ${tab === 'hstat' ? `<button data-sc="xcalc" class="btn btn-sm btn-primary" ${cur.busy ? 'disabled' : ''}><i data-lucide="hexagon" class="w-3.5 h-3.5"></i>${cur.busy ? '計算中…' : 'HEXAステを計算する'}</button>` : ''}
                 ${tab === 'hyper' ? `<button data-sc="hcalc" class="btn btn-sm btn-primary" ${cur.busy ? 'disabled' : ''}><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>${cur.busy ? '計算中…' : 'ハイパーを計算する'}</button>` : ''}
@@ -511,7 +532,8 @@ const scouter = (() => {
             </div>`;
     }
 
-    const inp = (path, v, cls = 'w-full') => `<input class="input input-xs font-mono text-right ${num(v) ? 'font-bold' : 'text-base-content/35'} ${cls}" data-k="${path}" value="${esc(v)}" inputmode="decimal" placeholder="0">`;
+    // 未入力は空欄＋「—」。0 と入れたときは 0 が見える
+    const inp = (path, v, cls = 'w-full') => `<input class="input input-xs font-mono text-right font-bold ${cls}" data-k="${path}" value="${esc(v)}" inputmode="decimal" placeholder="—">`;
     // 見出しつきのカード。count は右上の「使用 n / m」など。
     const card = (title, small, body, count) => `<section class="card card-sm bg-base-100 border border-base-content/10"><div class="card-body gap-2">
         <div class="flex items-baseline gap-2"><h3 class="font-bold text-sm text-white">${title}</h3><span class="text-[11px] text-base-content/50">${small || ''}</span>${count ? `<span class="ml-auto badge badge-sm badge-ghost">${count}</span>` : ''}</div>
@@ -583,8 +605,8 @@ const scouter = (() => {
     // レベルを入れるタイル。0 より大きいと藍で点く。
     function tileLv(ico, label, path, v, title) {
         const on = num(v) > 0;
-        return `<label class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-primary text-indigo-300' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" title="${esc(title || label)}">
-            ${ico}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(label)}</span>${inp(path, v, 'w-9 px-1 ml-auto shrink-0')}</label>`;
+        return `<label class="mm-chip is-tile is-ico ${on ? 'is-on' : ''}" title="${esc(title || label)}">
+            ${ico}<span class="truncate">${esc(label)}</span>${inp(path, v, 'w-9 px-1 ml-auto shrink-0')}</label>`;
     }
     function lvTile(label, icon, path, v) { return tileLv(img(icon), label, path, v); }
     function buffIsOn(f, [k, , , opt = {}]) {
@@ -597,17 +619,17 @@ const scouter = (() => {
     function buffTile(f, [k, label, icon, opt = {}]) {
         const d = f.doping;
         if (opt.champ) {
-            const ico = `<span class="relative shrink-0">${img(icon)}<span class="absolute -top-1 -left-1 px-0.5 rounded-sm bg-base-300/90 text-[8px] leading-[10px] font-bold font-mono text-base-content">${esc(opt.tag)}</span></span>`;
-            return tileLv(ico, label, 'doping.' + k, d[k], `${opt.title}（0〜${opt.max}、0 で使わない）`);
+            const ico = `<span class="relative shrink-0">${img(icon)}<span class="absolute -top-1 -left-1 px-0.5 rounded-sm bg-base-300/90 text-[11px] leading-[12px] font-bold font-mono text-base-content">${esc(opt.tag)}</span></span>`;
+            return tileLv(ico, label, 'doping.' + k, d[k], `${opt.title}（0〜${opt.max}、空欄か 0 で使わない）`);
         }
         if (opt.lv !== undefined || opt.stat) {
             const path = opt.stat ? 'doping.stat' : 'doping.nobless.' + opt.lv;
             const v = opt.stat ? d.stat : (d.nobless || [])[opt.lv];
-            return tileLv(img(icon), label, path, v, `${label}（0〜${opt.max}、0 で使わない）`);
+            return tileLv(img(icon), label, path, v, `${label}（0〜${opt.max}、空欄か 0 で使わない）`);
         }
         const on = !!d[k];
-        return `<button type="button" class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-primary text-indigo-300' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="buff" data-key="${k}" title="${esc(label)}">
-            ${img(icon)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(label)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-indigo-300' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
+        return `<button type="button" class="mm-chip is-tile is-ico" aria-pressed="${on}" data-sc="buff" data-key="${k}" title="${esc(label)}">
+            ${img(icon)}<span class="truncate">${esc(label)}</span><span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
     }
 
     // オーセンティックシンボル Lv11 以上の地域。ボタンにカーソルを合わせると効くボスが出る。
@@ -616,8 +638,8 @@ const scouter = (() => {
         const tiles = SYMBOLS.map(([k, region, bosses]) => {
             const on = !!f.symbol[k];
             const names = bosses.map((b) => { const m = bossOf(b); return m ? (m.short || m.ja) : b; }).join('・');
-            return `<button type="button" class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-primary text-indigo-300' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上でダメージ +${SYMBOL_DMG}%`)}">
-                ${img(`symbol/${k}.png`)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(region)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-indigo-300' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
+            return `<button type="button" class="mm-chip is-tile is-ico" aria-pressed="${on}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上でダメージ +${SYMBOL_DMG}%`)}">
+                ${img(`symbol/${k}.png`)}<span class="truncate">${esc(region)}</span><span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
         }).join('');
         return sec('オーセンティックシンボル', `Lv11 以上の地域。そのボスにだけダメージ +${SYMBOL_DMG}%`, grid4(tiles), `Lv11 ${n} / ${SYMBOLS.length}`);
     }
@@ -671,8 +693,8 @@ const scouter = (() => {
             const lockOn = !!o.locked[k];
             // クリティカル率は条件で決めた Lv に固定（固定ボタンは出さない）。
             const lockCell = k === 'cr'
-                ? `<span class="btn btn-xs btn-square btn-primary btn-soft pointer-events-none" title="条件の「クリティカル率に振る Lv」で固定"><i data-lucide="lock" class="w-3 h-3"></i></span>`
-                : `<button data-sc="hlock" data-key="${k}" class="btn btn-xs btn-square ${lockOn ? 'btn-primary btn-soft' : 'btn-ghost text-base-content/30'}" title="${lockOn ? '固定を外す' : '今のレベルで固定する'}"><i data-lucide="${lockOn ? 'lock' : 'lock-open'}" class="w-3 h-3"></i></button>`;
+                ? `<span class="btn btn-xs btn-square pointer-events-none" aria-pressed="true" title="条件の「クリティカル率に振る Lv」で固定"><i data-lucide="lock" class="w-3 h-3"></i></span>`
+                : `<button data-sc="hlock" data-key="${k}" class="btn btn-xs btn-square ${lockOn ? '' : 'btn-ghost text-base-content/30'}" aria-pressed="${lockOn}" title="${lockOn ? '固定を外す' : '今のレベルで固定する'}"><i data-lucide="${lockOn ? 'lock' : 'lock-open'}" class="w-3 h-3"></i></button>`;
             return `<tr class="${d ? 'sc-hy-chg' : ''}">
                 <th><span class="text-base-content/85" title="${esc(H.ITEMS.find((x) => x.key === k).name)}">${esc(HYPER_JA[k])}</span></th>
                 <td class="text-right whitespace-nowrap"><select class="select select-xs w-14 font-mono ${a ? 'font-bold' : 'text-base-content/35'}" data-k="hyper.${k}">${opts(a)}</select><small>${esc(effText(k, a))}</small></td>
@@ -1057,7 +1079,7 @@ const scouter = (() => {
         if (!base || !(base.r > 0)) return '';
         const c = e.calib, on = !!(c && c.on);
         return `<div class="sc-calib ${on ? 'on' : ''}">
-                <label class="sc-calib-sw" title="${c ? '補正を掛ける／外す' : '先に EXスウの時間を入れてください'}"><input type="checkbox" data-sc="calibon" class="toggle toggle-xs toggle-primary" ${on ? 'checked' : ''} ${c ? '' : 'disabled'}><span class="sc-calib-tag">実測補正</span></label>
+                <label class="sc-calib-sw" title="${c ? '補正を掛ける／外す' : '先に EXスウの時間を入れてください'}"><input type="checkbox" data-sc="calibon" class="checkbox checkbox-xs" ${on ? 'checked' : ''} ${c ? '' : 'disabled'}><span class="sc-calib-tag">実測補正</span></label>
                 <span class="sc-calib-l">EXスウ ソロ</span>
                 <input data-sc="calib" inputmode="numeric" class="input input-xs w-20 font-mono text-center" value="${c ? fmtSeconds(c.min) : ''}" placeholder="秒" title="EXスウをソロで倒した時間を秒数で（例 10分30秒なら 630）">
                 <span class="sc-calib-p">${c ? `秒（${fmtMinutes(c.min)}）` : '秒'}</span>
@@ -1176,8 +1198,8 @@ const scouter = (() => {
         const tiles = SYMBOLS.map(([k, region, bosses]) => {
             const on = !!f.symbol[k];
             const names = bosses.map((b) => { const m = bossOf(b); return m ? (m.short || m.ja) : b; }).join('・');
-            return `<button type="button" class="btn btn-sm h-8 justify-start gap-1.5 px-1.5 font-normal ${on ? 'btn-soft btn-primary text-indigo-300' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上で最終ダメージ +${QUICK_SYM_FD}% として計算`)}">
-                ${img(`symbol/${k}.png`)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(region)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-indigo-300' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
+            return `<button type="button" class="mm-chip is-tile is-ico" aria-pressed="${on}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上で最終ダメージ +${QUICK_SYM_FD}% として計算`)}">
+                ${img(`symbol/${k}.png`)}<span class="truncate">${esc(region)}</span><span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
         }).join('');
         return `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden"><div class="sc-body sc-resbody">
                 <div class="sc-side sc-q-side">
@@ -1395,7 +1417,7 @@ const scouter = (() => {
             ${r.src === 'kinokohub' ? '<p class="text-[11px] text-base-content/50 mt-1 mb-3">計算元: kinokohub（MapleScouter 互換の計算を GMS・Heroic に寄せた推定値。MapleScouter との差はおおむね ±0.5%）</p>' : ''}
             ${rows.length && base ? `<h3>スペック効率 <small>${esc(label)}いくつ分か</small></h3>
             <table class="sc-kv sc-eff">${rows.map(([n, v]) => `<tr><th>${esc(n)}</th><td>${esc(label)} <b>${(v / base).toFixed(2)}</b></td></tr>`).join('')}</table>
-            <button data-sc="togear" class="btn btn-xs btn-soft btn-primary w-full mt-1.5" title="この値を Upgrade Priority のスコア重みに入れる${cur.char ? '（このキャラ）' : '（サイドバーの仮入力）'}"><i data-lucide="arrow-right-left" class="w-3 h-3"></i>Upgrade Priority のスコア重みに反映</button>` : ''}
+            <button data-sc="togear" class="btn btn-xs w-full mt-1.5" title="この値を Upgrade Priority のスコア重みに入れる${cur.char ? '（このキャラ）' : '（サイドバーの仮入力）'}"><i data-lucide="arrow-right-left" class="w-3 h-3"></i>Upgrade Priority のスコア重みに反映</button>` : ''}
             ${hist.length > 1 ? `<h3>履歴</h3><table class="sc-kv">${hist.map((h) => `<tr><th>${esc((h.at || '').replace('T', ' ').slice(0, 16))}</th><td>${fmt(h.b380h)}</td></tr>`).join('')}</table>` : ''}`;
     }
 
@@ -1420,6 +1442,16 @@ const scouter = (() => {
         d[key] = on;
         save();
         renderModal();
+    }
+
+    // 作り直しても、Tab で移った先の欄（または押したままの欄）にカーソルを残す。
+    function rerenderKeepFocus() {
+        const a = document.activeElement, k = a && a.dataset && a.dataset.k;
+        renderModal();
+        const el = k && document.querySelector(`#sc-overlay [data-k="${k}"]`);
+        if (!el) return;
+        el.focus({ preventScroll: true });
+        if (el.tagName === 'INPUT' && el.type !== 'checkbox') el.select();
     }
 
     function bindModal(veil) {
@@ -1463,7 +1495,7 @@ const scouter = (() => {
             syncShared(f);
             save();
             // 入力欄が消えるときの blur からも change が来るので、作り直しは後に回す。
-            if (t.dataset.k === 'classId' || /^(doping|link|seed|hexa|hyper|hexaStat)\.|^wildhunterUnion$|^level$/.test(t.dataset.k)) setTimeout(renderModal);
+            if (t.dataset.k === 'classId' || /^(doping|link|seed|hexa|hyper|hexaStat)\.|^wildhunterUnion$|^level$/.test(t.dataset.k)) setTimeout(rerenderKeepFocus);
         });
         // 打っている間は作り直さない（フォーカスが外れる）。最終値の欄だけ書き換える。
         veil.addEventListener('input', (ev) => {
@@ -1663,14 +1695,13 @@ const scouter = (() => {
         const needClass = steps.length > 1 && !cur.e.form.classId;
         const btns = steps.map((st, i) => {
             const done = stepDone(st), on = st === now;
-            return `${i ? '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-base-content/25 shrink-0"></i>' : ''}
-                <button data-sc="step" data-step="${st}" class="btn btn-sm gap-1.5 ${on ? 'btn-primary' : done ? 'btn-soft btn-success' : 'btn-ghost border-base-content/10 text-base-content/50'}">
-                    ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : `<span class="font-mono text-[11px] opacity-70">${i + 1}</span>`}${esc(stepLabel(st))}</button>`;
+            return `<button data-sc="step" data-step="${st}" aria-pressed="${on}">
+                    ${done ? '<i data-lucide="check" class="w-3.5 h-3.5 sc-done"></i>' : `<span class="font-mono text-[11px] opacity-70">${i + 1}</span>`}${esc(stepLabel(st))}</button>`;
         }).join('');
         const help = needClass ? '先に下の「職業」を選ぶと、主ステ・副ステの段階が出ます。'
             : now ? stepHelp(now) : '全部取れました。内容を確かめて「反映して保存」を押してください。';
         return `<div class="${bare ? 'sc-sec sc-steps' : 'card card-sm bg-base-100 border border-base-content/10'}"><div class="${bare ? 'grid gap-2' : 'card-body gap-2'}">
-            <div class="flex items-center gap-1.5 flex-wrap"><b class="text-sm text-white mr-2">読み取りの手順</b>${btns}${actionsHTML()}</div>
+            <div class="flex items-center gap-1.5 flex-wrap"><b class="text-sm text-white mr-2">読み取りの手順</b><span class="mm-seg">${btns}</span>${actionsHTML()}</div>
             <div class="flex items-baseline gap-3 flex-wrap">
                 <p class="text-xs ${now ? 'text-base-content/80' : 'text-success'}">${now ? `<b class="text-primary">${esc(stepLabel(now))}:</b> ` : ''}${esc(help)}</p>
                 <span class="ml-auto text-[11px] text-base-content/50">${cur.live ? 'ライブ中は今の段階の値だけ、同じ値が2回続けて読めたら受け付けます' : 'スクショは貼り付け・ドロップでも読めます'}</span>

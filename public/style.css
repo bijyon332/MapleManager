@@ -636,7 +636,7 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .sc-bc-legend i { width: 10px; height: 10px; background: var(--cc); }
 .sc-bc-legend b { font: 700 12px "IBM Plex Mono", monospace; color: var(--cc); }
 .sc-bc-head p { font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); line-height: 1.5; }
-.sc-bc-head p i { font: 700 9.5px "IBM Plex Mono", monospace; font-style: normal; color: var(--mm-accent-mid); border: 1px solid var(--mm-accent-fill); padding: 0 3px; }
+.sc-bc-head p i { font: 700 11px "IBM Plex Mono", monospace; font-style: normal; color: var(--mm-accent-mid); border: 1px solid var(--mm-accent-fill); padding: 0 3px; }
 .c-solo2 { --cc: var(--mm-cut-solo2); } .c-solo1 { --cc: var(--mm-cut-solo1); } .c-solo0 { --cc: var(--mm-cut-solo0); } .c-pt1 { --cc: var(--mm-cut-pt1); } .c-pt0 { --cc: var(--mm-cut-pt0); } .c-no { --cc: var(--mm-cut-no); }
 .sc-bctbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .sc-bctbl thead th { height: 24px; font: 700 11px "Saira Condensed", sans-serif; letter-spacing: .06em; color: var(--mm-tx-faint); background: var(--mm-inset); border: 1px solid var(--mm-line); }
@@ -649,10 +649,10 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .sc-bc { position: relative; border: 1px solid var(--mm-line); border-left: 3px solid var(--cc); padding: 4px 6px 6px 5px; background: var(--mm-bg); }
 .sc-bc-in { display: flex; align-items: center; gap: 6px; }
 .sc-bc-ic { position: relative; flex: none; width: 40px; height: 40px; overflow: hidden; }
-.sc-bc-ic i { position: absolute; top: 0; right: 0; z-index: 1; font: 700 8.5px/1 "IBM Plex Mono", monospace; font-style: normal; color: var(--mm-accent-pale); background: color-mix(in srgb, var(--mm-accent-deep) 90%, transparent); padding: 2px 3px; }
-.sc-bc-ic i.sc-bc-est { left: 0; right: auto; color: var(--mm-warn-soft); background: color-mix(in srgb, var(--mm-warn-bg) 90%, transparent); }
+.sc-bc-ic i { position: absolute; top: 0; right: 0; z-index: 1; font: 700 11px/1 "Saira Condensed", "IBM Plex Sans JP", sans-serif; font-style: normal; color: var(--mm-accent-pale); background: color-mix(in srgb, var(--mm-accent-deep) 90%, transparent); padding: 1px 2px; }
+.sc-bc-ic i.sc-bc-est { left: 0; right: auto; letter-spacing: -.06em; color: var(--mm-warn); outline: 1px dashed var(--mm-warn-line); outline-offset: -1px; background: color-mix(in srgb, var(--mm-warn-bg) 90%, transparent); }
 .sc-bc-ic img { display: block; width: 40px; height: 40px; object-fit: contain; }
-.sc-bc-ic small { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 0 2px; text-align: center; font: 700 8.5px/1 "IBM Plex Mono", monospace; text-transform: uppercase; white-space: nowrap; background: linear-gradient(transparent, color-mix(in srgb, var(--mm-bg) 90%, transparent) 55%); }
+.sc-bc-ic small { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 0 2px; text-align: center; font: 700 11px/1 "Saira Condensed", sans-serif; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(transparent, color-mix(in srgb, var(--mm-bg) 90%, transparent) 55%); }
 .sc-bc-t { min-width: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; }
 .sc-bc-t b { display: block; font: 700 15px "IBM Plex Mono", monospace; letter-spacing: -.02em; color: var(--cc); }
 .sc-bc-t em { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: -.03em; color: var(--cc); }
@@ -916,7 +916,7 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 #char-modal .ed-ps > button { width: 22px; height: 22px; padding: 0; font: 400 11px "IBM Plex Mono", monospace; }
 #char-modal .ed-ps > button[aria-pressed="true"] { font-weight: 700; }
 
-.sc-bc-head p i.sc-bc-est { color: var(--mm-warn); border-color: var(--mm-warn-line); }
+.sc-bc-head p i.sc-bc-est { color: var(--mm-warn); border: 1px dashed var(--mm-warn-line); }
 .sc-bc-out { margin-left: auto; display: flex; gap: 4px; }
 .sc-bc-h .sc-bc-out svg { width: 12px; height: 12px; color: currentColor; }
 
@@ -1276,6 +1276,11 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
    絵の上に乗るので、地は不透明にして文字を読めるようにする。 */
 .badge.mm-role-main { background: color-mix(in srgb, var(--mm-accent) 38%, var(--mm-bg)); border-color: var(--mm-accent-mid); color: var(--mm-tx-strong); font-weight: 700; }
 .badge.mm-role-sub { background: var(--mm-bg); border-color: var(--mm-tx-off); color: var(--mm-tx-sub); }
+.mm-onoff { margin-left: auto; font: 700 11px/1 "IBM Plex Mono", monospace; color: var(--mm-tx-off); }
+[aria-pressed="true"] > .mm-onoff { color: var(--mm-accent-soft); }
+.mm-chip.is-tile > .input { margin-left: auto; height: 24px; padding: 0 4px; flex-shrink: 0; }
+/* Scouter の読み取り手順: 済んだ段階は緑のチェック（完了の緑） */
+.mm-seg > button svg.sc-done { color: var(--mm-ok); }
 .badge.mm-role-mule { background: var(--mm-bg); border-color: var(--mm-line-strong); color: var(--mm-tx-faint); }
 
 /* カテゴリの札（低彩度）。色は --c で渡す。枠・薄い地・文字だけで、塗りつぶさない */
@@ -1324,7 +1329,7 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 }
 .mm-chip.is-ico:not([aria-pressed="true"], .is-on) img { filter: grayscale(.8); opacity: .55; }
 /* 横いっぱいのマス（Scouter のバフ・リンクスキルなど）。中に数値欄を置ける */
-.mm-chip.is-tile { width: 100%; min-width: 0; height: calc(var(--size-field) * 9 + .5px); padding: 0 6px; gap: 8px; border-color: var(--mm-line); font-weight: 500; }
+.mm-chip.is-tile { width: 100%; min-width: 0; height: 36px; padding: 0 6px; gap: 8px; border-color: var(--mm-line); font-weight: 500; }
 .mm-chip.is-tile:is([aria-pressed="true"], .is-on) { border-color: color-mix(in srgb, var(--mm-sel-line) 75%, transparent); }
 .mm-dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--c); }
 
