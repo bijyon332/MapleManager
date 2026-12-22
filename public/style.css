@@ -30,6 +30,8 @@
     --mm-cat-gray: #cbd5e1;
     /* 週ボス・月ボスと、カードの帯4つ */
     --mm-week: var(--mm-cat-violet); --mm-month: var(--mm-cat-gold);
+    /* カードの消し込み（COMPLETE）。ゲーム内の色（週＝紫、月＝黄）と分かるよう、見出しより少し鮮やかにする */
+    --mm-week-done: #b08cf0; --mm-month-done: #e2c04a;
     --mm-band-hexa: var(--mm-cat-violet); --mm-band-upgrade: var(--mm-cat-sky); --mm-band-scouter: var(--mm-cat-gold); --mm-band-symbol: var(--mm-cat-pink);
     /* 難易度 */
     --mm-diff-easy: #94a3b8; --mm-diff-normal: var(--mm-cat-cyan); --mm-diff-hard: var(--mm-cat-red); --mm-diff-chaos: var(--mm-cat-gold); --mm-diff-extreme: #d3514c;
@@ -396,16 +398,13 @@ body {
 .mx-mo { margin-bottom: 8px; }
 .mx-wk { margin-bottom: 6px; }
 
-/* 消し込み済み：マスだけを暗く沈め（幕を敷くと四角い縁が見えるので、マス自体の明るさを落とす。透かしは透けない）、その中央に「◎ COMPLETE」の行。行の高さと字の大きさは月も週も同じ。
-   緑はメルが主役なので、薄い地と明度を落とした枠にして文字の太さで読ませる（黄は警告専用） */
-.mx-complete { position: absolute; inset: -3px -4px; z-index: 3; display: flex; align-items: center; pointer-events: none; }
-.is-done .mx-boss-ic { filter: brightness(.32) saturate(.7); }
-.is-done .mx-boss-df, .is-done .mx-boss-ic::after { visibility: hidden; } /* 行の上下に難易度の字の切れ端を残さない */
-.mx-complete > div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 30px; color: var(--mm-ok-soft); background: color-mix(in srgb, var(--mm-ok) 16%, var(--mm-face)); border: 1px solid color-mix(in srgb, var(--mm-ok) 55%, transparent); }
-.mx-complete svg { width: 16px; height: 16px; stroke-width: 2.25; }
-.mx-complete span { font: 700 15px/1 "IBM Plex Mono", monospace; letter-spacing: .2em; }
+/* 消し込み済み：欄の全体を暗い幕と枠で覆い、中央に「◎ COMPLETE」（2026-12-23 bi。行だけの形は不採用）。
+   色はゲーム内と同じで、週ボス＝紫、月ボス＝黄。枠と地は薄くし、文字の太さで読ませる。字の大きさは週も月も同じ */
+.mx-complete { --cc: var(--mm-week-done); position: absolute; inset: -5px -6px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; color: color-mix(in srgb, var(--cc) 82%, var(--mm-tx-strong)); background: color-mix(in srgb, var(--cc) 9%, color-mix(in srgb, var(--mm-bg) 74%, transparent)); border: 2px solid color-mix(in srgb, var(--cc) 70%, transparent); }
+.mx-complete svg { width: 17px; height: 17px; stroke-width: 2.25; }
+.mx-complete span { font: 700 16px/1 "IBM Plex Mono", monospace; letter-spacing: .24em; }
 /* 月は左半分だけにして、右半分は職業絵の顔が見える窓として空けておく */
-.mx-mo .mx-complete { right: 46%; }
+.mx-mo .mx-complete { --cc: var(--mm-month-done); right: 46%; }
 .mx-lbl, .mx-none { font-size: var(--mm-fs-xs); color: var(--mm-tx-off); }
 .mx-wk { position: relative; } /* 地は敷かず、マスの隙間には透かしが見える。マス自体は不透明 */
 .mx-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: 3px; min-height: calc(var(--mx-tile) * 2 + 3px); align-content: start; } /* ボスが1行でも常に2行分の高さ */

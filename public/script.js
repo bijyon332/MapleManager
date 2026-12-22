@@ -1217,8 +1217,8 @@ const app = {
                         <div class="mx-boss-ic">${img ? `<img src="${img}" alt="" onerror="this.nextElementSibling.style.display='';this.remove()">` : ''}<span class="mx-boss-nm" ${img ? 'style="display:none"' : ''}>${(bossByEn(b.name) || {}).shortEn || b.name}</span>${b.pSize > 1 ? `<i class="mx-boss-ps">×${b.pSize}</i>` : ''}<span class="mx-boss-df">${b.difficulty}</span></div></div>`;
                 }).join('') + (rest.length ? `<div class="mx-boss mx-boss-more" title="${rest.map(b => `${b.difficulty} ${b.name}`).join('\n')}"><div class="mx-boss-ic">+${rest.length}<span class="mx-boss-df">more</span></div></div>` : '');
             };
-            // 消し込み済みは週・月とも「COMPLETE」（枠で囲み、中を沈める。週も月も完了の緑）
-            const completeMark = `<div class="mx-complete"><div><i data-lucide="check-circle-2"></i><span>COMPLETE</span></div></div>`;
+            // 消し込み済みは週・月とも「COMPLETE」（枠で囲み、中を沈める。週は紫、月は黄）
+            const completeMark = `<div class="mx-complete"><i data-lucide="check-circle-2"></i><span>COMPLETE</span></div>`;
             const art = char.classImage ? this.jobArtFor(char) : null;
 
             return `

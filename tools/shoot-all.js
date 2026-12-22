@@ -1,5 +1,5 @@
 // 全アプリ・全タブの画面を仮のキャラで撮る（UI を直す前と後を同じ条件で比べる用。docs/ui-guide.md）。
-//   node tools/shoot-all.js <出力先> [ファイル名の正規表現]   （DSF=2 を付けると2倍の細かさ）
+//   node tools/shoot-all.js <出力先> [ファイル名の正規表現]   （DSF=2 で2倍の細かさ、W=1280 H=900 で画面の大きさ）
 // 事前に public/ を 127.0.0.1:8787 で配信しておく（cd public && python3 -m http.server 8787 --bind 127.0.0.1）。
 // Playwright はグローバルに入っているものを使う。CDN（Tailwind・daisyUI・lucide）は curl で取って差し替え、
 // /api・/kinoko などの Worker の中継は 403 にする（本番のデータには触らない）。
@@ -42,6 +42,15 @@ const FILL_COMMUNITY = `(() => { const ch = (name, level, job, guild, isMain) =>
     { id: 'm1', discordName: 'd1', displayName: 'テスト1', colorIdx: 0, isActive: true, characters: [ch('Alpha', 287, 'Hero', 'Yoglet', true), ch('Beta', 265, 'Bishop', '', false)] },
     { id: 'm2', discordName: 'd2', displayName: 'テスト2', colorIdx: 2, isActive: true, characters: [ch('Gamma', 0, '', 'Yoglet', true)] }];
   community.render(); })();`;
+// Dashboard の状態違い（消し込み済み・月ボスあり・ボスが多い・長い名前・Lv 未取得）。保存は止めてある
+const FILL_DASHBOARD = `(() => { app.saveData = () => {}; const c = app.data.characters, k = c.filter(x => x.server === 'KRONOS');
+  const ids = (t) => app.data.masterBosses.filter(b => b.type === t).map(b => b.id), mo = ids('MONTHLY');
+  k[0].settings.boss_ids.push(mo[0]); k[0].progress = { charMonthlyDone: true };
+  k[1].settings.boss_ids.push(mo[0]); k[1].progress = { charDone: true, charMonthlyDone: true };
+  k[2].name = 'WWMMWWMMWWMM'; k[2].progress = { charDone: true };
+  Object.assign(k[3], { job: 'Arch Mage (F/P)', role: 'MULE' }); k[3].settings.boss_ids = ids('WEEKLY').slice(0, 16).concat(mo.slice(0, 2));
+  Object.assign(k[4], { name: 'NoDataYet', job: '', level: 0, classImage: '', role: '' }); k[4].settings.boss_ids = [];
+  app.navigate('dashboard'); })();`;
 // Party Builder は自前の「テストデータ」ボタンで入れる（iframe の中）
 const FILL_SCHEDULER = `var pb = [...document.querySelectorAll('iframe')].find((f) => /boss_scheduler/.test(f.src)).contentDocument;
   if (!pb.querySelector('.member-card')) { pb.querySelector('#btn-data').click(); pb.querySelector('#btn-sample').click(); pb.querySelector('#confirm-ok').click(); pb.querySelector('[data-close-data]').click(); }`;
@@ -96,6 +105,7 @@ const SHOTS = [
   ['17-liberation', 'liberation', ''],
   ['17-jobart', 'jobart', ''],
   // ここから下は、値の入った画面と小窓（仮のデータ。保存は止めてある）
+  ['19-planner-states', 'planner', FILL_DASHBOARD],
   ['20-ranks-filled', 'ranks', FILL_RANKS],
   ['20-ranks-trend-filled', 'ranks', `${FILL_RANKS} document.querySelector('.ranks-tab-btn[data-tab=trend]').click(); ranks.toggleSelect('na:beta');`],
   ['20-ranks-detail', 'ranks', `${FILL_RANKS} ranks.openDetail('na:alpha');`],
@@ -110,7 +120,7 @@ const SHOTS = [
 ];
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: Number(process.env.DSF) || 1 });
+  const ctx = await browser.newContext({ viewport: { width: Number(process.env.W) || 1920, height: Number(process.env.H) || 1080 }, deviceScaleFactor: Number(process.env.DSF) || 1 });
   await ctx.route('**/*', async route => { const req = route.request(); const u = new URL(req.url());
     if (u.hostname === '127.0.0.1') { if (/^\/(api|maplehub|scouter|kinoko)(\/|$)/.test(u.pathname)) return route.fulfill({ status: 403, body: '' }); return route.continue(); }
     if (/nexon/.test(u.hostname)) return route.fulfill({ status: 200, body: '' });
