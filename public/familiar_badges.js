@@ -113,7 +113,7 @@ const familiarBadges = (() => {
                 <div class="mm-sec-r">
                     ${undo ? `<button type="button" class="btn btn-ghost btn-xs" data-fb="undo" title="${esc(undo.label)} の${undo.on ? 'チェック' : 'チェックを外したの'}を取り消す"><i data-lucide="undo-2" class="w-3 h-3"></i>取り消す</button>` : ''}
                     ${got.size ? `<button type="button" class="btn btn-ghost btn-xs" data-fb="clear" title="全バッジのチェック（${got.size}体）を外す。直後なら「取り消す」で戻せる"><i data-lucide="rotate-ccw" class="w-3 h-3"></i>全取り消し</button>` : ''}
-                    <label class="flex items-center gap-1.5 text-[12px] text-base-content/70 cursor-pointer"><input type="checkbox" class="toggle toggle-xs" data-fb="showgot" ${state.showGot ? 'checked' : ''}>取ったものも表示</label>
+                    <label class="flex items-center gap-1.5 text-[12px] text-base-content/70 cursor-pointer"><input type="checkbox" class="checkbox checkbox-xs" data-fb="showgot" ${state.showGot ? 'checked' : ''}>取ったものも表示</label>
                     <span class="fb-left">残り <b>${sel.length ? left : '—'}</b></span>
                 </div>
             </div>
@@ -147,6 +147,13 @@ const familiarBadges = (() => {
     }
 
     /* ---------- 操作 ---------- */
+    function undoLast() {
+        if (!undo) return;
+        undo.ids.forEach((f) => (undo.on ? got.delete(f) : got.add(f)));
+        undo = null;
+        save();
+        render();
+    }
     function setGot(ids, on, label) {
         const changed = ids.filter((f) => got.has(f) !== on);
         if (!changed.length) return;
@@ -154,6 +161,9 @@ const familiarBadges = (() => {
         undo = { ids: changed, on, label };
         save();
         render();
+        // まとめて変えたときは、押した場所と「取り消す」が離れているので下にも出す
+        const mine = undo;
+        if (changed.length > 1) mmUI.toast(`${label}: ${changed.length}体を${on ? 'チェックしました' : '外しました'}`, { undo: () => { if (undo === mine) undoLast(); } });
     }
 
     function bind() {
@@ -182,11 +192,7 @@ const familiarBadges = (() => {
                     setGot([...got], false, '全取り消し');
                     break;
                 case 'undo':
-                    if (!undo) break;
-                    undo.ids.forEach((f) => (undo.on ? got.delete(f) : got.add(f)));
-                    undo = null;
-                    save();
-                    render();
+                    undoLast();
                     break;
             }
         });
