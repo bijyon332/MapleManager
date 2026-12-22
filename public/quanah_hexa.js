@@ -254,7 +254,7 @@ const quanahHexa = (() => {
         if (!root) return;
         syncHead(true);
         if (!ready()) {
-            root.innerHTML = '<div class="lg-root"><p class="lg-empty p-4">読み込み中…</p></div>';
+            root.innerHTML = `<div class="lg-root">${mmUI.skeleton('split')}</div>`;
             ensureDeps().then(() => { if (root && root.isConnected && active) mount(); })
                 .catch(() => { root.innerHTML = '<div class="lg-root"><p class="lg-empty p-4 text-error">HEXA のデータを読み込めませんでした。開き直してください。</p></div>'; });
             return;
