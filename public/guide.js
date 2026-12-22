@@ -252,7 +252,7 @@ const guide = {
                         <h3 class="text-lg font-bold text-white">${a.name}</h3>
                         <p class="font-bold text-primary mt-0.5">${a.one}</p>
                     </div>
-                    ${a.key === 'guide' ? '' : `<button type="button" class="btn btn-sm btn-primary btn-soft shrink-0" onclick="app.switchApp('${a.key}')">
+                    ${a.key === 'guide' ? '' : `<button type="button" class="btn btn-sm shrink-0" onclick="app.switchApp('${a.key}')">
                         <i data-lucide="external-link" class="w-3.5 h-3.5"></i>開く</button>`}
                 </div>
                 ${warn ? `<div class="alert alert-warning alert-soft text-sm py-2 mt-2">△ 今うまく使えません: ${warn}</div>` : ''}

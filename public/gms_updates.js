@@ -53,7 +53,7 @@ const gmsUpdates = {
             ev.preventDefault();
             this.jump(a.getAttribute('href').slice(1));
         });
-        this.root.innerHTML = `<div class="text-center py-20 text-base-content/50 text-xs">読み込み中…</div>`;
+        this.root.innerHTML = mmUI.skeleton('read');
         try {
             const res = await fetch('updates/list.json', { cache: 'no-cache' });
             if (!res.ok) throw new Error(`一覧を読み込めませんでした (${res.status})`);
@@ -150,7 +150,7 @@ const gmsUpdates = {
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 text-xs">
                         <span class="font-mono text-base-content/60">${this.esc(u.date.replace(/-/g, '/'))}</span>
-                        <span class="badge badge-sm ${u.region === 'COLUMN' ? 'badge-warning' : 'badge-primary'} badge-soft">${this.esc(u.kind)}</span>
+                        <span class="badge badge-sm mm-cat ${u.region === 'COLUMN' ? 'mm-c-gold' : 'mm-c-sky'}">${this.esc(u.kind)}</span>
                         <span class="text-primary font-bold">${this.esc(u.period)}</span>
                     </div>
                     <div class="text-base font-bold text-white leading-snug mt-1">${this.esc(u.title)}
@@ -161,7 +161,7 @@ const gmsUpdates = {
             </button></li>`).join('');
         this.root.innerHTML = `
             <div class="max-w-4xl mx-auto">
-                <h2 class="text-lg font-bold text-white mb-1">Journal <span class="${this.region === 'COLUMN' ? 'text-warning' : 'text-primary'}">${this.tabLabel(this.region)}</span></h2>
+                <h2 class="text-lg font-bold text-white mb-1">Journal <span class="${this.region === 'COLUMN' ? 'text-cat-gold' : 'text-primary'}">${this.tabLabel(this.region)}</span></h2>
                 <p class="text-xs text-base-content/60 mb-4">${this.listIntro(this.region)}</p>
                 ${list.length ? `<ul class="news-list">${rows}</ul>`
                     : `<div class="news-list text-center py-12 text-sm text-base-content/50">まだありません。</div>`}
@@ -183,7 +183,7 @@ const gmsUpdates = {
     async renderUpdate() {
         const id = this.current;
         const u = this.LIST.find(x => x.id === id);
-        this.root.innerHTML = `<div class="text-center py-20 text-base-content/50 text-xs">読み込み中…</div>`;
+        this.root.innerHTML = mmUI.skeleton('read');
         let html;
         try {
             html = await this.loadContent(id);
@@ -204,7 +204,7 @@ const gmsUpdates = {
                         <h2 class="text-xl font-bold text-white leading-tight">${this.esc(u.title)}</h2>
                         <div class="text-xs text-base-content/60">${this.esc(u.subtitle)}</div>
                     </div>
-                    <button type="button" onclick="gmsUpdates.copyLink(this)" class="btn btn-soft ${u.region === 'COLUMN' ? 'btn-warning' : 'btn-primary'} btn-sm gap-1.5 shrink-0">
+                    <button type="button" onclick="gmsUpdates.copyLink(this)" class="btn btn-sm gap-1.5 shrink-0">
                         <i data-lucide="link" class="w-4 h-4"></i>リンクをコピー
                     </button>
                 </div>
