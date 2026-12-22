@@ -88,8 +88,8 @@
     /* ---------- styles ---------- */
     // モーダルは .cm の外（body直下）に出すので、共通ルールは .cm-veil にも効かせる。
     const CSS = `
-.cm,.cm-veil{--bg:#020617;--sf:#0f172a;--sf2:#0b1222;--ln:rgb(226 232 240 / .1);--ln2:rgb(226 232 240 / .2);--tx:#e2e8f0;--mu:#8b98ad;
---ac:#6366f1;--ok:#4ade80;--warn:#fbbf24;--red:#f87171;--r:.25rem;
+.cm,.cm-veil{--bg:var(--mm-bg);--sf:var(--mm-face);--sf2:var(--mm-inset);--ln:color-mix(in srgb, var(--mm-tx) 10%, transparent);--ln2:color-mix(in srgb, var(--mm-tx) 20%, transparent);--tx:var(--mm-tx);--mu:var(--mm-tx-sub);
+--ac:var(--mm-accent);--ok:var(--mm-ok);--warn:var(--mm-warn);--red:var(--mm-danger);--r:.25rem;
 color:var(--tx);font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;font-size:13px;line-height:1.5}
 .cm{padding:0 0 24px}
 .cm *,.cm-veil *{box-sizing:border-box}
@@ -97,7 +97,7 @@ color:var(--tx);font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",sy
 .cm .head{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}
 .cm .cm-stat{margin-left:auto;color:var(--mu);font-size:11.5px;font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
 .cm .meg{display:flex;align-items:center;gap:6px;flex:1 1 100%;min-width:0;padding-top:6px;border-top:1px solid var(--ln)}
-.cm h1{font-size:18px;font-weight:700;margin:0;color:#fff;white-space:nowrap}
+.cm h1{font-size:18px;font-weight:700;margin:0;color:var(--mm-tx-strong);white-space:nowrap}
 .cm .sub{color:var(--mu);margin:0;font-size:11.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm .spacer{flex:1}
 
@@ -113,8 +113,8 @@ background-repeat:no-repeat;background-position:right 7px center;background-size
 .cm-veil input:focus,.cm-veil select:focus,.cm-veil textarea:focus{border-color:var(--ac)}
 .cm input::placeholder,.cm-veil input::placeholder{color:#5b6480}
 /* ボタンは daisyUI の btn（btn-sm / btn-xs）。削除系だけ赤く */
-.cm .btn.danger,.cm-veil .btn.danger{color:#fca5a5}
-.cm .btn.danger:hover,.cm-veil .btn.danger:hover{color:var(--red);background:rgb(248 113 113 / .1)}
+.cm .btn.danger,.cm-veil .btn.danger{color:var(--mm-danger-soft)}
+.cm .btn.danger:hover,.cm-veil .btn.danger:hover{color:var(--red);background:color-mix(in srgb, var(--mm-danger) 10%, transparent)}
 .cm .btn-square.btn-ghost{color:var(--mu)}
 .cm .btn-square.btn-ghost:hover{color:var(--tx)}
 
@@ -130,10 +130,10 @@ border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;margin-bottom
 .cm .menote{color:var(--mu);font-size:11px}
 .cm .sync{font-size:11px;color:var(--mu);border:1px solid var(--ln2);border-radius:var(--r);
 padding:1px 8px;white-space:nowrap}
-.cm .sync.synced{border-color:#047857;color:#6ee7b7;background:#052e1b}
-.cm .sync.saving{border-color:#6366f1;color:#c7d2fe;background:#1e1b4b}
+.cm .sync.synced{border-color:var(--mm-ok-line);color:var(--mm-ok-soft);background:var(--mm-ok-bg)}
+.cm .sync.saving{border-color:var(--mm-accent);color:var(--mm-accent-pale);background:var(--mm-accent-bg)}
 .cm .sync.local{border-color:var(--ln2);color:var(--mu)}
-.cm .sync.conflict,.cm .sync.needkey,.cm .sync.error{border-color:#9f1239;color:#fecdd3;background:#3b0d22}
+.cm .sync.conflict,.cm .sync.needkey,.cm .sync.error{border-color:var(--mm-danger-line);color:var(--mm-danger-soft);background:var(--mm-danger-bg)}
 
 .cm .empty{color:var(--mu);text-align:center;padding:24px 12px;border:1px dashed var(--ln2);border-radius:var(--r)}
 .cm .todo{margin-bottom:12px}
@@ -149,7 +149,7 @@ background:var(--warn);border-radius:var(--r);padding:0 6px}
 /* メンバーのカード。見出しの行とキャラのカードを1枚の枠に入れる */
 .cm .mcard{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);margin-bottom:6px;overflow:hidden}
 .cm .mhead{display:flex;align-items:center;gap:8px;padding:5px 8px;cursor:pointer}
-.cm .mhead:hover{background:rgb(226 232 240 / .03)}
+.cm .mhead:hover{background:color-mix(in srgb, var(--mm-tx) 3%, transparent)}
 .cm .mdot{width:8px;height:8px;border-radius:50%;flex:none}
 .cm .mname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:260px}
 .cm .mname .alias{font-weight:400;color:var(--mu);font-size:12px;margin-left:7px}
@@ -157,9 +157,9 @@ background:var(--warn);border-radius:var(--r);padding:0 6px}
 .cm .gtags{display:flex;gap:4px;flex-wrap:wrap;overflow:hidden}
 /* ギルド名の札 */
 .cm .chip{background:transparent;border:1px solid var(--ln2);border-radius:var(--r);
-padding:0 6px;font-size:11px;color:#94a3b8;white-space:nowrap;
+padding:0 6px;font-size:11px;color:var(--mm-tx-sub);white-space:nowrap;
 display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.cm .chip.on{border-color:#6366f1;color:#c7d2fe;background:rgb(99 102 241 / .12)}
+.cm .chip.on{border-color:var(--mm-accent);color:var(--mm-accent-pale);background:color-mix(in srgb, var(--mm-accent) 12%, transparent)}
 .cm .mbtns{display:flex;gap:2px;flex:none}
 .cm .caret{transition:transform .15s ease;color:var(--mu);display:inline-flex}
 .cm .mcard.closed .caret{transform:rotate(-90deg)}
@@ -182,10 +182,10 @@ overflow:hidden;flex:none}
 .cm .cmeta .job{color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm .cfoot{display:flex;align-items:center;gap:6px;margin-top:auto;min-width:0}
 .cm .cfoot .chip{min-width:0;flex:0 1 auto}
-.cm .flag{background:#4f46e5;color:#fff;border-radius:var(--r);font-weight:700;
+.cm .flag{background:var(--mm-accent-fill);color:var(--mm-tx-strong);border-radius:var(--r);font-weight:700;
 font-size:9.5px;padding:1px 5px;margin-left:6px;letter-spacing:.04em;vertical-align:1px}
 .cm .lv{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--mu)}
-.cm .lv b{color:#fff;font-size:14px;font-weight:700}
+.cm .lv b{color:var(--mm-tx-strong);font-size:14px;font-weight:700}
 .cm .lv.none b{color:var(--warn)}
 .cm .cbtns{display:flex;gap:0;justify-content:flex-end;margin-left:auto;flex:none}
 .cm .ccard .cbtns{opacity:.5;transition:opacity .12s ease}
@@ -199,15 +199,15 @@ font-size:9.5px;padding:1px 5px;margin-left:6px;letter-spacing:.04em;vertical-al
 /* キャラ一覧。daisyUI の table-sm と同じく行を線で区切る（縞は付けない） */
 .cm .tblwrap{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r)}
 .cm table{width:100%;border-collapse:collapse;min-width:840px}
-.cm th{text-align:left;font-size:11px;color:#64748b;
+.cm th{text-align:left;font-size:11px;color:var(--mm-tx-faint);
 font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
 .cm th.sortable{cursor:pointer;user-select:none}
 .cm th.sortable:hover{color:var(--tx)}
-.cm th .dir{color:#a5b4fc;margin-left:3px}
+.cm th .dir{color:var(--mm-accent-soft);margin-left:3px}
 .cm td{padding:2px 8px;height:34px;border-bottom:1px solid var(--ln);vertical-align:middle}
 .cm tbody tr:last-child td{border-bottom:0}
 .cm tbody tr:hover{background:rgb(11 18 34 / .6)}
-.cm td.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;text-align:right}
+.cm td.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;color:var(--mm-tx-strong);font-variant-numeric:tabular-nums;text-align:right}
 .cm td .who{display:flex;align-items:center;gap:7px}
 .cm .handle{color:var(--mu);font-size:10.5px;margin-left:6px}
 .cm td .who .mdot{width:7px;height:7px}
@@ -216,7 +216,7 @@ font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:no
 
 /* ギルド別 */
 .cm .gwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
-.cm .gcard{background:var(--sf);border:1px solid var(--ln);border-top:3px solid #6366f1;border-radius:var(--r);padding:7px 10px 9px}
+.cm .gcard{background:var(--sf);border:1px solid var(--ln);border-top:3px solid var(--mm-accent);border-radius:var(--r);padding:7px 10px 9px}
 .cm .gcard h3{margin:0 0 1px;font-size:14px;font-weight:700}
 .cm .gcard .gstat{color:var(--mu);font-size:11.5px;font-family:"IBM Plex Mono",ui-monospace,monospace;margin-bottom:5px}
 .cm .gcard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -226,10 +226,10 @@ font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:no
 .cm .gcard li .who{color:var(--mu);font-size:11px}
 
 /* 小窓。daisyUI の modal-box と同じ地・線・角 */
-.cm-veil{position:fixed;inset:0;background:rgb(2 6 23 / .8);display:flex;align-items:center;
+.cm-veil{position:fixed;inset:0;background:color-mix(in srgb, var(--mm-bg) 80%, transparent);display:flex;align-items:center;
 justify-content:center;padding:20px;z-index:60}
 .cm-veil.top{z-index:70}
-.cm-veil .cm-modal{background:var(--sf);border:1px solid rgb(226 232 240 / .15);border-radius:var(--r);width:100%;
+.cm-veil .cm-modal{background:var(--sf);border:1px solid color-mix(in srgb, var(--mm-tx) 15%, transparent);border-radius:var(--r);width:100%;
 max-width:440px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:88vh;overflow:auto}
 .cm-veil .cm-modal.wide{max-width:880px}
 .cm-veil h2{font-size:15px;margin:0 0 10px;font-weight:700}
@@ -253,12 +253,12 @@ resize:vertical;white-space:pre;overflow:auto}
 @keyframes cm-pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
 
 .cm-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;
-background:#0f172a;border:1px solid #334155;color:#e2e8f0;border-radius:var(--r);
+background:var(--mm-face);border:1px solid var(--mm-line-strong);color:var(--mm-tx);border-radius:var(--r);
 padding:9px 16px;font-size:12.5px;box-shadow:0 12px 34px rgba(0,0,0,.5);
 font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif}
-.cm-toast.ok{border-color:#047857;color:#a7f3d0;background:#052e1b}
-.cm-toast.warn{border-color:#a16207;color:#fde68a;background:#282206}
-.cm-toast.err{border-color:#9f1239;color:#fecdd3;background:#3b0d22}
+.cm-toast.ok{border-color:var(--mm-ok-line);color:var(--mm-ok-soft);background:var(--mm-ok-bg)}
+.cm-toast.warn{border-color:var(--mm-warn-line);color:var(--mm-warn-soft);background:var(--mm-warn-bg)}
+.cm-toast.err{border-color:var(--mm-danger-line);color:var(--mm-danger-soft);background:var(--mm-danger-bg)}
 
 @media(max-width:640px){
 .cm .cgrid{grid-template-columns:1fr}
@@ -1055,7 +1055,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
             if (!m) return;
             const swatches = COLORS.map((c, i) =>
                 `<button type="button" data-x="color" data-i="${i}" title="色 ${i + 1}"
-    style="width:22px;height:22px;padding:0;border-radius:50%;background:${c};border:2px solid ${i === m.colorIdx ? '#fff' : 'transparent'}"></button>`).join('');
+    style="width:22px;height:22px;padding:0;border-radius:50%;background:${c};border:2px solid ${i === m.colorIdx ? 'var(--mm-tx-strong)' : 'transparent'}"></button>`).join('');
             const veil = this.openVeil(`<div class="cm-modal">
     <h2>メンバーの編集</h2>
     <div class="fld"><label>Discord名（識別用・非表示）</label><input data-x="discord" type="text" value="${ADMIN ? esc(m.discordName) : ''}" placeholder="変えるときだけ入力（今の名前は表示しません）" spellcheck="false"></div>
@@ -1079,7 +1079,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
                 if (b.dataset.x === 'color') {
                     colorIdx = Number(b.dataset.i);
                     veil.querySelectorAll('[data-x="color"]').forEach((s, i) => {
-                        s.style.borderColor = i === colorIdx ? '#fff' : 'transparent';
+                        s.style.borderColor = i === colorIdx ? 'var(--mm-tx-strong)' : 'transparent';
                     });
                 } else if (b.dataset.x === 'cancel') close();
                 else if (b.dataset.x === 'save') {

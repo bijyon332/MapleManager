@@ -61,18 +61,18 @@ const libaeBattlesim = (() => {
     ];
     // 分類。group は上の大きな区分（取る／状況次第）、sub はその中の小区分。
     const VERDICTS = [
-        { id: 'fus', label: 'フュージョン', badge: 'badge-info', border: '#22d3ee', meta: 'Overclocked Fusion とその素材' },
-        { id: 'key', label: 'だいじ', badge: 'badge-warning', border: '#f59e0b', meta: '帰還に使う。いつでも取れるように' },
-        { id: 'hi', group: 'take', sub: '優先度 高', label: '取る', badge: 'badge-success', border: '#4ade80', meta: '見たら取る' },
-        { id: 'lo', group: 'take', sub: '優先度 低', label: '取る', badge: 'badge-success badge-soft', border: '#4ade80', meta: '取れるなら取る。上の「高」を優先' },
-        { id: 'job', group: 'cond', sub: '職次第', label: '状況次第', badge: 'badge-warning badge-soft', border: '#facc15', meta: '職業によって強さが変わる' },
-        { id: 'speed', group: 'cond', sub: '高速周回用', label: '状況次第', badge: 'badge-warning badge-soft', border: '#facc15', meta: '火力が足りていて速く回したいとき' },
-        { id: 'other', group: 'cond', sub: 'その他', label: '状況次第', badge: 'badge-warning badge-soft', border: '#facc15', meta: '必要に応じて' },
+        { id: 'fus', label: 'フュージョン', badge: 'mm-cat mm-c-cyan', border: 'var(--mm-cat-cyan)', meta: 'Overclocked Fusion とその素材' },
+        { id: 'key', label: 'だいじ', badge: 'mm-cat mm-c-orange', border: 'var(--mm-cat-orange)', meta: '帰還に使う。いつでも取れるように' },
+        { id: 'hi', group: 'take', sub: '優先度 高', label: '取る', badge: 'mm-cat mm-c-green', border: 'var(--mm-cat-green)', meta: '見たら取る' },
+        { id: 'lo', group: 'take', sub: '優先度 低', label: '取る', badge: 'mm-cat mm-c-green', border: 'var(--mm-cat-green)', meta: '取れるなら取る。上の「高」を優先' },
+        { id: 'job', group: 'cond', sub: '職次第', label: '状況次第', badge: 'mm-cat mm-c-gold', border: 'var(--mm-cat-gold)', meta: '職業によって強さが変わる' },
+        { id: 'speed', group: 'cond', sub: '高速周回用', label: '状況次第', badge: 'mm-cat mm-c-gold', border: 'var(--mm-cat-gold)', meta: '火力が足りていて速く回したいとき' },
+        { id: 'other', group: 'cond', sub: 'その他', label: '状況次第', badge: 'mm-cat mm-c-gold', border: 'var(--mm-cat-gold)', meta: '必要に応じて' },
         // 優先度 低の中の Simulation W の注釈枠（parent の小区分の中に、nest の見出しでまとめて出す。bi 指定）
-        { id: 'loW', group: 'take', parent: 'lo', nest: 'Simulation は1種類だけ', sub: '優先度 低・Simulation W', short: 'おすすめ', label: '取る', badge: 'badge-success badge-soft', border: '#4ade80', meta: '投影は1種類しか持てない。取るなら W' },
-        { id: 'loS', group: 'take', parent: 'lo', nest: 'Simulation は1種類だけ', sub: '優先度 低・Simulation M/B/T/P', short: '仮に取るならあり', label: '取る', badge: 'badge-success badge-soft', border: '#4ade80', meta: 'W 以外の投影。別の種類を取ると上書きされるので、W が出るまでのつなぎ' },
-        { id: 'avoid', label: '取ってはいけない', badge: 'badge-error', border: '#fb7185', meta: '取ると損をするもの' },
-        { id: 'bug', label: 'マイナス効果', badge: 'badge-error badge-outline', border: '#9f1239', meta: '効果がマイナスだけのバグ枠' },
+        { id: 'loW', group: 'take', parent: 'lo', nest: 'Simulation は1種類だけ', sub: '優先度 低・Simulation W', short: 'おすすめ', label: '取る', badge: 'mm-cat mm-c-green', border: 'var(--mm-cat-green)', meta: '投影は1種類しか持てない。取るなら W' },
+        { id: 'loS', group: 'take', parent: 'lo', nest: 'Simulation は1種類だけ', sub: '優先度 低・Simulation M/B/T/P', short: '仮に取るならあり', label: '取る', badge: 'mm-cat mm-c-green', border: 'var(--mm-cat-green)', meta: 'W 以外の投影。別の種類を取ると上書きされるので、W が出るまでのつなぎ' },
+        { id: 'avoid', label: '取ってはいけない', badge: 'badge-error badge-soft', border: 'var(--mm-danger)', meta: '取ると損をするもの' },
+        { id: 'bug', label: 'マイナス効果', badge: 'badge-error badge-outline', border: 'var(--mm-danger-line)', meta: '効果がマイナスだけのバグ枠' },
     ];
     const VMAP = Object.fromEntries(VERDICTS.map((v) => [v.id, v]));
     // 絞り込みボタンと上の一覧の段。取る・状況次第は小区分をまとめて1つ
@@ -85,8 +85,8 @@ const libaeBattlesim = (() => {
     ];
     const groupOf = (v) => (GROUPS.find((g) => g.vs.includes(v)) || { id: v }).id;
     const CATS = {
-        atk: { label: '火力', color: '#fb923c' }, def: { label: '防御・回復', color: '#4ade80' }, holo: { label: 'ホログラム強化', color: '#a78bfa' },
-        res: { label: 'EXP・Bytes', color: '#facc15' }, util: { label: '特殊', color: '#38bdf8' }, use: { label: '使用型', color: '#2dd4bf' }, bug: { label: 'バグ', color: '#fb7185' },
+        atk: { label: '火力', color: 'var(--mm-cat-orange)' }, def: { label: '防御・回復', color: 'var(--mm-cat-green)' }, holo: { label: 'ホログラム強化', color: 'var(--mm-cat-violet)' },
+        res: { label: 'EXP・Bytes', color: 'var(--mm-cat-gold)' }, util: { label: '特殊', color: 'var(--mm-cat-sky)' }, use: { label: '使用型', color: 'var(--mm-cat-teal)' }, bug: { label: 'バグ', color: 'var(--mm-danger)' },
     };
     const PERKS = [
         ['from__future__import', '1ランで15種類のプログラムを集める', 'ラン開始時にプログラムを1つ付与'],
@@ -113,25 +113,25 @@ const libaeBattlesim = (() => {
         const steps = [['Creaking Limb', '①'], ['Broken Heart', '②'], ['Overheated Head', '③ 最後']];
         const parts = steps.map(([n, s], i) => fig(byName[n], s, i === 2 ? 'bs-last' : '')).join('<span class="bs-op">+</span>');
         return `<section class="bs-fusion">
-            <div class="bs-boxhead"><span class="text-white">フュージョン</span><span class="text-cyan-300">Overclocked Fusion</span>${vBadge('hi')}</div>
+            <div class="bs-boxhead"><span class="text-white">フュージョン</span><span class="text-cat-cyan">Overclocked Fusion</span>${vBadge('hi')}</div>
             <div class="bs-figs">${parts}<span class="bs-op">→</span>${fig(byName['Overclocked Fusion'], '完成', 'bs-done')}</div>
-            <p class="bs-boxtext"><b class="text-amber-300">取る順番が大事。</b>Overheated Head は20%で所持プログラムを1つ消す（自分も対象）ので、①②を持ってから<b class="text-white">最後に取る</b>。揃うと <b class="text-white">最終ダメージ +30%・被ダメージ -30%・300 Bytes</b>。</p>
+            <p class="bs-boxtext"><b class="text-white">取る順番が大事。</b>Overheated Head は20%で所持プログラムを1つ消す（自分も対象）ので、①②を持ってから<b class="text-white">最後に取る</b>。揃うと <b class="text-white">最終ダメージ +30%・被ダメージ -30%・300 Bytes</b>。</p>
         </section>`;
     }
     // 組み合わせ: Dependency Injection は Buffer Overflow・Inspector's Stamp を取っているときだけコストが見合う（bi 指定、フュージョンと同じ形で別枠）
     function comboHTML() {
         return `<section class="bs-fusion bs-combo">
-            <div class="bs-boxhead"><span class="text-white">組み合わせ</span><span class="badge badge-sm font-bold badge-success badge-soft">条件付きで取ってもいい</span></div>
+            <div class="bs-boxhead"><span class="text-white">組み合わせ</span><span class="badge badge-sm font-bold mm-cat mm-c-green">条件付きで取ってもいい</span></div>
             <div class="bs-figs">${fig(byName['Buffer Overflow'], '持っている')}<span class="bs-op">/</span>${fig(byName["Inspector's Stamp"], '持っている')}<span class="bs-op">+</span>${fig(byName['Dependency Injection'], '取ってもいい', 'bs-last')}</div>
-            <p class="bs-boxtext"><b class="text-lime-300">Buffer Overflow・Inspector's Stamp が取れているときだけ。</b>Dependency Injection は毎フロア <b class="text-white">50 Bytes</b> 払うので、Bytes 収入が育っていれば見合う。ないなら<b class="text-white">取ってはいけない</b>。</p>
+            <p class="bs-boxtext"><b class="text-cat-lime">Buffer Overflow・Inspector's Stamp が取れているときだけ。</b>Dependency Injection は毎フロア <b class="text-white">50 Bytes</b> 払うので、Bytes 収入が育っていれば見合う。ないなら<b class="text-white">取ってはいけない</b>。</p>
         </section>`;
     }
     // Return Protocol は帰還に使うので、上に別枠で目立たせる（bi 指定）
     function keyHTML() {
         return PROGRAMS.filter((p) => p.v === 'key').map((p) => `<section class="bs-fusion bs-key">
-            <div class="bs-boxhead"><span class="text-white">だいじ</span><span class="text-amber-300">${esc(p.name)}</span>${catTag(p)}</div>
+            <div class="bs-boxhead"><span class="text-white">だいじ</span><span class="text-cat-orange">${esc(p.name)}</span>${catTag(p)}</div>
             <div class="bs-figs">${fig(p, '帰還用')}</div>
-            <p class="bs-boxtext"><b class="text-amber-300">帰還に使う。</b>使うと休憩マップを飛ばしてすぐダンジョンから出られ、<b class="text-white">報酬はすべて受け取れる</b>。もう無理そうと思ったら迷わず使う（使うと消える）。</p>
+            <p class="bs-boxtext"><b class="text-white">帰還に使う。</b>使うと休憩マップを飛ばしてすぐダンジョンから出られ、<b class="text-white">報酬はすべて受け取れる</b>。もう無理そうと思ったら迷わず使う（使うと消える）。</p>
         </section>`).join('');
     }
     function tileHTML(p) {

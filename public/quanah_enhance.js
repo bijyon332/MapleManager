@@ -455,7 +455,7 @@ const quanahEnhance = (() => {
             rows += `<tr><td class="font-mono">${s}→${s + 1}★${m > 1 ? `<span class="qe-sub ml-1">${MODE_LABEL[m - 1]}</span>` : ''}</td>
                 <td class="text-right font-mono">${(p.succ * 100).toFixed(p.succ < .1 ? 2 : 1)}%</td>
                 <td class="text-right font-mono ${p.boom ? 'text-error/80' : 'text-base-content/30'}">${p.boom ? `${(p.boom * 100).toFixed(2)}%` : '—'}</td>
-                <td class="text-right"><input type="number" min="0" max="99999" value="${set ? Number(o[s]) : ''}" placeholder="${formula}" data-qe="over" data-s="${s}" class="input input-xs w-20 font-mono text-right ${set ? 'text-warning' : ''}"></td>
+                <td class="text-right"><input type="number" min="0" max="99999" value="${set ? Number(o[s]) : ''}" placeholder="${formula}" data-qe="over" data-s="${s}" class="input input-xs w-20 font-mono text-right ${set ? 'text-indigo-300 font-bold' : ''}"></td>
                 <td class="text-right font-mono">${fmt(p.cost)}</td>
                 <td class="text-right font-mono">${fmt(e)}</td><td class="text-right font-mono text-white">${fmt(cum)}</td></tr>`;
         }
@@ -473,7 +473,7 @@ const quanahEnhance = (() => {
         const owned = Number(st.owned.qc) || 0, frag = Number(st.owned.frag) || 0, farm = Number(st.farm) || 500;
         const short = Math.max(0, t.qc - owned), fragShort = Math.max(0, t.frag - frag);
         const js = typeof libaeGear !== 'undefined' && libaeGear.jewelSummary ? libaeGear.jewelSummary() : null;
-        const shortCell = (v, total) => `<td class="text-right font-mono font-black ${v > 0 ? 'text-amber-300' : total > 0 ? 'text-success' : 'text-base-content/30'}">${v > 0 ? fmt(v) : total > 0 ? '足りる' : '—'}</td>`;
+        const shortCell = (v, total) => `<td class="text-right font-mono font-black ${v > 0 ? 'text-white' : total > 0 ? 'text-success' : 'text-base-content/30'}">${v > 0 ? fmt(v) : total > 0 ? '足りる' : '—'}</td>`;
         return `<div class="mm-face">
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>残り</h3><span>期待値${st.libaeOff ? '・Libae は外す' : ''}</span></div>
@@ -513,7 +513,7 @@ const quanahEnhance = (() => {
                 <div class="mm-sec-h"><h3>ジュエル</h3><span>Jewels の Lv.5 まで</span><div class="mm-sec-r"><button type="button" class="btn btn-xs btn-ghost" data-qe="to-jewel">Jewels を開く</button></div></div>
                 <table class="table table-xs qe-table"><tbody>
                     <tr><td>残りの素材</td><td class="text-right font-mono font-bold text-white">${js && js.equipped ? `${fmt(js.remaining)} 個` : '—'}</td></tr>
-                    <tr><td>Dust で買うと</td><td class="text-right font-mono font-bold text-amber-300">${js && js.equipped ? `${fmt(js.remainingDust)} Dust` : '—'}</td></tr>
+                    <tr><td>Dust で買うと</td><td class="text-right font-mono font-bold text-white">${js && js.equipped ? `${fmt(js.remainingDust)} Dust` : '—'}</td></tr>
                 </tbody></table>
             </section>
         </div>`;

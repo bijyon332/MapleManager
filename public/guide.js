@@ -106,7 +106,7 @@ const guide = {
             { key: 'ptscouter', name: 'Party Scouter', one: '3人PTで倒したボス1体の討伐時間から、同じ3人でほかのボスを倒すと約何分かかるかを出します。',
               steps: ['左で倒したボスと難易度を選び、3人での討伐時間を秒数で入れます（例 10分30秒なら 630）。',
                       'PT の Lv・アーケインフォース・オーセンティックフォースを入れます。3人の中で一番低い人の値を入れてください。',
-                      '右の表に、ボスごとの推定討伐時間が出ます。入れたボスは黄色の枠です。制限時間を超えるものは「時間切れ」になります。',
+                      '右の表に、ボスごとの推定討伐時間が出ます。入れたボスは藍の枠です。制限時間を超えるものは「時間切れ」になります。',
                       '表のマスを押すと、そのボスを基準にできます（時間はそのマスの推定値が入るので、実際のタイムに直して使います）。'],
               shots: [['13-party-scouter', '左に3人PTのタイム、右にほかのボスの推定討伐時間']],
               tip: 'Scouter のボスカットを3人分にした目安です。3人とも同じ火力とみなし、職業ごとの差やシンボルは入れていません。制限時間は 11/11 のアップデートから20分（それまでは30分）で数えます。' },
@@ -263,7 +263,7 @@ const guide = {
                     </div>`).join('')}
                 <h4 class="font-bold text-white text-sm mt-3">使い方</h4>
                 <ol class="guide-ol">${a.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-                ${a.tip ? `<p class="text-sm text-base-content/80 mt-2"><i data-lucide="lightbulb" class="w-4 h-4 inline -mt-0.5 text-warning"></i> ${a.tip}</p>` : ''}
+                ${a.tip ? `<p class="text-sm text-base-content/80 mt-2"><i data-lucide="lightbulb" class="w-4 h-4 inline -mt-0.5 text-indigo-400"></i> ${a.tip}</p>` : ''}
             </div></section>`;
     },
 };

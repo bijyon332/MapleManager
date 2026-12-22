@@ -54,8 +54,8 @@ const app = {
             ? `;--wm-pos:left ${pos.x}px top ${pos.y}px;--wm-size:${pos.z}% auto;--wm-flip:-1;--wm-mask:to left;--wm-face:20%`
             : `;--wm-pos:right ${pos.x}px top ${pos.y}px;--wm-size:${pos.z}% auto;--wm-flip:1;--wm-mask:to right;--wm-face:80%`) + edge;
     },
-    // カードの角の飾り線に使うサーバー色（Tailwind の色名 → 400 の値）
-    SERVER_HEX: { emerald: '#34d399', purple: '#c084fc', violet: '#a78bfa', indigo: '#818cf8', sky: '#38bdf8', cyan: '#22d3ee', teal: '#2dd4bf', amber: '#fbbf24', yellow: '#facc15', orange: '#fb923c', rose: '#fb7185', red: '#f87171', pink: '#f472b6', blue: '#60a5fa', lime: '#a3e635', green: '#4ade80' },
+    // カードの角の飾り線に使うサーバー色（Tailwind の色名 → 400 の値。既定の2色はトークンから読む。ほかは System で選ぶ人向けの色見本）
+    SERVER_HEX: { emerald: 'var(--mm-kronos)', purple: 'var(--mm-challenger)', violet: '#a78bfa', indigo: '#818cf8', sky: '#38bdf8', cyan: '#22d3ee', teal: '#2dd4bf', amber: '#fbbf24', yellow: '#facc15', orange: '#fb923c', rose: '#fb7185', red: '#f87171', pink: '#f472b6', blue: '#60a5fa', lime: '#a3e635', green: '#4ade80' },
     getCharImgStyle(char) {
         // Slider value: 0 = image at left, 100 = image at right (intuitive).
         // CSS object-position is inverted, so we flip when applying.
@@ -188,7 +188,7 @@ const app = {
         // 選択中はサーバー色の枠（ダッシュボードのサーバー色と同じ）
         document.querySelectorAll('#cm-server [data-v]').forEach(b => {
             const col = b.dataset.v === 'KRONOS' ? (this.data.config.serverKColor || 'emerald') : (this.data.config.serverCColor || 'purple');
-            b.style.setProperty('--c', this.SERVER_HEX[col] || '#94a3b8');
+            b.style.setProperty('--c', this.SERVER_HEX[col] || 'var(--mm-tx-sub)');
             b.classList.toggle('ed-on', b.dataset.v === v);
         });
     },
@@ -991,12 +991,6 @@ const app = {
         });
     },
 
-    getRoleStyle(role) {
-        if (role === 'MAIN') return 'bg-yellow-500/20 text-yellow-100 border border-yellow-500/50';
-        if (role === 'SUB') return 'bg-cyan-500/20 text-cyan-100 border border-cyan-500/50';
-        return 'bg-slate-700/50 text-slate-300 border border-slate-600';
-    },
-
     getEmptyPlaceholderHTML(message = "None", colSpan = "") {
         return `<div class="bg-slate-900/30 border border-slate-800/50 rounded flex items-center justify-center min-h-[22px] ${colSpan}">
                     <span class="text-[9px] text-slate-600 font-mono italic tracking-wider">${message}</span>
@@ -1182,16 +1176,16 @@ const app = {
                         <div class="mx-boss-ic">${img ? `<img src="${img}" alt="" onerror="this.nextElementSibling.style.display='';this.remove()">` : ''}<span class="mx-boss-nm" ${img ? 'style="display:none"' : ''}>${(bossByEn(b.name) || {}).shortEn || b.name}</span>${b.pSize > 1 ? `<i class="mx-boss-ps">×${b.pSize}</i>` : ''}<span class="mx-boss-df">${b.difficulty}</span></div></div>`;
                 }).join('') + (rest.length ? `<div class="mx-boss mx-boss-more" title="${rest.map(b => `${b.difficulty} ${b.name}`).join('\n')}"><div class="mx-boss-ic">+${rest.length}<span class="mx-boss-df">more</span></div></div>` : '');
             };
-            // 消し込み済みは週・月とも「COMPLETE」（枠を色で囲み、中を沈める。週＝紫、月＝金）
+            // 消し込み済みは週・月とも「COMPLETE」（枠で囲み、中を沈める。週も月も完了の緑）
             const completeMark = `<div class="mx-complete"><i data-lucide="check-circle-2"></i><span>COMPLETE</span></div>`;
             const art = char.classImage ? this.jobArtFor(char) : null;
 
             return `
-            <div class="mx-card ${allDone ? 'mx-done' : ''}" style="--sc:${this.SERVER_HEX[sCol] || '#94a3b8'}${char.classImage ? `;--wm:url('${(art && art.src) || char.classImage}')${this.jobArtVars(art || JOB_ART_DEFAULT)}` : ''}">
+            <div class="mx-card ${allDone ? 'mx-done' : ''}" style="--sc:${this.SERVER_HEX[sCol] || 'var(--mm-tx-sub)'}${char.classImage ? `;--wm:url('${(art && art.src) || char.classImage}')${this.jobArtVars(art || JOB_ART_DEFAULT)}` : ''}">
                 <div class="mx-art" onclick="app.openCharModal('${char.id}')" title="${char.name} を編集">
                     ${char.image ? `
                     <img class="mx-avatar" src="${char.image}" alt="${char.name}" onerror="this.remove()">` : (char.classImage ? `<img src="${char.classImage}" style="${this.getCharImgStyle(char)}">` : '')}
-                    ${char.role ? `<span class="mx-role badge badge-xs font-mono font-bold ${char.role === 'MAIN' ? 'badge-warning' : char.role === 'SUB' ? 'badge-info' : 'badge-neutral'}">${char.role}</span>` : ''}
+                    ${char.role ? `<span class="mx-role badge badge-xs font-mono font-bold mm-role-${char.role.toLowerCase()}">${char.role}</span>` : ''}
                     <div class="mx-id">
                         <div class="mx-lvjob"><span class="mx-lv">Lv.${char.level || '?'}</span><span class="mx-job">${char.job || '—'}</span></div>
                         <h3 class="mx-name" title="${char.name}">${char.name}</h3>
@@ -1262,7 +1256,7 @@ const app = {
             const charWeekly = this.data.masterBosses.filter(b => (settings.boss_ids || []).includes(b.id) && b.type === 'WEEKLY').length;
             const hexaClassId = hexaReady ? hexaTracker.getCharClassId(x) : null;
             const hexaPct = hexaClassId ? hexaTracker.getProgress('char:' + x.id, hexaClassId).pct : null;
-            const roleCls = x.role === 'MAIN' ? 'border-yellow-500/60 text-yellow-300' : (x.role === 'SUB' ? 'border-cyan-500/60 text-cyan-300' : 'border-base-content/20 text-base-content/50');
+            const roleCls = `mm-role-${(x.role || 'MULE').toLowerCase()}`;
             const act = (fn, icon, label, hover) => `<button onclick="${fn}" title="${label}" class="btn btn-ghost btn-xs font-normal text-base-content/60 ${hover}"><i data-lucide="${icon}" class="w-3 h-3"></i>${label}</button>`;
             return `
             <tr data-cid="${x.id}" class="mm-char-row hover:bg-base-200/60 ${x.hidden ? 'opacity-45' : ''}">
@@ -1282,7 +1276,7 @@ const app = {
                 <td class="text-base-content/80 truncate">${x.job || '—'}</td>
                 <td class="font-mono text-[11px] text-${sCol}-400">${x.server === 'KRONOS' ? 'Kronos' : 'Challenger'}</td>
                 <td><span class="badge badge-xs font-mono font-bold bg-transparent ${roleCls}">${x.role || '—'}</span></td>
-                <td class="text-right font-mono ${charWeekly > charLimit ? 'text-amber-400 font-bold' : 'text-base-content/80'}" title="週ボスの数 / 上限">${charWeekly}/${charLimit}</td>
+                <td class="text-right font-mono ${charWeekly > charLimit ? 'text-warning font-bold' : 'text-base-content/80'}" title="週ボスの数 / 上限">${charWeekly}/${charLimit}</td>
                 <td>${hexaPct === null ? '<span class="text-base-content/30">—</span>'
                     : `<div class="flex items-center gap-2"><progress class="progress progress-secondary w-16 h-1.5" value="${hexaPct}" max="100"></progress><span class="font-mono text-violet-300 w-9 text-right">${hexaPct}%</span></div>`}</td>
                 <td>
@@ -1443,7 +1437,7 @@ const app = {
         const name = (input?.value || '').trim();
         if (!name) return;
         if (this.data.characters.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-            if (msg) { msg.textContent = `「${name}」はもう入っています。`; msg.className = 'text-[11px] font-medium text-amber-400'; msg.classList.remove('hidden'); }
+            if (msg) { msg.textContent = `「${name}」はもう入っています。`; msg.className = 'text-[11px] font-medium text-warning'; msg.classList.remove('hidden'); }
             return;
         }
 
@@ -1463,11 +1457,11 @@ const app = {
                     if (m) classImage = m.path;
                 }
             } else {
-                if (msg) { msg.textContent = `「${name}」がランキングに見つからないため、Lv・職業なしで追加しました。`; msg.className = 'text-[11px] font-medium text-amber-400'; }
+                if (msg) { msg.textContent = `「${name}」がランキングに見つからないため、Lv・職業なしで追加しました。`; msg.className = 'text-[11px] font-medium text-warning'; }
             }
         } catch (err) {
             console.error(err);
-            if (msg) { msg.textContent = `ランキングを取得できなかったため、「${name}」を Lv・職業なしで追加しました。`; msg.className = 'text-[11px] font-medium text-amber-400'; }
+            if (msg) { msg.textContent = `ランキングを取得できなかったため、「${name}」を Lv・職業なしで追加しました。`; msg.className = 'text-[11px] font-medium text-warning'; }
         }
 
         const server = this.data.config.activeServer === 'CHALLENGER' ? 'CHALLENGER' : 'KRONOS';
@@ -1655,7 +1649,7 @@ const app = {
     showQuickMsg(text, kind) {
         const msg = document.getElementById('quick-add-msg');
         if (!msg) return;
-        const color = kind === 'ok' ? 'text-emerald-400' : kind === 'warn' ? 'text-amber-400' : 'text-slate-400';
+        const color = kind === 'ok' ? 'text-emerald-400' : kind === 'warn' ? 'text-warning' : 'text-slate-400';
         msg.textContent = text;
         msg.className = `text-[11px] font-medium ${color}`;
         msg.classList.remove('hidden');
@@ -1849,7 +1843,7 @@ const app = {
 
     // 難易度の枠。ハードとカオスは同じボスに両方あることがないので同じ列にする。
     BC_DIFF_COLS: [['EASY'], ['NORMAL'], ['HARD', 'CHAOS'], ['EXTREME']],
-    BC_DIFF_COLOR: { EASY: '#9ca3af', NORMAL: '#22d3ee', HARD: '#f87171', CHAOS: '#ca8a04', EXTREME: '#ef4444' },
+    BC_DIFF_COLOR: { EASY: 'var(--mm-diff-easy)', NORMAL: 'var(--mm-diff-normal)', HARD: 'var(--mm-diff-hard)', CHAOS: 'var(--mm-diff-chaos)', EXTREME: 'var(--mm-diff-extreme)' },
 
     bcVariant(key) {
         const [type, ...rest] = key.split(':');
@@ -1882,7 +1876,7 @@ const app = {
                 const x = g.variants.find(y => ds.includes(y.difficulty));
                 if (!x) return '<span class="ed-db-na"></span>';
                 const sel = on && v && v.difficulty === x.difficulty;
-                return `<button type="button" onclick="app.bcPickDiff('${key}','${x.difficulty}')" class="btn btn-xs ed-db ${sel ? 'ed-on' : 'btn-ghost'}" style="--c:${this.BC_DIFF_COLOR[x.difficulty] || '#94a3b8'}">${label(x.difficulty)}</button>`;
+                return `<button type="button" onclick="app.bcPickDiff('${key}','${x.difficulty}')" class="btn btn-xs ed-db ${sel ? 'ed-on' : 'btn-ghost'}" style="--c:${this.BC_DIFF_COLOR[x.difficulty] || 'var(--mm-tx-sub)'}">${label(x.difficulty)}</button>`;
             }).join('');
             // 人数は難易度ごとの上限を超える数は押せない（スウ Extreme は2人）
             const pts = Array.from({ length: this.bcMaxParty(null, g.name) }, (_, i) => i + 1)
@@ -1894,7 +1888,7 @@ const app = {
                     <span class="shrink-0 text-[13px] ${on ? 'font-bold text-white' : 'text-slate-400'}">${g.name}</span>
                     ${g.kana ? `<span class="text-[10px] text-slate-500 truncate">${g.kana}</span>` : ''}</div></td>
                 <td class="px-2 text-right font-mono text-[11px] whitespace-nowrap ${on ? 'text-slate-400' : 'text-slate-700'}">${v ? v.meso.toLocaleString() : '—'}</td>
-                <td class="px-2 text-right font-mono text-[12px] whitespace-nowrap ${on ? 'text-amber-300 font-bold' : 'text-slate-700'}">${v ? Math.floor(v.meso / p).toLocaleString() : '—'}</td>
+                <td class="px-2 text-right font-mono text-[12px] whitespace-nowrap ${on ? 'text-meso font-bold' : 'text-slate-700'}">${v ? Math.floor(v.meso / p).toLocaleString() : '—'}</td>
                 <td class="px-1.5 whitespace-nowrap"><div class="flex gap-0.5">${diffs}</div></td>
                 <td class="pl-1.5 pr-3 whitespace-nowrap"><div class="flex gap-0.5 w-[130px]">${pts}</div></td></tr>`;
         };
@@ -1904,7 +1898,7 @@ const app = {
                 let head = '';
                 if (it.type !== last) {
                     last = it.type;
-                    head = `<tr><td colspan="6" class="pt-1.5 pb-0.5 px-2"><div class="flex items-center gap-2 text-[11px] font-bold ${it.type === 'WEEKLY' ? 'text-violet-400' : 'text-amber-400'}">${it.type === 'WEEKLY' ? '週ボス' : '月ボス'}<span class="flex-1 h-px bg-current opacity-30"></span></div></td></tr>`;
+                    head = `<tr><td colspan="6" class="pt-1.5 pb-0.5 px-2"><div class="flex items-center gap-2 text-[11px] font-bold ${it.type === 'WEEKLY' ? 'text-week' : 'text-month'}">${it.type === 'WEEKLY' ? '週ボス' : '月ボス'}<span class="flex-1 h-px bg-current opacity-30"></span></div></td></tr>`;
                 }
                 return head + row(it);
             }).join('');

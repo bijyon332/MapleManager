@@ -372,7 +372,7 @@ const quanahHexa = (() => {
                     </li>`;
                 }).join('')}</ul></div>`;
         }).join('');
-        const title = d.auto ? `今日 ${withWd(d.editing)} の記録を更新` : d.editing ? `<span class="text-warning">${withWd(d.editing)} の記録を編集中</span>` : '記録を追加';
+        const title = d.auto ? `今日 ${withWd(d.editing)} の記録を更新` : d.editing ? `<span class="text-indigo-300">${withWd(d.editing)} の記録を編集中</span>` : '記録を追加';
         return `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
             <div class="lg-equip-head"><span>${title}</span>${head}</div>
             <div class="p-3 flex flex-col gap-3">
@@ -382,7 +382,7 @@ const quanahHexa = (() => {
                     <div class="flex items-baseline gap-4 font-mono">
                         <span class="lg-k">欠片 <b class="text-[18px] text-violet-300">${fmt(st.frag)}</b></span>
                         <span class="lg-k">HEXA <b class="text-[18px] text-white">${st.pct.toFixed(1)}%</b></span>
-                        ${H().isProvisional(classId) ? '' : `<span class="lg-k">最終ダメージ <b class="text-[18px] text-emerald-300">+${st.fd.toFixed(1)}%</b></span>`}
+                        ${H().isProvisional(classId) ? '' : `<span class="lg-k">最終ダメージ <b class="text-[18px] text-cat-green">+${st.fd.toFixed(1)}%</b></span>`}
                     </div>
                     <div class="ml-auto flex items-center gap-2">
                         ${d.editing && !d.auto ? '<button type="button" class="btn btn-sm btn-ghost" data-qh="cancel">やめる</button>' : ''}
@@ -411,7 +411,7 @@ const quanahHexa = (() => {
                 <td class="font-mono whitespace-nowrap">${withWd(r.date)}</td>
                 <td class="text-right font-mono text-violet-300 font-bold">${fmt(r.st.frag)}</td>
                 <td class="text-right font-mono">${r.st.pct.toFixed(1)}%</td>
-                <td class="text-right font-mono text-emerald-300">${r.st.fdMax > 0 ? `+${r.st.fd.toFixed(1)}%` : '—'}</td>
+                <td class="text-right font-mono text-cat-green">${r.st.fdMax > 0 ? `+${r.st.fd.toFixed(1)}%` : '—'}</td>
                 <td class="text-right font-mono text-base-content/70" ${ups ? `title="${ups}"` : ''}>${older ? `+${fmt(df)} <span class="text-base-content/40">/ ${gap}日</span>` : '<span class="text-base-content/35">—</span>'}</td>
                 <td class="text-right font-mono text-base-content/70">${older && gap > 0 ? fmt(df / gap) : '<span class="text-base-content/35">—</span>'}</td>
                 <td class="text-right whitespace-nowrap">${ask
@@ -486,7 +486,7 @@ const quanahHexa = (() => {
                 <div class="grid ${noFd ? 'grid-cols-2' : 'grid-cols-3'} gap-2">
                     ${cell(`欠片（${short(fc.end)}）`, fmt(s0.frag), fmt(s1.frag), 'text-violet-300')}
                     ${cell(`HEXA（${short(fc.end)}）`, `${s0.pct.toFixed(1)}%`, `${s1.pct.toFixed(1)}%`, '')}
-                    ${noFd ? '' : cell(`最終ダメージ（${short(fc.end)}）`, s0.fd == null ? '—' : `+${s0.fd.toFixed(1)}%`, `+${s1.fd.toFixed(1)}%`, 'text-emerald-300')}
+                    ${noFd ? '' : cell(`最終ダメージ（${short(fc.end)}）`, s0.fd == null ? '—' : `+${s0.fd.toFixed(1)}%`, `+${s1.fd.toFixed(1)}%`, 'text-cat-green')}
                 </div>
                 ${capNote}
                 <div class="qh-chart"><canvas id="qh-chart"></canvas></div>
@@ -525,22 +525,22 @@ const quanahHexa = (() => {
         chart = new Chart(cv, {
             type: 'line',
             data: { labels: labels.map(short), datasets: [
-                { label: '記録', data: actual, borderColor: '#a78bfa', backgroundColor: '#a78bfa', pointRadius: 3, borderWidth: 2, spanGaps: true, tension: 0 },
-                { label: '予測', data: pred, borderColor: '#818cf8', borderDash: [6, 4], pointRadius: 0, borderWidth: 2, spanGaps: false, tension: 0 },
+                { label: '記録', data: actual, borderColor: mmColor('cat-violet'), backgroundColor: mmColor('cat-violet'), pointRadius: 3, borderWidth: 2, spanGaps: true, tension: 0 },
+                { label: '予測', data: pred, borderColor: mmColor('accent-mid'), borderDash: [6, 4], pointRadius: 0, borderWidth: 2, spanGaps: false, tension: 0 },
             ] },
             options: {
                 responsive: true, maintainAspectRatio: false, animation: false,
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
-                    legend: { labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } },
+                    legend: { labels: { color: mmColor('tx-body'), boxWidth: 10, font: { size: 11 } } },
                     tooltip: { callbacks: {
                         title: (items) => withWd(labels[items[0].dataIndex]),
                         label: (ctx) => ctx.parsed.y == null ? null : `${ctx.dataset.label}: ${fmt(ctx.parsed.y)} 欠片（${max > 0 ? (ctx.parsed.y / max * 100).toFixed(1) : 0}%）`,
                     } },
                 },
                 scales: {
-                    x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
-                    y: { min: 0, ticks: { color: '#94a3b8', font: { size: 10 }, callback: (v) => Number(v).toLocaleString() }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                    x: { ticks: { color: mmColor('tx-faint'), maxTicksLimit: 8, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                    y: { min: 0, ticks: { color: mmColor('tx-sub'), font: { size: 10 }, callback: (v) => Number(v).toLocaleString() }, grid: { color: 'rgba(148,163,184,0.12)' } },
                 },
             },
         });

@@ -36,7 +36,7 @@ const BOSS_MASTER = [
         shortEn: "Kalos", aliases: ["監視者カロス"],
         maxMembers: 6, image: "kalos-the-guardian",
         force: "sac", entry: 265, forceNote: "ノーマル1段階目は250",
-        party: { id: "kalos", difficulties: ["NORMAL","CHAOS","EXTREME"], color: "#f97316", icon: "snowflake" },
+        party: { id: "kalos", difficulties: ["NORMAL","CHAOS","EXTREME"], color: "#dd875a", icon: "snowflake" },
         diffs: [
             { d: "EASY", id: "b_kalos_easy", type: "WEEKLY", meso: 937500000, lv: 270, sac: 200 },
             { d: "NORMAL", id: "b_kalos_normal", type: "WEEKLY", meso: 1300000000, lv: 280, sac: 300 },
@@ -48,7 +48,7 @@ const BOSS_MASTER = [
         en: "Kaling", ja: "カリーン", ko: "카링",
         maxMembers: 6, image: "kaling",
         force: "sac", entry: 275,
-        party: { id: "kaling", difficulties: ["EASY","NORMAL","HARD"], color: "#f43f5e", icon: "flame" },
+        party: { id: "kaling", difficulties: ["EASY","NORMAL","HARD"], color: "#d5666f", icon: "flame" },
         diffs: [
             { d: "EASY", id: "b_kaling_easy", type: "WEEKLY", meso: 1031250000, lv: 275, sac: 230 },
             { d: "NORMAL", id: "b_kaling_normal", type: "WEEKLY", meso: 1506500000, lv: 285, sac: 330 },
@@ -61,7 +61,7 @@ const BOSS_MASTER = [
         short: "セレン", shortEn: "Seren", aliases: ["セレン"],
         maxMembers: 6, image: "chosen-seren",
         force: "sac", entry: 260, forceNote: "1段階目は150",
-        party: { id: "seren", difficulties: ["HARD","EXTREME"], color: "#10b981", icon: "sun" },
+        party: { id: "seren", difficulties: ["HARD","EXTREME"], color: "#60b08b", icon: "sun" },
         diffs: [
             { d: "NORMAL", id: "b_seren_normal", type: "WEEKLY", meso: 889021875, lv: 270, sac: 200 },
             { d: "HARD", id: "b_seren_hard", type: "WEEKLY", meso: 1096562500, lv: 275, sac: 200 },
@@ -72,7 +72,7 @@ const BOSS_MASTER = [
         en: "Black Mage", ja: "暗黒の魔法使い", ko: "검은 마법사",
         maxMembers: 6, image: "black-mage",
         force: "arc", entry: 255,
-        party: { id: "darknight", difficulties: ["EXTREME"], color: "#4f46e5", icon: "moon" },
+        party: { id: "darknight", difficulties: ["EXTREME"], color: "#5359ba", icon: "moon" },
         diffs: [
             { d: "HARD", id: "b_bm_hard", type: "MONTHLY", meso: 4500000000, lv: 275, af: 1320 },
             { d: "EXTREME", id: "b_bm_ex", type: "MONTHLY", meso: 18000000000, lv: 280, af: 1320 },
@@ -83,7 +83,7 @@ const BOSS_MASTER = [
         short: "対敵者", shortEn: "First Adv.", aliases: ["対敵者"],
         maxMembers: 3, image: "the-first-adversary",
         force: "sac", entry: 270,
-        party: { id: "adversary", difficulties: ["NORMAL","HARD"], color: "#a78bfa", icon: "shield-alert" },
+        party: { id: "adversary", difficulties: ["NORMAL","HARD"], color: "#a495dc", icon: "shield-alert" },
         diffs: [
             { d: "EASY", id: "b_fa_easy", type: "WEEKLY", meso: 985000000, lv: 270, sac: 220 },
             { d: "NORMAL", id: "b_fa_normal", type: "WEEKLY", meso: 1365000000, lv: 280, sac: 320 },
@@ -95,7 +95,7 @@ const BOSS_MASTER = [
         en: "Limbo", ja: "リンボ", ko: "림보",
         maxMembers: 3, image: "limbo",
         force: "sac", entry: 285,
-        party: { id: "limbo", difficulties: ["NORMAL","HARD"], color: "#c026d3", icon: "infinity" },
+        party: { id: "limbo", difficulties: ["NORMAL","HARD"], color: "#ab55b6", icon: "infinity" },
         diffs: [
             { d: "NORMAL", id: "b_limbo_normal", type: "WEEKLY", meso: 2100000000, lv: 285, sac: 500 },
             { d: "HARD", id: "b_limbo_hard", type: "WEEKLY", meso: 3745000000, lv: 285, sac: 500 },
@@ -106,7 +106,7 @@ const BOSS_MASTER = [
         shortEn: "Malefic", aliases: ["燦爛たる凶星"],
         maxMembers: 3, image: "malefic-star",
         force: "sac", entry: 280,
-        party: { id: "kyousei", difficulties: ["NORMAL","HARD"], color: "#eab308", icon: "star" },
+        party: { id: "kyousei", difficulties: ["NORMAL","HARD"], color: "#dab86a", icon: "star" },
         diffs: [
             { d: "NORMAL", id: "b_malefic_normal", type: "WEEKLY", meso: 1452000000, lv: 280, sac: 400 },
             { d: "HARD", id: "b_malefic_hard", type: "WEEKLY", meso: 3990000000, lv: 280, sac: 550 },
@@ -116,7 +116,7 @@ const BOSS_MASTER = [
         en: "Bellona", ja: "ベローナ", ko: "벨로나",
         maxMembers: 3, image: "bellona",
         force: "sac", entry: 280,
-        party: { id: "bellona", difficulties: ["NORMAL","HARD"], color: "#06b6d4", icon: "swords" },
+        party: { id: "bellona", difficulties: ["NORMAL","HARD"], color: "#62b0c3", icon: "swords" },
         diffs: [
             { d: "EASY", id: "b_bellona_easy", type: "WEEKLY", meso: 1165000000, lv: 280, sac: 400 },
             { d: "NORMAL", id: "b_bellona_normal", type: "WEEKLY", meso: 1730400000, lv: 280, sac: 450 },
@@ -128,7 +128,7 @@ const BOSS_MASTER = [
         aliases: ["バルドリックス"],
         maxMembers: 3, image: "baldrix",
         force: "sac", entry: 290,
-        party: { id: "baldrix", difficulties: ["NORMAL","HARD"], color: "#38bdf8", icon: "sword" },
+        party: { id: "baldrix", difficulties: ["NORMAL","HARD"], color: "#71b9df", icon: "sword" },
         diffs: [
             { d: "NORMAL", id: "b_baldrix_normal", type: "WEEKLY", meso: 2800000000, lv: 290, sac: 700 },
             { d: "HARD", id: "b_baldrix_hard", type: "WEEKLY", meso: 4200000000, lv: 290, sac: 700 },
@@ -139,7 +139,7 @@ const BOSS_MASTER = [
         aliases: ["ジュピター"],
         maxMembers: 3, image: "jupiter",
         force: "sac", entry: 295,
-        party: { id: "jupiter", difficulties: ["NORMAL","HARD"], color: "#facc15", icon: "zap" },
+        party: { id: "jupiter", difficulties: ["NORMAL","HARD"], color: "#eccf77", icon: "zap" },
         diffs: [
             { d: "NORMAL", id: "b_jupiter_normal", type: "WEEKLY", meso: 2965000000, lv: 295, sac: 810 },
             { d: "HARD", id: "b_jupiter_hard", type: "WEEKLY", meso: 5593000000, lv: 295, sac: 810 },

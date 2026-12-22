@@ -69,7 +69,7 @@ const SHOTS = [
 ];
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1500, height: 900 }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   await ctx.route('**/*', async route => { const req = route.request(); const u = new URL(req.url());
     if (u.hostname === '127.0.0.1') { if (/^\/(api|maplehub|scouter|kinoko)(\/|$)/.test(u.pathname)) return route.fulfill({ status: 403, body: '' }); return route.continue(); }
     if (/fonts\.(googleapis|gstatic)|nexon/.test(u.hostname)) return route.fulfill({ status: 200, body: '' });

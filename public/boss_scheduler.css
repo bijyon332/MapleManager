@@ -7,45 +7,32 @@
  *  Class names kept in sync with boss_scheduler.js + HTML.
  * ========================================================= */
 
-/* daisyUI 5 のテーマ maple（style.css と同じ値。変えるときは両方） */
-[data-theme="maple"] {
-    --color-base-100: #0f172a; --color-base-200: #0b1222; --color-base-300: #020617; --color-base-content: #e2e8f0;
-    --color-primary: #6366f1; --color-primary-content: #ffffff;
-    --color-secondary: #a78bfa; --color-secondary-content: #1e1b4b;
-    --color-accent: #34d399; --color-accent-content: #022c22;
-    --color-neutral: #1e293b; --color-neutral-content: #cbd5e1;
-    --color-info: #38bdf8; --color-info-content: #082f49;
-    --color-success: #34d399; --color-success-content: #022c22;
-    --color-warning: #fbbf24; --color-warning-content: #451a03;
-    --color-error: #f87171; --color-error-content: #450a0a;
-    --radius-selector: 0.25rem; --radius-field: 0.25rem; --radius-box: 0.25rem;
-    --size-selector: 0.21875rem; --size-field: 0.21875rem;
-    --border: 1px; --depth: 0; --noise: 0;
-}
+/* 色の値はここに書かない。テーマ maple とトークン（--mm-*）は本体の style.css を読み込んで使う（以前は同じ値を写していて、片方だけ直す事故が起きやすかった） */
 
 /* ここだけで使う色。線は文字色の薄め（daisyUI の border-base-content/10 と同じ考え方）。 */
 :root {
-    --line: rgb(226 232 240 / 0.10);
-    --line-strong: rgb(226 232 240 / 0.20);
-    --muted: rgb(226 232 240 / 0.50);
-    --faint: rgb(226 232 240 / 0.35);
+    --line: color-mix(in srgb, var(--mm-tx) 10%, transparent);
+    --line-strong: color-mix(in srgb, var(--mm-tx) 20%, transparent);
+    --muted: color-mix(in srgb, var(--mm-tx) 50%, transparent);
+    --faint: color-mix(in srgb, var(--mm-tx) 35%, transparent);
     --r: 0.25rem;
-    --role-main: #6366f1;
-    --role-sub: #f59e0b;
-    --role-sub-text: #fcd34d;
+    --role-main: var(--mm-accent);
+    /* サブは灰。以前の琥珀は警告に見えるのでやめ、「サブ」の札と明度で見分ける */
+    --role-sub: var(--mm-tx-off);
+    --role-sub-text: var(--mm-tx-sub);
 }
 
 /* === Base === */
 body {
-    background-color: #020617;
-    color: #e2e8f0;
+    background-color: var(--mm-bg);
+    color: var(--mm-tx);
     font-family: "IBM Plex Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
 }
 
 ::-webkit-scrollbar          { width: 7px; height: 7px; }
-::-webkit-scrollbar-track    { background: #0f172a; }
-::-webkit-scrollbar-thumb    { background: #334155; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #475569; }
+::-webkit-scrollbar-track    { background: var(--mm-face); }
+::-webkit-scrollbar-thumb    { background: var(--mm-line-strong); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--mm-tx-off); }
 
 .title-font { font-family: "Orbitron", sans-serif; letter-spacing: 0.06em; }
 
@@ -56,14 +43,15 @@ body {
     padding: 1px 6px; border-radius: var(--r); text-transform: uppercase;
     line-height: 1.5; white-space: nowrap;
 }
-.badge-easy    { background-color: #1f2937; color: #d1d5db; border: 1px solid #4b5563; }
-.badge-normal  { background-color: #083344; color: #67e8f9; border: 1px solid #0e7490; }
-.badge-hard    { background-color: #3f0d0d; color: #fca5a5; border: 1px solid #b91c1c; }
-.badge-chaos   { background-color: #282206; color: #fde047; border: 1px solid #a16207; }
-.badge-extreme { background-color: #450a0a; color: #f87171; border: 1px solid #dc2626; }
-.badge-soft    { background-color: transparent; color: #94a3b8; border: 1px solid var(--line-strong); text-transform: none; }
-.badge-warn    { background-color: #3b0d22; color: #fda4af; border: 1px solid #9f1239; text-transform: none; }
-.badge-ok      { background-color: #052e1b; color: #6ee7b7; border: 1px solid #047857; text-transform: none; }
+/* 難易度の色は style.css の --mm-diff-* 。枠・薄い地・文字だけで見せる */
+.badge-easy    { background-color: color-mix(in srgb, var(--mm-diff-easy) 16%, var(--mm-face)); color: color-mix(in srgb, var(--mm-diff-easy) 72%, white); border: 1px solid color-mix(in srgb, var(--mm-diff-easy) 55%, transparent); }
+.badge-normal  { background-color: color-mix(in srgb, var(--mm-diff-normal) 16%, var(--mm-face)); color: color-mix(in srgb, var(--mm-diff-normal) 72%, white); border: 1px solid color-mix(in srgb, var(--mm-diff-normal) 55%, transparent); }
+.badge-hard    { background-color: color-mix(in srgb, var(--mm-diff-hard) 16%, var(--mm-face)); color: color-mix(in srgb, var(--mm-diff-hard) 72%, white); border: 1px solid color-mix(in srgb, var(--mm-diff-hard) 55%, transparent); }
+.badge-chaos   { background-color: color-mix(in srgb, var(--mm-diff-chaos) 16%, var(--mm-face)); color: color-mix(in srgb, var(--mm-diff-chaos) 72%, white); border: 1px solid color-mix(in srgb, var(--mm-diff-chaos) 55%, transparent); }
+.badge-extreme { background-color: color-mix(in srgb, var(--mm-diff-extreme) 16%, var(--mm-face)); color: color-mix(in srgb, var(--mm-diff-extreme) 72%, white); border: 1px solid color-mix(in srgb, var(--mm-diff-extreme) 55%, transparent); }
+.badge-soft    { background-color: transparent; color: var(--mm-tx-sub); border: 1px solid var(--line-strong); text-transform: none; }
+.badge-warn    { background-color: var(--mm-danger-bg); color: var(--mm-danger-soft); border: 1px solid var(--mm-danger-line); text-transform: none; }
+.badge-ok      { background-color: var(--mm-ok-bg); color: var(--mm-ok-soft); border: 1px solid var(--mm-ok-line); text-transform: none; }
 
 .player-dot {
     width: 8px; height: 8px; border-radius: 50%;
@@ -84,18 +72,18 @@ body {
     height: 22px; padding: 0 9px; border-radius: var(--r); cursor: pointer; flex-shrink: 0;
     background: transparent; border: 1px solid var(--role-sub); color: var(--role-sub-text);
 }
-.role-pill:hover { background: rgb(245 158 11 / 0.10); }
+.role-pill:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); }
 .role-pill.main {
-    background: #4f46e5; border-color: #4f46e5; color: #fff; cursor: default;
+    background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); cursor: default;
 }
 .char-card.main { border-left: 3px solid var(--role-main); }
 .char-card.sub  { border-left: 3px solid var(--role-sub); }
 
 /* === Form controls（daisyUI の input-sm と同じ見た目）。:where で強さを0にし、下の個別の指定が勝つようにする === */
 :where(input:not([type="checkbox"]):not([type="file"]), select, textarea) {
-    background: #0f172a;
+    background: var(--mm-face);
     border: 1px solid var(--line-strong);
-    color: #e2e8f0;
+    color: var(--mm-tx);
     border-radius: var(--r);
     padding: 0 8px;
     height: 28px;
@@ -110,73 +98,73 @@ select {
     background-repeat: no-repeat; background-position: right 7px center; background-size: 12px;
 }
 textarea { height: auto; padding: 6px 8px; line-height: 1.65; resize: vertical; }
-input:focus, select:focus, textarea:focus { border-color: #6366f1; }
-input::placeholder, textarea::placeholder { color: #475569; }
-select option { background: #0f172a; }
+input:focus, select:focus, textarea:focus { border-color: var(--mm-accent); }
+input::placeholder, textarea::placeholder { color: var(--mm-tx-off); }
+select option { background: var(--mm-face); }
 
 /* daisyUI の btn に足すもの */
-.btn-danger { color: #fca5a5; }
-.btn-danger:hover { color: #f87171; background: rgb(248 113 113 / 0.10); }
+.btn-danger { color: var(--mm-danger-soft); }
+.btn-danger:hover { color: var(--mm-danger); background: color-mix(in srgb, var(--mm-danger) 10%, transparent); }
 
 /* === Shared bits === */
 .empty-state {
     padding: 1.25rem 1rem; text-align: center;
     border: 1px dashed var(--line-strong); border-radius: var(--r);
-    color: #64748b; font-size: 12px;
+    color: var(--mm-tx-faint); font-size: 12px;
 }
 .col-header {
     font-size: 11px; font-weight: 700;
     color: var(--muted);
     margin-bottom: 6px;
 }
-.hint { font-size: 11px; color: #64748b; line-height: 1.6; margin: 0 0 8px; }
+.hint { font-size: 11px; color: var(--mm-tx-faint); line-height: 1.6; margin: 0 0 8px; }
 .spacer { flex: 1; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 500; color: var(--muted); }
-.check { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #94a3b8; cursor: pointer; }
+.check { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--mm-tx-sub); cursor: pointer; }
 .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
 
 /* === App bar (season + data) === */
 .app-bar {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     padding: 6px 24px;
-    background: #0b1222;
+    background: var(--mm-inset);
     border-bottom: 1px solid var(--line);
 }
 /* シーズン名・キャラ名・PT名は書き換えられるので、ほかの入力欄と同じ枠を付けたまま太字にする */
-.app-bar .season-name { font-size: 13px; font-weight: 700; color: #f1f5f9; min-width: 170px; }
+.app-bar .season-name { font-size: 13px; font-weight: 700; color: var(--mm-tx-strong); min-width: 170px; }
 .app-bar .season-label { font-size: 11px; color: var(--muted); }
 .app-bar .app-stats {
-    font-size: 11px; color: #64748b; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace;
 }
-.app-bar .app-stats strong { color: #a5b4fc; font-weight: 700; }
+.app-bar .app-stats strong { color: var(--mm-accent-soft); font-weight: 700; }
 
 /* 共有DBとの同期状態 */
 .sync-badge {
     display: inline-flex; align-items: center; gap: 5px;
     height: 28px; padding: 0 10px; border-radius: var(--r); cursor: pointer;
     font-size: 11px; font-weight: 600;
-    background: transparent; border: 1px solid var(--line-strong); color: #94a3b8;
+    background: transparent; border: 1px solid var(--line-strong); color: var(--mm-tx-sub);
     transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.sync-badge:hover { border-color: #475569; color: #cbd5e1; }
-.sync-badge.synced   { background: #052e1b; border-color: #047857; color: #6ee7b7; }
-.sync-badge.saving   { background: #1e1b4b; border-color: #6366f1; color: #c7d2fe; }
-.sync-badge.conflict { background: #3b0d22; border-color: #9f1239; color: #fecdd3; }
-.sync-badge.needkey  { background: #150f04; border-color: var(--role-sub); color: var(--role-sub-text); }
-.sync-badge.error    { background: #1a0d0d; border-color: #7f1d1d; color: #fca5a5; }
+.sync-badge:hover { border-color: var(--mm-tx-off); color: var(--mm-tx-body); }
+.sync-badge.synced   { background: var(--mm-ok-bg); border-color: var(--mm-ok-line); color: var(--mm-ok-soft); }
+.sync-badge.saving   { background: var(--mm-accent-bg); border-color: var(--mm-accent); color: var(--mm-accent-pale); }
+.sync-badge.conflict { background: var(--mm-danger-bg); border-color: var(--mm-danger-line); color: var(--mm-danger-soft); }
+.sync-badge.needkey  { background: var(--mm-warn-bg); border-color: var(--mm-warn-line); color: var(--mm-warn-soft); }
+.sync-badge.error    { background: #1a0d0d; border-color: #7f1d1d; color: var(--mm-danger-soft); }
 
 /* === Panel（daisyUI の card card-sm と同じ地・線・角） === */
 .panel {
-    background: #0f172a; border: 1px solid var(--line); border-radius: var(--r);
+    background: var(--mm-face); border: 1px solid var(--line); border-radius: var(--r);
     margin-bottom: 12px;
 }
 .panel-head {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     padding: 10px 14px 0;
 }
-.panel-head h2 { font-size: 14px; font-weight: 700; color: #f1f5f9; margin: 0; }
-.panel-head .sub { font-size: 11px; color: #64748b; }
+.panel-head h2 { font-size: 14px; font-weight: 700; color: var(--mm-tx-strong); margin: 0; }
+.panel-head .sub { font-size: 11px; color: var(--mm-tx-faint); }
 .panel-body { padding: 10px 14px 14px; }
 
 /* === Boss chips (selector / filter) === */
@@ -185,24 +173,24 @@ select option { background: #0f172a; }
     display: inline-flex; align-items: center; gap: 6px;
     height: 30px; padding: 0 10px 0 4px;
     background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r);
-    cursor: pointer; font-size: 12px; font-weight: 600; color: #94a3b8;
+    cursor: pointer; font-size: 12px; font-weight: 600; color: var(--mm-tx-sub);
     transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.boss-chip:hover { background: rgb(226 232 240 / 0.05); color: #fff; }
+.boss-chip:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); color: var(--mm-tx-strong); }
 /* 選んだボスは本体の切り替えボタンと同じく藍で塗る */
-.boss-chip.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.boss-chip.active { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); }
 .boss-chip .chip-count {
-    font-size: 10px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: #94a3b8;
-    background: rgb(226 232 240 / 0.08); padding: 0 5px; border-radius: var(--r);
+    font-size: 10px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-sub);
+    background: color-mix(in srgb, var(--mm-tx) 8%, transparent); padding: 0 5px; border-radius: var(--r);
 }
-.boss-chip.active .chip-count { color: #fff; background: rgb(255 255 255 / 0.18); }
+.boss-chip.active .chip-count { color: var(--mm-tx-strong); background: rgb(255 255 255 / 0.18); }
 
 .boss-icon {
     width: 32px; height: 32px; border-radius: var(--r);
     display: flex; align-items: center; justify-content: center;
-    background: color-mix(in srgb, var(--boss-color, #6366f1) 18%, #0f172a);
-    color: var(--boss-color, #6366f1);
-    border: 1px solid color-mix(in srgb, var(--boss-color, #6366f1) 35%, #1e293b);
+    background: color-mix(in srgb, var(--boss-color, var(--mm-accent)) 18%, var(--mm-face));
+    color: var(--boss-color, var(--mm-accent));
+    border: 1px solid color-mix(in srgb, var(--boss-color, var(--mm-accent)) 35%, var(--mm-line));
     overflow: hidden; flex-shrink: 0;
 }
 .boss-icon.sm { width: 22px; height: 22px; }
@@ -214,7 +202,7 @@ select option { background: #0f172a; }
 /* === Difficulty selector (builder)。join と同じく隙間なしで並べる === */
 .diff-select { display: inline-flex; flex-wrap: wrap; }
 .diff-btn {
-    background: transparent; border: 1px solid var(--line-strong); color: #94a3b8;
+    background: transparent; border: 1px solid var(--line-strong); color: var(--mm-tx-sub);
     height: 30px; padding: 0 12px; font-size: 12px; font-weight: 700;
     cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     margin-left: -1px; border-radius: 0;
@@ -222,49 +210,49 @@ select option { background: #0f172a; }
 .diff-btn:first-child { margin-left: 0; border-radius: var(--r) 0 0 var(--r); }
 .diff-btn:last-child  { border-radius: 0 var(--r) var(--r) 0; }
 .diff-btn:only-child  { border-radius: var(--r); }
-.diff-btn:hover { background: rgb(226 232 240 / 0.05); color: #e2e8f0; }
-.diff-btn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; position: relative; }
-.diff-btn .dcount { font-size: 10px; font-weight: 500; font-family: "IBM Plex Mono", ui-monospace, monospace; color: #64748b; }
-.diff-btn.active .dcount { color: #c7d2fe; }
+.diff-btn:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); color: var(--mm-tx); }
+.diff-btn.active { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); position: relative; }
+.diff-btn .dcount { font-size: 10px; font-weight: 500; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-faint); }
+.diff-btn.active .dcount { color: var(--mm-accent-pale); }
 
 /* =========================================================
  *  ① メンバーと希望
  * ========================================================= */
 .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
 .member-card {
-    text-align: left; background: #0b1222;
-    border: 1px solid var(--line); border-left: 3px solid var(--member-color, #6366f1);
+    text-align: left; background: var(--mm-inset);
+    border: 1px solid var(--line); border-left: 3px solid var(--member-color, var(--mm-accent));
     border-radius: var(--r); padding: 8px 11px;
     display: flex; flex-direction: column; gap: 3px; cursor: pointer;
     transition: background 0.12s, border-color 0.12s;
 }
-.member-card:hover { background: #131c2e; border-color: var(--line-strong); border-left-color: var(--member-color, #6366f1); }
-.member-card.inactive { opacity: 0.5; border-left-color: #334155; }
-.mc-name { font-size: 14px; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; }
-.mc-stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: #94a3b8; font-family: "IBM Plex Mono", ui-monospace, monospace; }
-.mc-stats .warn { color: #fda4af; }
-.mc-cp { font-size: 11px; color: #64748b; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.member-card:hover { background: #131c2e; border-color: var(--line-strong); border-left-color: var(--member-color, var(--mm-accent)); }
+.member-card.inactive { opacity: 0.5; border-left-color: var(--mm-line-strong); }
+.mc-name { font-size: 14px; font-weight: 700; color: var(--mm-tx-strong); display: flex; align-items: center; gap: 6px; }
+.mc-stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--mm-tx-sub); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.mc-stats .warn { color: var(--mm-danger-soft); }
+.mc-cp { font-size: 11px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; }
 
 .crumb { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-.crumb .who { font-size: 16px; font-weight: 700; color: #f1f5f9; }
+.crumb .who { font-size: 16px; font-weight: 700; color: var(--mm-tx-strong); }
 
 .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
 .char-card {
-    background: #0b1222; border: 1px solid var(--line); border-radius: var(--r); padding: 9px 10px;
+    background: var(--mm-inset); border: 1px solid var(--line); border-radius: var(--r); padding: 9px 10px;
 }
 .char-card.inactive { opacity: 0.5; }
 .cc-top { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
-.cc-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; color: #f1f5f9; }
+.cc-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; color: var(--mm-tx-strong); }
 .cc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .cc-fields .wide { grid-column: 1 / -1; }
 .cc-fields input, .cc-fields select { width: 100%; }
 .cc-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.cc-ranks { font-size: 10.5px; color: #64748b; }
-.cc-ranks a { color: #94a3b8; }
-.cc-ranks a:hover { color: #a5b4fc; text-decoration: underline; }
+.cc-ranks { font-size: 10.5px; color: var(--mm-tx-faint); }
+.cc-ranks a { color: var(--mm-tx-sub); }
+.cc-ranks a:hover { color: var(--mm-accent-soft); text-decoration: underline; }
 .char-icon {
     width: 30px; height: 30px; border-radius: var(--r);
-    background: #0f172a; border: 1px solid var(--line);
+    background: var(--mm-face); border: 1px solid var(--line);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; overflow: hidden;
 }
@@ -273,24 +261,24 @@ select option { background: #0f172a; }
 /* --- キャラ切り替えタブ（本体の切り替えボタンと同じ: 選んだものだけ藍で塗る） --- */
 .char-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
 .char-tab {
-    background: transparent; border: 1px solid var(--line-strong); color: #94a3b8;
+    background: transparent; border: 1px solid var(--line-strong); color: var(--mm-tx-sub);
     border-radius: var(--r); height: 30px; padding: 0 11px 0 5px; font-size: 12px; font-weight: 700;
     cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
 }
-.char-tab:hover { background: rgb(226 232 240 / 0.05); color: #fff; }
-.char-tab[aria-pressed="true"] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.char-tab:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); color: var(--mm-tx-strong); }
+.char-tab[aria-pressed="true"] { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); }
 .char-tab .icon {
     width: 20px; height: 20px; border-radius: var(--r); flex-shrink: 0; overflow: hidden;
-    background: #020617; display: flex; align-items: center; justify-content: center;
+    background: var(--mm-bg); display: flex; align-items: center; justify-content: center;
 }
 .char-tab .icon img { width: 100%; height: 100%; object-fit: contain; }
-.char-tab .ct-sub { font-size: 10px; font-weight: 500; color: #64748b; font-family: "IBM Plex Mono", ui-monospace, monospace; }
-.char-tab[aria-pressed="true"] .ct-sub { color: #c7d2fe; }
+.char-tab .ct-sub { font-size: 10px; font-weight: 500; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.char-tab[aria-pressed="true"] .ct-sub { color: var(--mm-accent-pale); }
 
 /* --- ボス行 × 難易度チップ（表と同じく行を線で区切る） --- */
 .wish-summary {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    font-size: 12px; color: #94a3b8; margin-bottom: 6px;
+    font-size: 12px; color: var(--mm-tx-sub); margin-bottom: 6px;
 }
 .wish-rows { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
 .wish-row {
@@ -298,36 +286,36 @@ select option { background: #0f172a; }
     padding: 5px 10px; border-bottom: 1px solid var(--line);
 }
 .wish-row:last-child { border-bottom: 0; }
-.wish-row:hover { background: rgb(226 232 240 / 0.03); }
+.wish-row:hover { background: color-mix(in srgb, var(--mm-tx) 3%, transparent); }
 .wr-boss { display: flex; align-items: center; gap: 8px; min-width: 178px; }
-.wr-boss-name { font-size: 13px; font-weight: 700; color: #e2e8f0; line-height: 1.25; }
-.wr-cap { display: block; font-size: 10px; color: #64748b; font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 400; }
+.wr-boss-name { font-size: 13px; font-weight: 700; color: var(--mm-tx); line-height: 1.25; }
+.wr-cap { display: block; font-size: 10px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 400; }
 .wr-chips { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
 .chip {
     display: inline-flex; align-items: center; gap: 5px;
     height: 28px; padding: 0 12px; border-radius: var(--r);
     border: 1px solid var(--line-strong); background: transparent;
-    font-size: 12px; font-weight: 700; color: #64748b; cursor: pointer;
+    font-size: 12px; font-weight: 700; color: var(--mm-tx-faint); cursor: pointer;
     transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.chip:hover { background: rgb(226 232 240 / 0.05); color: #e2e8f0; }
+.chip:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); color: var(--mm-tx); }
 /* 選んだ難易度は枠と文字を難易度色にし、地に同じ色を薄く敷く（ベタ塗りは周りから浮くので避ける）。 */
-.chip.on[data-d="EASY"]    { color: #e5e7eb; border-color: #9ca3af; background: rgb(156 163 175 / 0.18); }
-.chip.on[data-d="NORMAL"]  { color: #67e8f9; border-color: #22d3ee; background: rgb(34 211 238 / 0.14); }
-.chip.on[data-d="HARD"]    { color: #fca5a5; border-color: #f87171; background: rgb(248 113 113 / 0.14); }
-.chip.on[data-d="CHAOS"]   { color: #fde047; border-color: #facc15; background: rgb(250 204 21 / 0.14); }
-.chip.on[data-d="EXTREME"] { color: #f87171; border-color: #ef4444; background: rgb(239 68 68 / 0.16); }
+.chip.on[data-d="EASY"]    { color: var(--mm-diff-easy); border-color: var(--mm-diff-easy); background: color-mix(in srgb, var(--mm-diff-easy) 16%, transparent); }
+.chip.on[data-d="NORMAL"]  { color: var(--mm-diff-normal); border-color: var(--mm-diff-normal); background: color-mix(in srgb, var(--mm-diff-normal) 16%, transparent); }
+.chip.on[data-d="HARD"]    { color: var(--mm-diff-hard); border-color: var(--mm-diff-hard); background: color-mix(in srgb, var(--mm-diff-hard) 16%, transparent); }
+.chip.on[data-d="CHAOS"]   { color: var(--mm-diff-chaos); border-color: var(--mm-diff-chaos); background: color-mix(in srgb, var(--mm-diff-chaos) 16%, transparent); }
+.chip.on[data-d="EXTREME"] { color: var(--mm-diff-extreme); border-color: var(--mm-diff-extreme); background: color-mix(in srgb, var(--mm-diff-extreme) 16%, transparent); }
 .chip .mark { font-size: 11px; line-height: 1; }
-.wr-state { font-size: 11px; color: #475569; min-width: 82px; text-align: right; }
-.wr-state.on { color: #6ee7b7; }
-.wr-state.placed { color: #a5b4fc; font-weight: 700; }
+.wr-state { font-size: 11px; color: var(--mm-tx-off); min-width: 82px; text-align: right; }
+.wr-state.on { color: var(--mm-ok-soft); }
+.wr-state.placed { color: var(--mm-accent-soft); font-weight: 700; }
 
 /* =========================================================
  *  ② 編成編集
  * ========================================================= */
 .builder-bar {
     display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap;
-    background: #0f172a; border: 1px solid var(--line); border-radius: var(--r);
+    background: var(--mm-face); border: 1px solid var(--line); border-radius: var(--r);
     padding: 8px 10px; margin-bottom: 10px;
 }
 .builder-bar .bar-label { font-size: 11px; color: var(--muted); }
@@ -338,120 +326,119 @@ select option { background: #0f172a; }
 @media (max-width: 900px) { .builder { grid-template-columns: 1fr; } }
 
 .cand-pane {
-    background: #0f172a; border: 1px solid var(--line); border-radius: var(--r);
+    background: var(--mm-face); border: 1px solid var(--line); border-radius: var(--r);
     padding: 10px; position: sticky; top: 4px;
 }
 .cand-list { display: flex; flex-direction: column; gap: 3px; max-height: 58vh; overflow-y: auto; padding-right: 3px; }
 .cand {
     display: flex; align-items: center; gap: 7px;
-    padding: 5px 7px; background: #0b1222;
-    border: 1px solid var(--line); border-left: 3px solid #334155;
+    padding: 5px 7px; background: var(--mm-inset);
+    border: 1px solid var(--line); border-left: 3px solid var(--mm-line-strong);
     border-radius: var(--r); cursor: grab; user-select: none; flex-shrink: 0;
     transition: background 0.12s, border-color 0.12s, opacity 0.12s;
 }
 .cand:hover { background: #131c2e; border-color: var(--line-strong); }
 .cand:active { cursor: grabbing; }
-/* メイン=藍 / サブ=琥珀 */
+/* メイン=藍 / サブ=灰 */
 .cand.main { border-left-color: var(--role-main); }
 .cand.sub  { border-left-color: var(--role-sub); }
 .cand.sub .cand-name { color: var(--role-sub-text); }
-.cand.selected { background: #1e1b4b; border-color: #6366f1; border-left-color: #6366f1; }
-.cand.sub.selected { background: #1c1405; border-color: var(--role-sub); border-left-color: var(--role-sub); }
+.cand.selected { background: var(--mm-accent-bg); border-color: var(--mm-accent); border-left-color: var(--mm-accent); }
 .cand.dragging { opacity: 0.4; }
 .cand.placed-elsewhere { opacity: 0.45; cursor: default; }
 .cand .icon {
     width: 22px; height: 22px; border-radius: var(--r); flex-shrink: 0; overflow: hidden;
-    background: #020617; display: flex; align-items: center; justify-content: center;
+    background: var(--mm-bg); display: flex; align-items: center; justify-content: center;
 }
 .cand .icon img { width: 100%; height: 100%; object-fit: contain; }
 .cand-main { flex: 1; min-width: 0; }
-.cand-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cand-meta { font-size: 10.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cand-meta.warn { color: #fda4af; }
+.cand-name { font-size: 12.5px; font-weight: 700; color: var(--mm-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cand-meta { font-size: 10.5px; color: var(--mm-tx-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cand-meta.warn { color: var(--mm-danger-soft); }
 .cand-cp { text-align: right; flex-shrink: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; }
-.cand-cp .cp { font-size: 11.5px; font-weight: 700; color: #a5b4fc; }
-.cand-cp .hx { font-size: 10px; color: #64748b; }
+.cand-cp .cp { font-size: 11.5px; font-weight: 700; color: var(--mm-accent-soft); }
+.cand-cp .hx { font-size: 10px; color: var(--mm-tx-faint); }
 .upper-badge {
     display: inline-block; font-size: 9.5px; font-weight: 700;
-    color: #fda4af; background: #3b0d22; border: 1px solid #9f1239;
+    color: var(--mm-danger-soft); background: var(--mm-danger-bg); border: 1px solid var(--mm-danger-line);
     border-radius: var(--r); padding: 0 4px; margin-top: 2px;
 }
 .drop-back {
     margin-top: 8px; padding: 8px; text-align: center;
     border: 1px dashed var(--line-strong); border-radius: var(--r);
-    font-size: 11px; color: #64748b;
+    font-size: 11px; color: var(--mm-tx-faint);
 }
-.drop-back.hot { border-color: #22c55e; border-style: solid; color: #6ee7b7; background: rgba(34,197,94,0.08); }
+.drop-back.hot { border-color: var(--mm-ok); border-style: solid; color: var(--mm-ok-soft); background: color-mix(in srgb, var(--mm-ok) 8%, transparent); }
 
 .party-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 8px; align-items: start; }
 .party-card {
-    background: #0f172a; border: 1px solid var(--line);
-    border-top: 3px solid var(--diff-color, #334155);
+    background: var(--mm-face); border: 1px solid var(--line);
+    border-top: 3px solid var(--diff-color, var(--mm-line-strong));
     border-radius: var(--r); overflow: hidden;
     transition: border-color 0.15s, opacity 0.15s;
 }
 .party-card.blocked { opacity: 0.38; }
-.party-card.hot { border-color: #22c55e; box-shadow: 0 0 0 1px #22c55e inset; }
+.party-card.hot { border-color: var(--mm-ok); box-shadow: 0 0 0 1px var(--mm-ok) inset; }
 .party-head {
     display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
     padding: 6px 8px 2px;
 }
-.party-name-input { width: 82px; height: 26px; font-size: 13px; font-weight: 700; color: #f1f5f9; }
-.party-count { font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: #64748b; }
-.party-count.full { color: #6ee7b7; font-weight: 700; }
+.party-name-input { width: 82px; height: 26px; font-size: 13px; font-weight: 700; color: var(--mm-tx-strong); }
+.party-count { font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-faint); }
+.party-count.full { color: var(--mm-ok-soft); font-weight: 700; }
 /* 公開／下書きの切り替え。公開中は緑で塗り、下書きは枠だけ。 */
 .pill {
     font-size: 11px; font-weight: 700;
     height: 24px; padding: 0 10px; border-radius: var(--r); cursor: pointer;
-    background: transparent; border: 1px solid var(--line-strong); color: #94a3b8;
+    background: transparent; border: 1px solid var(--line-strong); color: var(--mm-tx-sub);
 }
-.pill:hover { border-color: #475569; color: #e2e8f0; }
-.pill.published { background: #059669; border-color: #059669; color: #fff; }
+.pill:hover { border-color: var(--mm-tx-off); color: var(--mm-tx); }
+.pill.published { background: var(--mm-ok-line); border-color: var(--mm-ok-line); color: var(--mm-tx-strong); }
 
 /* --slot-h: 空きスロットを埋まっているスロット（アイコン＋キャラ名＋メンバー名の
    2行ぶん）と同じ高さに揃える。PTごとに枠の位置がずれると人数が読み取りにくい。 */
 .slots { list-style: none; margin: 0; padding: 4px 8px 6px; display: flex; flex-direction: column; gap: 3px; --slot-h: 44px; }
 .slot { display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: var(--r); min-height: var(--slot-h); }
-.slot.filled { background: #0b1222; border: 1px solid var(--line); cursor: grab; }
+.slot.filled { background: var(--mm-inset); border: 1px solid var(--line); cursor: grab; }
 .slot.filled:active { cursor: grabbing; }
 .slot.filled.dragging { opacity: 0.4; }
 /* メイン=藍 / サブ=琥珀。左端の線と名前の色で見分ける（バッジは色に頼らない保険）*/
 .slot.filled.main { border-left: 3px solid var(--role-main); }
 .slot.filled.sub  { border-left: 3px solid var(--role-sub); }
 .slot.filled.sub .slot-name { color: var(--role-sub-text); }
-.slot.empty { border: 1px dashed var(--line); color: #475569; font-size: 11px; }
-.slot-no { font-size: 10px; color: #475569; font-family: "IBM Plex Mono", ui-monospace, monospace; width: 12px; text-align: right; flex-shrink: 0; }
+.slot.empty { border: 1px dashed var(--line); color: var(--mm-tx-off); font-size: 11px; }
+.slot-no { font-size: 10px; color: var(--mm-tx-off); font-family: "IBM Plex Mono", ui-monospace, monospace; width: 12px; text-align: right; flex-shrink: 0; }
 .slot .icon {
     width: 24px; height: 24px; border-radius: var(--r); flex-shrink: 0; overflow: hidden;
-    background: #020617; display: flex; align-items: center; justify-content: center;
+    background: var(--mm-bg); display: flex; align-items: center; justify-content: center;
 }
 .slot .icon img { width: 100%; height: 100%; object-fit: contain; }
 .slot-body { flex: 1; min-width: 0; line-height: 1.25; }
-.slot-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-name { font-size: 12.5px; font-weight: 700; color: var(--mm-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot-name a { color: inherit; }
-.slot-name a:hover { color: #a5b4fc; text-decoration: underline; }
-.slot-owner { font-size: 10.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-name a:hover { color: var(--mm-accent-soft); text-decoration: underline; }
+.slot-owner { font-size: 10.5px; color: var(--mm-tx-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot-cp { text-align: right; flex-shrink: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; }
-.slot-cp .cp { font-size: 11.5px; font-weight: 700; color: #a5b4fc; }
-.slot-cp .hx { font-size: 10px; color: #64748b; }
+.slot-cp .cp { font-size: 11.5px; font-weight: 700; color: var(--mm-accent-soft); }
+.slot-cp .hx { font-size: 10px; color: var(--mm-tx-faint); }
 .slot-x {
-    background: none; border: 0; color: #475569; cursor: pointer; flex-shrink: 0;
+    background: none; border: 0; color: var(--mm-tx-off); cursor: pointer; flex-shrink: 0;
     width: 20px; height: 20px; border-radius: var(--r);
     display: flex; align-items: center; justify-content: center;
 }
-.slot-x:hover { color: #f87171; background: rgb(248 113 113 / 0.10); }
+.slot-x:hover { color: var(--mm-danger); background: color-mix(in srgb, var(--mm-danger) 10%, transparent); }
 .add-here {
     font-size: 11px; font-weight: 700; height: 22px; padding: 0 9px; border-radius: var(--r);
-    background: #4f46e5; border: 1px solid #4f46e5; color: #fff; cursor: pointer;
+    background: var(--mm-accent-fill); border: 1px solid var(--mm-accent-fill); color: var(--mm-tx-strong); cursor: pointer;
 }
-.add-here:hover { background: #6366f1; }
-.block-reason { font-size: 11px; color: #fda4af; padding: 0 10px 7px; }
+.add-here:hover { background: var(--mm-accent); }
+.block-reason { font-size: 11px; color: var(--mm-danger-soft); padding: 0 10px 7px; }
 .party-foot {
     display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
     padding: 6px 8px; border-top: 1px solid var(--line);
-    font-size: 11px; color: #64748b; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace;
 }
-.party-foot strong { color: #a5b4fc; font-weight: 700; }
+.party-foot strong { color: var(--mm-accent-soft); font-weight: 700; }
 .party-memo {
     flex: 1; min-width: 110px; height: 24px; font-family: inherit; font-size: 11px;
     padding: 0 6px;
@@ -461,46 +448,46 @@ select option { background: #0f172a; }
  *  ③ ダッシュボード
  * ========================================================= */
 .dash-hero {
-    background: #0f172a;
+    background: var(--mm-face);
     border: 1px solid var(--line); border-radius: var(--r);
     padding: 10px 14px 14px; margin-bottom: 12px;
 }
 .dash-hero-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.dash-hero-head h2 { font-size: 14px; font-weight: 700; color: #f1f5f9; margin: 0; }
+.dash-hero-head h2 { font-size: 14px; font-weight: 700; color: var(--mm-tx-strong); margin: 0; }
 .mine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 6px; }
 .mine {
-    background: #0b1222; border: 1px solid var(--line);
-    border-left: 3px solid var(--diff-color, #334155);
+    background: var(--mm-inset); border: 1px solid var(--line);
+    border-left: 3px solid var(--diff-color, var(--mm-line-strong));
     border-radius: var(--r); padding: 8px 10px;
 }
-.mine-boss { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #f1f5f9; }
-.mine-who { font-size: 11px; color: #94a3b8; margin-top: 3px; }
-.mine-mates { font-size: 11px; color: #64748b; margin-top: 4px; line-height: 1.5; }
-.mine-memo { font-size: 11px; color: #a5b4fc; margin-top: 4px; }
-.hero-empty { font-size: 12px; color: #64748b; }
+.mine-boss { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--mm-tx-strong); }
+.mine-who { font-size: 11px; color: var(--mm-tx-sub); margin-top: 3px; }
+.mine-mates { font-size: 11px; color: var(--mm-tx-faint); margin-top: 4px; line-height: 1.5; }
+.mine-memo { font-size: 11px; color: var(--mm-accent-soft); margin-top: 4px; }
+.hero-empty { font-size: 12px; color: var(--mm-tx-faint); }
 
 /* Boss card (編成全体) */
 /* ボスカードは縦に積む。1ボス=1行なので、PT枠を横に広く使える。 */
 .boss-grid { display: flex; flex-direction: column; gap: 8px; }
 .boss-card {
     /* 地は一段沈めた色。ボスの色は左端の線で出す。 */
-    background: #0b1222;
+    background: var(--mm-inset);
     border: 1px solid var(--line);
-    border-left: 3px solid var(--boss-color, #6366f1);
+    border-left: 3px solid var(--boss-color, var(--mm-accent));
     border-radius: var(--r); padding: 9px 11px;
 }
 .boss-card.empty { opacity: 0.55; }
 .boss-card.empty:hover { opacity: 1; }
 .boss-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
 .boss-head-info { flex: 1; min-width: 0; }
-.boss-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #f1f5f9; }
+.boss-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--mm-tx-strong); }
 .boss-title-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .boss-subtitle {
-    font-size: 11px; color: #64748b; font-family: "IBM Plex Mono", ui-monospace, monospace; margin-top: 1px;
+    font-size: 11px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; margin-top: 1px;
     display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
 .boss-empty-hint {
-    text-align: center; font-size: 11px; color: #475569;
+    text-align: center; font-size: 11px; color: var(--mm-tx-off);
     padding: 8px; border: 1px dashed var(--line); border-radius: var(--r);
 }
 /* PTカードは左から右へ並べる。段数は定員で決める:
@@ -527,7 +514,7 @@ select option { background: #0f172a; }
     }
 }
 .party-mini {
-    min-width: 0; background: #0f172a; border: 1px solid var(--line);
+    min-width: 0; background: var(--mm-face); border: 1px solid var(--line);
     border-radius: var(--r); padding: 6px; display: flex; flex-direction: column; gap: 3px;
 }
 .party-mini-head {
@@ -536,33 +523,33 @@ select option { background: #0f172a; }
 }
 .party-mini-letter {
     font-family: "Orbitron", sans-serif; font-size: 10px; font-weight: 700;
-    background: rgb(226 232 240 / 0.10); color: #cbd5e1; padding: 1px 5px; border-radius: var(--r);
+    background: color-mix(in srgb, var(--mm-tx) 10%, transparent); color: var(--mm-tx-body); padding: 1px 5px; border-radius: var(--r);
 }
-.party-mini-name { font-size: 12px; font-weight: 700; color: #e2e8f0; flex: 1; min-width: 0;
+.party-mini-name { font-size: 12px; font-weight: 700; color: var(--mm-tx); flex: 1; min-width: 0;
                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .party-mini-members { display: flex; flex-direction: column; gap: 2px; min-height: 24px; }
 .party-mini-member {
     display: flex; align-items: center; gap: 6px;
-    padding: 3px 5px; background: #0b1222; border: 1px solid var(--line); border-radius: var(--r);
+    padding: 3px 5px; background: var(--mm-inset); border: 1px solid var(--line); border-radius: var(--r);
 }
 .party-mini-member.sub { border-left: 3px solid var(--role-sub); }
 .party-mini-member.sub .pmm-name { color: var(--role-sub-text); }
-.party-mini-member.vacant { border-style: dashed; border-color: rgb(253 164 175 / 0.25); background: transparent; }
+.party-mini-member.vacant { border-style: dashed; border-color: color-mix(in srgb, var(--mm-danger-soft) 25%, transparent); background: transparent; }
 .party-mini-member .mini-icon {
-    width: 20px; height: 20px; border-radius: var(--r); background: #020617;
+    width: 20px; height: 20px; border-radius: var(--r); background: var(--mm-bg);
     display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
 }
 .party-mini-member .mini-icon img { width: 100%; height: 100%; object-fit: contain; }
 .party-mini-member .pmm-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
-                               text-overflow: ellipsis; color: #e2e8f0; font-size: 12px; font-weight: 500; }
-.party-mini-member .pmm-owner { font-size: 10.5px; color: #64748b; flex-shrink: 0; max-width: 84px;
+                               text-overflow: ellipsis; color: var(--mm-tx); font-size: 12px; font-weight: 500; }
+.party-mini-member .pmm-owner { font-size: 10.5px; color: var(--mm-tx-faint); flex-shrink: 0; max-width: 84px;
                                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.party-mini-member .pmm-cp { color: #a5b4fc; font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; font-size: 11px; flex-shrink: 0; }
-.party-mini-member .pmm-vacant { flex: 1; font-size: 11px; color: #fda4af; font-weight: 700; }
-.party-mini-member.me { border-color: #6366f1; background: #1e1b4b; }
-.party-mini-memo { font-size: 10.5px; color: #64748b; border-top: 1px solid var(--line); padding-top: 4px; }
-.party-mini-total { font-size: 10.5px; color: #64748b; font-family: "IBM Plex Mono", ui-monospace, monospace; margin-left: auto; padding-top: 3px; }
-.party-mini-total strong { color: #a5b4fc; font-weight: 700; }
+.party-mini-member .pmm-cp { color: var(--mm-accent-soft); font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; font-size: 11px; flex-shrink: 0; }
+.party-mini-member .pmm-vacant { flex: 1; font-size: 11px; color: var(--mm-danger-soft); font-weight: 700; }
+.party-mini-member.me { border-color: var(--mm-accent); background: var(--mm-accent-bg); }
+.party-mini-memo { font-size: 10.5px; color: var(--mm-tx-faint); border-top: 1px solid var(--line); padding-top: 4px; }
+.party-mini-total { font-size: 10.5px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; margin-left: auto; padding-top: 3px; }
+.party-mini-total strong { color: var(--mm-accent-soft); font-weight: 700; }
 
 /* 空き枠 / 未配置 */
 .gap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; align-items: start; }
@@ -575,15 +562,15 @@ select option { background: #0f172a; }
     font-size: 12px; flex-shrink: 0;
 }
 .gap-row:last-child { border-bottom: 0; }
-.gap-row:hover { background: rgb(226 232 240 / 0.03); }
-.gap-row .gr-name { font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gap-row .gr-sub { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gap-row .gr-cp { font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: #a5b4fc; flex-shrink: 0; }
+.gap-row:hover { background: color-mix(in srgb, var(--mm-tx) 3%, transparent); }
+.gap-row .gr-name { font-weight: 700; color: var(--mm-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gap-row .gr-sub { font-size: 11px; color: var(--mm-tx-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gap-row .gr-cp { font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-accent-soft); flex-shrink: 0; }
 
 /* テキスト出力 */
 .out-text {
     width: 100%; min-height: 230px; font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11.5px; background: #0b1222;
+    font-size: 11.5px; background: var(--mm-inset);
 }
 
 /* データ入出力モーダル */
@@ -595,19 +582,19 @@ select option { background: #0f172a; }
 }
 
 /* === Modals（daisyUI の modal / modal-box。中の区切りはここで描く） === */
-.modal.modal-open { background-color: rgb(2 6 23 / 0.8); }
+.modal.modal-open { background-color: color-mix(in srgb, var(--mm-bg) 80%, transparent); }
 /* 確認ダイアログは他のモーダル（データ画面など）の上に出す */
 #confirm-modal { z-index: 1000; }
 .modal-box.sb-modal {
     padding: 0; width: 100%; max-height: 92vh;
     display: flex; flex-direction: column; overflow: hidden;
-    background: #0f172a; border: 1px solid var(--line-strong);
+    background: var(--mm-face); border: 1px solid var(--line-strong);
 }
 .modal-head {
     padding: 11px 16px 0;
     display: flex; align-items: center; justify-content: space-between;
 }
-.modal-title { font-size: 14px; font-weight: 700; color: #f1f5f9; }
+.modal-title { font-size: 14px; font-weight: 700; color: var(--mm-tx-strong); }
 .modal-body { padding: 10px 16px; overflow-y: auto; flex: 1; }
 .modal-foot {
     padding: 10px 16px; border-top: 1px solid var(--line);
@@ -617,12 +604,12 @@ select option { background: #0f172a; }
 /* === Toast（daisyUI の toast と名前が重なるので sb-toast） === */
 .sb-toast {
     position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
-    background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+    background: var(--mm-line); border: 1px solid var(--mm-line-strong); color: var(--mm-tx);
     padding: 8px 16px; border-radius: var(--r); font-size: 12px; font-weight: 600;
     box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 1100;
 }
-.sb-toast.warn { background: #3b0d22; border-color: #9f1239; color: #fecdd3; }
-.sb-toast.ok   { background: #052e1b; border-color: #047857; color: #a7f3d0; }
+.sb-toast.warn { background: var(--mm-danger-bg); border-color: var(--mm-danger-line); color: var(--mm-danger-soft); }
+.sb-toast.ok   { background: var(--mm-ok-bg); border-color: var(--mm-ok-line); color: var(--mm-ok-soft); }
 @media (prefers-reduced-motion: no-preference) {
     .sb-toast { animation: rise 0.16s ease-out; }
     @keyframes rise {
@@ -641,7 +628,7 @@ select option { background: #0f172a; }
 
 /* === 画像出力プレビュー === */
 .image-preview-box {
-    background: #020617; border: 1px solid var(--line); border-radius: var(--r);
+    background: var(--mm-bg); border: 1px solid var(--line); border-radius: var(--r);
     padding: 8px; max-height: 66vh; overflow: auto;
 }
 .image-preview-box img { display: block; width: 100%; height: auto; }
@@ -649,21 +636,21 @@ select option { background: #0f172a; }
 /* === ソロ消化枠（編成編集） === */
 .solo-card {
     margin-top: 8px;
-    background: #0f172a; border: 1px dashed var(--line-strong); border-radius: var(--r);
+    background: var(--mm-face); border: 1px dashed var(--line-strong); border-radius: var(--r);
     padding: 9px 10px;
     transition: border-color 0.15s, opacity 0.15s;
 }
-.solo-card.hot { border-color: #22c55e; border-style: solid; background: rgba(34,197,94,0.06); }
+.solo-card.hot { border-color: var(--mm-ok); border-style: solid; background: color-mix(in srgb, var(--mm-ok) 6%, transparent); }
 .solo-card.blocked { opacity: 0.45; }
-.solo-head { display: flex; align-items: center; gap: 7px; color: #94a3b8; margin-bottom: 7px; }
-.solo-title { font-size: 13px; font-weight: 700; color: #e2e8f0; }
-.solo-count { font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: #64748b; }
-.solo-empty { font-size: 11px; color: #64748b; line-height: 1.6; }
+.solo-head { display: flex; align-items: center; gap: 7px; color: var(--mm-tx-sub); margin-bottom: 7px; }
+.solo-title { font-size: 13px; font-weight: 700; color: var(--mm-tx); }
+.solo-count { font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-faint); }
+.solo-empty { font-size: 11px; color: var(--mm-tx-faint); line-height: 1.6; }
 .solo-list { display: flex; flex-wrap: wrap; gap: 4px; }
 .solo-chip {
     display: flex; align-items: center; gap: 6px;
     padding: 4px 6px; min-width: 190px;
-    background: #0b1222; border: 1px solid var(--line); border-left: 3px solid var(--role-main);
+    background: var(--mm-inset); border: 1px solid var(--line); border-left: 3px solid var(--role-main);
     border-radius: var(--r); cursor: grab;
 }
 .solo-chip:active { cursor: grabbing; }
@@ -672,24 +659,24 @@ select option { background: #0f172a; }
 .solo-chip.sub .solo-name { color: var(--role-sub-text); }
 .solo-chip .icon {
     width: 22px; height: 22px; border-radius: var(--r); flex-shrink: 0; overflow: hidden;
-    background: #020617; display: flex; align-items: center; justify-content: center;
+    background: var(--mm-bg); display: flex; align-items: center; justify-content: center;
 }
 .solo-chip .icon img { width: 100%; height: 100%; object-fit: contain; }
 .solo-body { flex: 1; min-width: 0; line-height: 1.25; }
-.solo-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.solo-owner { font-size: 10.5px; color: #64748b; }
-.solo-cp { font-size: 11.5px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; color: #a5b4fc; flex-shrink: 0; }
+.solo-name { font-size: 12.5px; font-weight: 700; color: var(--mm-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.solo-owner { font-size: 10.5px; color: var(--mm-tx-faint); }
+.solo-cp { font-size: 11.5px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; color: var(--mm-accent-soft); flex-shrink: 0; }
 
 /* === ソロ消化（ダッシュボード） === */
 .solo-line {
     display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
     margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
 }
-.solo-line-title { font-size: 11px; font-weight: 700; color: #94a3b8; }
+.solo-line-title { font-size: 11px; font-weight: 700; color: var(--mm-tx-sub); }
 .solo-line-names { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
 .solo-name-chip {
-    font-size: 11px; color: #cbd5e1;
-    background: #0f172a; border: 1px solid var(--line); border-radius: var(--r); padding: 1px 6px;
+    font-size: 11px; color: var(--mm-tx-body);
+    background: var(--mm-face); border: 1px solid var(--line); border-radius: var(--r); padding: 1px 6px;
 }
-.solo-name-chip.sub { color: var(--role-sub-text); border-color: #3b2708; }
-.solo-name-chip.me { border-color: #6366f1; background: #1e1b4b; }
+.solo-name-chip.sub { color: var(--role-sub-text); border-color: var(--line-strong); }
+.solo-name-chip.me { border-color: var(--mm-accent); background: var(--mm-accent-bg); }

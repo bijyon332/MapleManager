@@ -39,9 +39,9 @@ const symbolPlanner = (() => {
     const MAX = { arc: 20, aut: 11 };
     const force = (kind, lv) => (lv <= 0 ? 0 : kind === 'arc' ? 20 + lv * 10 : lv * 10);
     const GROUPS = [
-        { id: 'arc', label: 'アーケイン', color: '#818cf8', forceLabel: 'アーケインフォース' },
-        { id: 'aut', label: 'オーセンティック', color: '#fbbf24', forceLabel: 'オーセンティックフォース' },
-        { id: 'grand', label: 'グランドオーセンティック', color: '#f97316', forceLabel: '' },
+        { id: 'arc', label: 'アーケイン', color: 'var(--mm-cat-indigo)', forceLabel: 'アーケインフォース' },
+        { id: 'aut', label: 'オーセンティック', color: 'var(--mm-cat-gold)', forceLabel: 'オーセンティックフォース' },
+        { id: 'grand', label: 'グランドオーセンティック', color: 'var(--mm-cat-orange)', forceLabel: '' },
     ];
     const M = 1e6;
     // cost: Lv n→n+1 のメル（whackybeanz の Meso Cost Table、2026-02-17 時点の GMS）
@@ -339,7 +339,7 @@ const symbolPlanner = (() => {
                     ${lvField}
                 </div>
                 <div class="sp-stat">
-                    <span class="sp-stat-l">入力した日${e.estFrom ? `<span class="text-amber-400 ml-1" title="前に入力した日から、デイリー・週課・イベントをやった前提で今日まで進めた見込みです。違っていたら今の値に直してください">（${D.short(e.estFrom)} の入力から推定）</span>` : ''}</span>
+                    <span class="sp-stat-l">入力した日${e.estFrom ? `<span class="text-warning ml-1" title="前に入力した日から、デイリー・週課・イベントをやった前提で今日まで進めた見込みです。違っていたら今の値に直してください">（${D.short(e.estFrom)} の入力から推定）</span>` : ''}</span>
                     <span class="sp-stat-v flex items-center gap-2"><b class="text-white font-mono mr-1">${D.full(e.asOf)}</b>
                         ${toggle('day', dayDone, 'デイリー済み', 'この日のデイリーはもう済ませた（オンにすると、入力した日のデイリーの分を足しません）')}
                         ${toggle('week', weekDone, '週課済み', 'この週の週課はもう済ませた（オンにすると、入力した週の週課の分を足しません）')}
@@ -385,7 +385,7 @@ const symbolPlanner = (() => {
                     <td><div class="sp-bar" title="${r.acc.toLocaleString()} / ${totalOf(s).toLocaleString()}"><span style="width:${pct}%;background:${g.color}"></span></div><span class="sp-pct">${pct}%</span></td>
                     <td class="font-mono text-right">${r.lvAt > r.lv ? `<b class="text-white">Lv ${r.lvAt}</b>` : `<span class="text-base-content/45">Lv ${r.lvAt || '—'}</span>`}</td>
                     <td class="font-mono">${maxed ? '<span class="text-base-content/40">—</span>' : r.maxOn ? `<b style="color:${g.color}">${D.full(r.maxOn)}</b> <span class="text-[11px] text-base-content/50">あと${daysTo}日</span>` : `<span class="text-base-content/40">${lock ? '—' : '3年以上'}</span>`}</td>
-                    <td class="font-mono text-right">${maxed ? '' : `<span class="sp-left"><span class="text-white">${left.toLocaleString()}<span class="text-[11px] text-base-content/45">個</span></span><span class="text-[11px] text-amber-200/90">${fmtMeso(mesoLeft(s, r.lv))}</span></span>`}</td>
+                    <td class="font-mono text-right">${maxed ? '' : `<span class="sp-left"><span class="text-white">${left.toLocaleString()}<span class="text-[11px] text-base-content/45">個</span></span><span class="text-[11px] text-meso">${fmtMeso(mesoLeft(s, r.lv))}</span></span>`}</td>
                 </tr>`;
             };
             const arcF = rs.reduce((a, r) => a + force(r.s.kind, r.lv), 0);
@@ -398,7 +398,7 @@ const symbolPlanner = (() => {
                     <span class="text-sm font-bold text-white">${g.label}</span>
                     <span class="text-[11px] font-mono text-base-content/50">フォース <b style="color:${g.color}">${arcF}</b> / ${capF}</span>
                     <span class="flex-1"></span>
-                    ${mesoSum ? `<span class="text-[11px] text-base-content/50">残りのメル <b class="font-mono text-amber-200">${fmtMeso(mesoSum)}</b></span>` : ''}
+                    ${mesoSum ? `<span class="text-[11px] text-base-content/50">残りのメル <b class="font-mono text-meso">${fmtMeso(mesoSum)}</b></span>` : ''}
                 </div>
                 <div class="overflow-x-auto">
                     <table class="table table-sm sp-table">
@@ -411,7 +411,7 @@ const symbolPlanner = (() => {
         };
 
         const evNow = events.filter((ev) => D.ok(ev.start) && (ev.mode === 'once' ? ev.start >= e.asOf : (D.ok(ev.end) ? ev.end : ev.start) >= e.asOf));
-        const evLine = evNow.length ? `<div class="text-[11px] text-base-content/55 flex items-center gap-1.5 px-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>イベント ${evNow.length}件を足しています（${evNow.map((ev) => esc(ev.memo || targetLabel(ev.target))).slice(0, 4).join('、')}${evNow.length > 4 ? ' ほか' : ''}）</div>` : '';
+        const evLine = evNow.length ? `<div class="text-[11px] text-base-content/55 flex items-center gap-1.5 px-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>イベント ${evNow.length}件を足しています（${evNow.map((ev) => esc(ev.memo || targetLabel(ev.target))).slice(0, 4).join('、')}${evNow.length > 4 ? ' ほか' : ''}）</div>` : '';
 
         return `<div class="space-y-3 max-w-[1400px]">${head}${evLine}${GROUPS.map(groupHTML).join('')}</div>`;
     }
@@ -685,7 +685,7 @@ const symbolPlanner = (() => {
         <div class="space-y-3 max-w-[1400px]">
             <div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
                 <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                    <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
                     <span class="text-sm font-bold text-white">イベント</span>
                     <span class="text-[11px] text-base-content/50 flex-1">${lo === hi ? '' : `${D.short(lo)} 〜 ${D.short(hi)}`}</span>
                     <span id="spe-msg" class="text-[11px] text-emerald-400">${esc(msg)}</span>

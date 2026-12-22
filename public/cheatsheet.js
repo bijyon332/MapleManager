@@ -139,7 +139,7 @@ const cheatsheet = {
     //  ボスの表（行 = ボス、列 = 難易度 × ボスLv / 必要 / 最大）
     //  数字の位置が揃うよう、1マスには数字1つだけを入れる。
     // ---------------------------------------------------------
-    TIER_COLOR: { 1.5: 'text-amber-300', 1.3: 'text-orange-400', 1.1: 'text-rose-300' },
+    TIER_COLOR: { 1.5: 'text-cat-gold', 1.3: 'text-cat-orange', 1.1: 'text-cat-pink' },
 
     // 1.5倍がシンボル上限（1320）を超えるときは、届く中で一番上の倍率を出す。
     // どれも届かない（暗黒の魔法使い）ときは 1.1倍 を出す。倍率は色で見分ける。
@@ -161,7 +161,7 @@ const cheatsheet = {
         return [
             `<span class="text-slate-500">${c.lv}</span>`,
             `<b class="text-cyan-300">${c.sac}</b>`,
-            `<b class="text-amber-300">${c.sac + this.SACRED_MAX_OVER}</b>`,
+            `<b class="text-white">${c.sac + this.SACRED_MAX_OVER}</b>`,
         ];
     },
 
@@ -331,12 +331,12 @@ const cheatsheet = {
                 <th class="text-right px-1.5 pb-1 font-normal">1人分</th>`).join('')}</tr>`;
         const rows = list.map(b => `<tr class="border-t border-base-content/10">
             <td class="px-1.5 py-0.5 whitespace-nowrap"><span class="text-slate-100 font-bold">${b.name}</span>
-                <span class="text-[10px] text-slate-500 ml-1">${b.party}人</span>${b.monthly ? '<span class="ml-1 text-[10px] text-rose-300">月</span>' : ''}${b.unknown ? '<span class="ml-1 text-[10px] text-amber-400" title="上のボスの表に要求フォースが無いので、オーセンティックの先頭に仮置きしている">要求未登録</span>' : ''}</td>
+                <span class="text-[10px] text-slate-500 ml-1">${b.party}人</span>${b.monthly ? '<span class="ml-1 text-[10px] text-month">月</span>' : ''}${b.unknown ? '<span class="ml-1 text-[10px] text-warning" title="上のボスの表に要求フォースが無いので、オーセンティックの先頭に仮置きしている">要求未登録</span>' : ''}</td>
             ${cols.map(c => {
                 const x = b[c.key];
                 if (!x) return '<td colspan="2" class="px-1.5 py-0.5 text-center text-slate-700 border-l border-base-content/10">—</td>';
                 return `<td class="px-1.5 py-0.5 text-right border-l border-base-content/10" title="${x.meso.toLocaleString()}">
-                        ${x.chaos ? '<span class="text-[10px] text-slate-500 mr-1">C</span>' : ''}<b class="text-amber-300">${this.fmtM(x.meso)}</b></td>
+                        ${x.chaos ? '<span class="text-[10px] text-slate-500 mr-1">C</span>' : ''}<b class="text-white">${this.fmtM(x.meso)}</b></td>
                     <td class="px-1.5 py-0.5 text-right text-slate-300" title="${Math.floor(x.meso / b.party).toLocaleString()}">${this.fmtM(x.meso / b.party)}</td>`;
             }).join('')}
         </tr>`).join('');

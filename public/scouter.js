@@ -580,10 +580,10 @@ const scouter = (() => {
     // icon が配列のときは並べて1つのアイコンにする（Potion IV の攻撃力用・魔力用など）。
     const img = (icon) => Array.isArray(icon) ? `<span class="flex shrink-0 -space-x-1">${icon.map(img).join('')}</span>`
         : `<img class="w-6 h-6 shrink-0 object-contain" src="${ICON}${icon}" alt="" loading="lazy">`;
-    // レベルを入れるタイル。0 より大きいと紫で点く。
+    // レベルを入れるタイル。0 より大きいと藍で点く。
     function tileLv(ico, label, path, v, title) {
         const on = num(v) > 0;
-        return `<label class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-secondary' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" title="${esc(title || label)}">
+        return `<label class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-primary text-indigo-300' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" title="${esc(title || label)}">
             ${ico}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(label)}</span>${inp(path, v, 'w-9 px-1 ml-auto shrink-0')}</label>`;
     }
     function lvTile(label, icon, path, v) { return tileLv(img(icon), label, path, v); }
@@ -606,8 +606,8 @@ const scouter = (() => {
             return tileLv(img(icon), label, path, v, `${label}（0〜${opt.max}、0 で使わない）`);
         }
         const on = !!d[k];
-        return `<button type="button" class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-secondary' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="buff" data-key="${k}" title="${esc(label)}">
-            ${img(icon)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(label)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-secondary' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
+        return `<button type="button" class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-primary text-indigo-300' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="buff" data-key="${k}" title="${esc(label)}">
+            ${img(icon)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(label)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-indigo-300' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
     }
 
     // オーセンティックシンボル Lv11 以上の地域。ボタンにカーソルを合わせると効くボスが出る。
@@ -616,8 +616,8 @@ const scouter = (() => {
         const tiles = SYMBOLS.map(([k, region, bosses]) => {
             const on = !!f.symbol[k];
             const names = bosses.map((b) => { const m = bossOf(b); return m ? (m.short || m.ja) : b; }).join('・');
-            return `<button type="button" class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-secondary' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上でダメージ +${SYMBOL_DMG}%`)}">
-                ${img(`symbol/${k}.png`)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(region)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-secondary' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
+            return `<button type="button" class="btn btn-sm h-9 justify-start gap-2 px-1.5 font-normal ${on ? 'btn-soft btn-primary text-indigo-300' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上でダメージ +${SYMBOL_DMG}%`)}">
+                ${img(`symbol/${k}.png`)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(region)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-indigo-300' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
         }).join('');
         return sec('オーセンティックシンボル', `Lv11 以上の地域。そのボスにだけダメージ +${SYMBOL_DMG}%`, grid4(tiles), `Lv11 ${n} / ${SYMBOLS.length}`);
     }
@@ -671,8 +671,8 @@ const scouter = (() => {
             const lockOn = !!o.locked[k];
             // クリティカル率は条件で決めた Lv に固定（固定ボタンは出さない）。
             const lockCell = k === 'cr'
-                ? `<span class="btn btn-xs btn-square btn-warning btn-soft pointer-events-none" title="条件の「クリティカル率に振る Lv」で固定"><i data-lucide="lock" class="w-3 h-3"></i></span>`
-                : `<button data-sc="hlock" data-key="${k}" class="btn btn-xs btn-square ${lockOn ? 'btn-warning btn-soft' : 'btn-ghost text-base-content/30'}" title="${lockOn ? '固定を外す' : '今のレベルで固定する'}"><i data-lucide="${lockOn ? 'lock' : 'lock-open'}" class="w-3 h-3"></i></button>`;
+                ? `<span class="btn btn-xs btn-square btn-primary btn-soft pointer-events-none" title="条件の「クリティカル率に振る Lv」で固定"><i data-lucide="lock" class="w-3 h-3"></i></span>`
+                : `<button data-sc="hlock" data-key="${k}" class="btn btn-xs btn-square ${lockOn ? 'btn-primary btn-soft' : 'btn-ghost text-base-content/30'}" title="${lockOn ? '固定を外す' : '今のレベルで固定する'}"><i data-lucide="${lockOn ? 'lock' : 'lock-open'}" class="w-3 h-3"></i></button>`;
             return `<tr class="${d ? 'sc-hy-chg' : ''}">
                 <th><span class="text-base-content/85" title="${esc(H.ITEMS.find((x) => x.key === k).name)}">${esc(HYPER_JA[k])}</span></th>
                 <td class="text-right whitespace-nowrap"><select class="select select-xs w-14 font-mono ${a ? 'font-bold' : 'text-base-content/35'}" data-k="hyper.${k}">${opts(a)}</select><small>${esc(effText(k, a))}</small></td>
@@ -1057,7 +1057,7 @@ const scouter = (() => {
         if (!base || !(base.r > 0)) return '';
         const c = e.calib, on = !!(c && c.on);
         return `<div class="sc-calib ${on ? 'on' : ''}">
-                <label class="sc-calib-sw" title="${c ? '補正を掛ける／外す' : '先に EXスウの時間を入れてください'}"><input type="checkbox" data-sc="calibon" class="toggle toggle-xs toggle-warning" ${on ? 'checked' : ''} ${c ? '' : 'disabled'}><span class="sc-calib-tag">実測補正</span></label>
+                <label class="sc-calib-sw" title="${c ? '補正を掛ける／外す' : '先に EXスウの時間を入れてください'}"><input type="checkbox" data-sc="calibon" class="toggle toggle-xs toggle-primary" ${on ? 'checked' : ''} ${c ? '' : 'disabled'}><span class="sc-calib-tag">実測補正</span></label>
                 <span class="sc-calib-l">EXスウ ソロ</span>
                 <input data-sc="calib" inputmode="numeric" class="input input-xs w-20 font-mono text-center" value="${c ? fmtSeconds(c.min) : ''}" placeholder="秒" title="EXスウをソロで倒した時間を秒数で（例 10分30秒なら 630）">
                 <span class="sc-calib-p">${c ? `秒（${fmtMinutes(c.min)}）` : '秒'}</span>
@@ -1176,8 +1176,8 @@ const scouter = (() => {
         const tiles = SYMBOLS.map(([k, region, bosses]) => {
             const on = !!f.symbol[k];
             const names = bosses.map((b) => { const m = bossOf(b); return m ? (m.short || m.ja) : b; }).join('・');
-            return `<button type="button" class="btn btn-sm h-8 justify-start gap-1.5 px-1.5 font-normal ${on ? 'btn-soft btn-secondary' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上で最終ダメージ +${QUICK_SYM_FD}% として計算`)}">
-                ${img(`symbol/${k}.png`)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(region)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-secondary' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
+            return `<button type="button" class="btn btn-sm h-8 justify-start gap-1.5 px-1.5 font-normal ${on ? 'btn-soft btn-primary text-indigo-300' : 'btn-ghost border-base-content/10 [&_img]:grayscale [&_img]:opacity-50'}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上で最終ダメージ +${QUICK_SYM_FD}% として計算`)}">
+                ${img(`symbol/${k}.png`)}<span class="truncate text-xs ${on ? 'text-base-content font-semibold' : 'text-base-content/45'}">${esc(region)}</span><span class="ml-auto text-[10px] font-mono font-bold ${on ? 'text-indigo-300' : 'text-base-content/30'}">${on ? 'ON' : 'OFF'}</span></button>`;
         }).join('');
         return `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden"><div class="sc-body sc-resbody">
                 <div class="sc-side sc-q-side">
@@ -1206,8 +1206,9 @@ const scouter = (() => {
     }
 
     // ボスカットのコンパクト版を画像にする（Discord などに貼る用）。表に出ているマスだけ、空の難易度の列は詰める。
-    const CUT_COLOR = { 'c-solo2': '#34d399', 'c-solo1': '#6ee7b7', 'c-solo0': '#fbbf24', 'c-pt1': '#a5b4fc', 'c-pt0': '#818cf8', 'c-no': '#475569' };
-    const DIFF_COLOR = { Easy: '#9ca3af', Normal: '#22d3ee', Hard: '#f87171', Chaos: '#ca8a04', Extreme: '#ef4444', Destiny: '#e879f9', Champion: '#fbbf24' };
+    // 画像の書き出し（canvas）用。画面の表と同じトークンを読む
+    const CUT_COLOR = (cls) => mmColor(cls.replace('c-', 'cut-'));
+    const DIFF_COLOR = (d) => mmColor(`diff-${d.toLowerCase()}`) || mmColor('tx-sub');
     const loadImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
     // 画像に入れる中身。結果タブは保存した計算結果、簡易換算タブは EXスウのタイムからその場で出した表。
     function cutSpec(e, char, quick) {
@@ -1249,72 +1250,72 @@ const scouter = (() => {
         const icons = {};
         await Promise.all(rows.flatMap((x) => x.cuts).map(async (c) => { icons[c.d + c.n] = await loadImg(`${ICON}boss/${c.d.toLowerCase()}_${c.n}.png`); }));
         const JP = '"IBM Plex Sans JP", sans-serif', MONO = '"IBM Plex Mono", monospace', CON = '"Saira Condensed", sans-serif';
-        g.fillStyle = '#020617'; g.fillRect(0, 0, W, H);
+        g.fillStyle = mmColor('bg'); g.fillRect(0, 0, W, H);
         g.textBaseline = 'middle';
         // 見出し: キャラ名・HEXA換算・計算日
         const name = char ? char.name : '仮入力';
-        g.fillStyle = '#f1f5f9'; g.font = `700 16px ${JP}`;
+        g.fillStyle = mmColor('tx-strong'); g.font = `700 16px ${JP}`;
         g.fillText(name, PAD, PAD + 13);
         const nw = g.measureText(name).width;
         const lv = char && (char.level || char.job) ? `Lv${char.level || ''} ${char.job || ''}` : sp.lv;
-        if (lv) { g.fillStyle = '#64748b'; g.font = `400 11px ${JP}`; g.fillText(lv, PAD + nw + 8, PAD + 14); }
-        g.fillStyle = '#94a3b8'; g.font = `400 11px ${JP}`;
+        if (lv) { g.fillStyle = mmColor('tx-faint'); g.font = `400 11px ${JP}`; g.fillText(lv, PAD + nw + 8, PAD + 14); }
+        g.fillStyle = mmColor('tx-sub'); g.font = `400 11px ${JP}`;
         g.fillText(sp.sub, PAD, PAD + 34);
         const sw = g.measureText(sp.sub).width;
-        g.fillStyle = '#fbbf24'; g.font = `700 14px ${MONO}`;
+        g.fillStyle = mmColor('tx-strong'); g.font = `700 14px ${MONO}`;
         g.fillText(fmt(sp.val), PAD + sw + 4, PAD + 34);
         if (sp.tag) {
             const hw = g.measureText(fmt(sp.val)).width;
-            g.fillStyle = '#fbbf24'; g.font = `700 11px ${JP}`;
+            g.fillStyle = mmColor('warn'); g.font = `700 11px ${JP}`;
             g.fillText(sp.tag, PAD + sw + hw + 16, PAD + 34);
             const cw = g.measureText(sp.tag).width;
-            g.fillStyle = '#64748b'; g.font = `400 10px ${JP}`;
+            g.fillStyle = mmColor('tx-faint'); g.font = `400 10px ${JP}`;
             g.fillText(sp.tagSub, PAD + sw + hw + 16 + cw + 6, PAD + 34);
         }
         g.textAlign = 'right';
-        g.fillStyle = '#818cf8'; g.font = `800 13px ${CON}`;
+        g.fillStyle = mmColor('accent-mid'); g.font = `800 13px ${CON}`;
         g.fillText('BOSS CUT', W - PAD, PAD + 13);
-        if (sp.date) { g.fillStyle = '#64748b'; g.font = `400 10px ${MONO}`; g.fillText(sp.date, W - PAD, PAD + 34); }
+        if (sp.date) { g.fillStyle = mmColor('tx-faint'); g.font = `400 10px ${MONO}`; g.fillText(sp.date, W - PAD, PAD + 34); }
         g.textAlign = 'left';
         // 列見出し
         let y = PAD + HEAD;
         g.font = `700 10px ${CON}`;
-        cols.forEach((ds, i) => { g.fillStyle = '#64748b'; g.textAlign = 'center'; g.fillText(ds.join(' / ').toUpperCase(), PAD + NAME_W + i * CW + CW / 2, y + CH / 2); });
+        cols.forEach((ds, i) => { g.fillStyle = mmColor('tx-faint'); g.textAlign = 'center'; g.fillText(ds.join(' / ').toUpperCase(), PAD + NAME_W + i * CW + CW / 2, y + CH / 2); });
         g.textAlign = 'left';
         y += CH;
         for (const { ko, boss, cuts } of rows) {
-            g.fillStyle = '#0b1224'; g.fillRect(PAD, y, NAME_W - 2, RH - 2);
-            g.fillStyle = '#f1f5f9'; g.font = `700 12px ${JP}`;
+            g.fillStyle = mmColor('inset'); g.fillRect(PAD, y, NAME_W - 2, RH - 2);
+            g.fillStyle = mmColor('tx-strong'); g.font = `700 12px ${JP}`;
             g.fillText(boss ? (boss.short || boss.ja) : ko, PAD + 8, y + RH / 2 - 1, NAME_W - 14);
             cols.forEach((ds, i) => {
                 const x = PAD + NAME_W + i * CW, c = cuts.find((q) => ds.includes(q.d));
                 if (!c) { g.fillStyle = '#060c1c'; g.fillRect(x, y, CW - 2, RH - 2); return; }
                 const [txt, cls] = CUT_LABEL[c.v] || [c.v, 'c-no'];
-                const col = CUT_COLOR[cls], no = cls === 'c-no';
+                const col = CUT_COLOR(cls), no = cls === 'c-no';
                 g.fillStyle = no ? '#060c1c' : col + '14'; g.fillRect(x, y, CW - 2, RH - 2);
                 g.fillStyle = col; g.fillRect(x, y, 3, RH - 2);
                 const ic = icons[c.d + c.n], IS = 34, ix = x + 6, iy = y + (RH - 2 - IS) / 2;
                 if (ic) { g.save(); if (no) { g.globalAlpha = .45; g.filter = 'grayscale(1)'; } g.drawImage(ic, ix, iy, IS, IS); g.restore(); }
                 const grad = g.createLinearGradient(0, iy + IS - 12, 0, iy + IS);
-                grad.addColorStop(0, '#02061700'); grad.addColorStop(.55, '#020617e6');
+                grad.addColorStop(0, mmColor('bg') + '00'); grad.addColorStop(.55, mmColor('bg') + 'e6');
                 g.fillStyle = grad; g.fillRect(ix, iy + IS - 12, IS, 12);
-                g.fillStyle = DIFF_COLOR[c.d] || '#94a3b8'; g.font = `700 7px ${MONO}`; g.textAlign = 'center';
+                g.fillStyle = DIFF_COLOR(c.d); g.font = `700 7px ${MONO}`; g.textAlign = 'center';
                 g.fillText(c.d.toUpperCase(), ix + IS / 2, iy + IS - 4, IS);
                 g.textAlign = 'left';
                 const tag = (t, fg, bg, right) => { g.font = `700 7px ${MONO}`; const tw = g.measureText(t).width + 4; const tx = right ? ix + IS - tw : ix; g.fillStyle = bg; g.fillRect(tx, iy, tw, 9); g.fillStyle = fg; g.fillText(t, tx + 2, iy + 5); };
-                if (c.p) tag('PT', '#c7d2fe', '#312e81e6', true);
-                if (c.e) tag('推測', '#fde68a', '#92400ee6', false);
+                if (c.p) tag('PT', mmColor('accent-pale'), mmColor('accent-deep') + 'e6', true);
+                if (c.e) tag('推測', mmColor('warn-soft'), mmColor('warn-bg') + 'e6', false);
                 const tx = ix + IS + 6;
-                g.fillStyle = no ? '#64748b' : col; g.font = `${no ? 400 : 700} 13px ${MONO}`;
+                g.fillStyle = no ? mmColor('tx-faint') : col; g.font = `${no ? 400 : 700} 13px ${MONO}`;
                 g.fillText(pctText(c.r), tx, y + 13, CW - (tx - x) - 4);
                 g.font = `${no ? 400 : 700} 10px ${JP}`;
                 g.fillText(txt, tx, y + 28, CW - (tx - x) - 4);
             });
             y += RH;
         }
-        g.fillStyle = '#475569'; g.font = `400 9px ${JP}`;
+        g.fillStyle = mmColor('tx-off'); g.font = `400 9px ${JP}`;
         g.fillText(sp.foot, PAD, y + FOOT / 2 + 2);
-        g.textAlign = 'right'; g.fillStyle = '#64748b'; g.font = `700 9px ${CON}`;
+        g.textAlign = 'right'; g.fillStyle = mmColor('tx-faint'); g.font = `700 9px ${CON}`;
         g.fillText('BijyonTools', W - PAD, y + FOOT / 2 + 2);
         return cv;
     }

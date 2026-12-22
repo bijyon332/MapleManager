@@ -230,8 +230,8 @@ const expUltima = Object.assign(Object.create(expPlan), {
         return list;
     },
     rowNote(ch, r) {
-        if (ch.heir) return `<div class="text-[10px] text-amber-300">${expDate.short(this._heirStart)} から</div>`;
-        if (r && r.stopped && this.state.quanah.char === ch.id) return `<div class="text-[10px] text-amber-300">${expDate.short(r.stopped)} クアナへ</div>`;
+        if (ch.heir) return `<div class="text-[10px] text-white">${expDate.short(this._heirStart)} から</div>`;
+        if (r && r.stopped && this.state.quanah.char === ch.id) return `<div class="text-[10px] text-white">${expDate.short(r.stopped)} クアナへ</div>`;
         return '';
     },
     setQuanah(field, v) {
@@ -256,8 +256,8 @@ const expUltima = Object.assign(Object.create(expPlan), {
         const r = m && results.get(m.id);
         const sel = `<select class="select select-xs w-48" onchange="${this.NS}.setQuanah('char',this.value)"><option value="">移さない</option>${cand.map(ch => `<option value="${ch.id}"${m && m.id === ch.id ? ' selected' : ''}>${expEsc(ch.name)}（Lv ${this.cfg(ch.id).lv || ch.level}）</option>`).join('')}</select>`;
         const lvOpts = Array.from({ length: 100 }, (_, i) => 201 + i).map(l => `<option value="${l}"${l === Number(q.lv) ? ' selected' : ''}>${l}</option>`).join('');
-        const chip = (on, label, onclick) => `<button type="button" class="expp-chip ${on ? 'on' : ''}" style="--c:#fbbf24" onclick="${onclick}">${this.stableText(label)}</button>`;
-        const when = !m ? '' : r && r.stopped ? `<span class="text-[11px] text-amber-300">${expDate.short(r.stopped)}（Lv ${r.endLv} ${r.endPct.toFixed(1)}%）にクアナへ</span>`
+        const chip = (on, label, onclick) => `<button type="button" class="expp-chip ${on ? 'on' : ''}" onclick="${onclick}">${this.stableText(label)}</button>`;
+        const when = !m ? '' : r && r.stopped ? `<span class="text-[11px] text-white">${expDate.short(r.stopped)}（Lv ${r.endLv} ${r.endPct.toFixed(1)}%）にクアナへ</span>`
             : '<span class="text-[11px] text-slate-500">上限に届かないので移しません</span>';
         let heirHTML = '';
         if (m) {
@@ -271,11 +271,11 @@ const expUltima = Object.assign(Object.create(expPlan), {
                 mc.epic !== 'none' ? (this.epicDungeons().find(d => d.id === mc.epic) || {}).name : ''].filter(Boolean).join('・') || 'なし';
             heirHTML = `
             <div class="expp-grid">
-                <div class="expp-sec">後を継ぐキャラ ${this._heirStart ? `<span class="font-normal text-amber-300">${expDate.short(this._heirStart)} から</span>` : ''}</div>
+                <div class="expp-sec">後を継ぐキャラ ${this._heirStart ? `<span class="font-normal text-white">${expDate.short(this._heirStart)} から</span>` : ''}</div>
                 ${this.rowLbl('name', '名前')}
                 <div class="flex flex-wrap items-center gap-1.5">
                     <input type="text" class="input input-xs w-40" value="${expEsc(h.name)}" onchange="${this.NS}.setHeir('name',this.value)">
-                    ${hr ? `<span class="text-[11px] text-slate-400">期日 <b class="text-amber-300 font-mono">${hr.endLv != null ? `Lv ${hr.endLv} ${hr.endPct.toFixed(1)}%` : '-'}</b></span>` : ''}
+                    ${hr ? `<span class="text-[11px] text-slate-400">期日 <b class="text-white font-mono">${hr.endLv != null ? `Lv ${hr.endLv} ${hr.endPct.toFixed(1)}%` : '-'}</b></span>` : ''}
                 </div>
                 ${this.rowLbl('start', '開始')}
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -297,9 +297,9 @@ const expUltima = Object.assign(Object.create(expPlan), {
             </div>`;
         }
         return `
-        <div class="expp-char border-l-amber-400">
+        <div class="expp-char border-l-cat-gold">
             <div class="flex flex-wrap items-center gap-2">
-                <i data-lucide="plane" class="w-4 h-4 text-amber-400"></i>
+                <i data-lucide="plane" class="w-4 h-4 text-indigo-400"></i>
                 <span class="font-bold text-white text-sm">クアナに移すキャラ</span>
                 ${sel}
                 ${m ? `${chip(q.mode === 'lv', 'Lv まで', `${this.NS}.setQuanah('mode','lv')`)}${chip(q.mode === 'date', '日付まで', `${this.NS}.setQuanah('mode','date')`)}
@@ -419,8 +419,8 @@ const expUltima = Object.assign(Object.create(expPlan), {
     },
 
     // ---------- 描画 ----------
-    chipHTML(on, label, onclick, title = '', color = this.srcColor('coupon')) {
-        return `<button type="button" class="expp-chip ${on ? 'on' : ''}" style="--c:${color}" title="${expEsc(title)}" onclick="${onclick}">${this.stableText(label)}</button>`;
+    chipHTML(on, label, onclick, title = '') {
+        return `<button type="button" class="expp-chip ${on ? 'on' : ''}" title="${expEsc(title)}" onclick="${onclick}">${this.stableText(label)}</button>`;
     },
 
     extraTopHTML() {
@@ -437,14 +437,14 @@ const expUltima = Object.assign(Object.create(expPlan), {
             <div class="expu-pass">
                 <div class="min-w-0">
                     <div class="font-bold text-white text-sm truncate">${p.name}</div>
-                    <div class="text-[11px] text-slate-500 font-mono">${expDate.short(this.passDate(p, 0))}〜${expDate.short(this.passEnd(p))}</div>${p.kms ? '<div class="text-[11px] text-amber-400/80">KMS の見込み</div>' : ''}
+                    <div class="text-[11px] text-slate-500 font-mono">${expDate.short(this.passDate(p, 0))}〜${expDate.short(this.passEnd(p))}</div>${p.kms ? '<div class="text-[11px] text-warning">KMS の見込み</div>' : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                     ${p.tiers.length ? p.tiers.map(t => this.chipHTML(!!st.pass[p.id].buy[t.id], `${t.label}を買う`, `${this.NS}.togglePassTier('${p.id}','${t.id}')`, t.price)).join('') : `<span class="text-[11px] text-slate-500">${p.freeText || '無料・毎日ログイン'}</span>`}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                     <select class="select select-xs w-48" onchange="${this.NS}.setPassChar('${p.id}',this.value)" title="${p.note}">${cand.length ? opts : '<option>対象のキャラがいません</option>'}</select>
-                    ${low ? `<span class="text-[11px] text-amber-400">Lv${p.minLv} から</span>` : ''}
+                    ${low ? `<span class="text-[11px] text-warning">Lv${p.minLv} から</span>` : ''}
                 </div>
                 <div class="text-[11px] text-slate-400 font-mono expu-pass-tot">${who ? this.rewardText(p, tot) : '<span class="text-slate-600">—</span>'}</div>
                 ${who ? this.passLeftHTML(p) : ''}
@@ -461,8 +461,8 @@ const expUltima = Object.assign(Object.create(expPlan), {
             <div class="divide-y divide-base-content/10">${rows}</div>
             <div class="flex flex-wrap items-center gap-1.5 px-3 py-2 border-t border-base-content/10">
                 <span class="expp-lbl mr-1">バフ</span>
-                ${this.chipHTML(st.ultimaBuff !== false, 'ウルティマ（レリック・特殊訓練）・Sunny Sunday', `${this.NS}.toggleBuff('ultimaBuff')`, 'レリックとコアは最短、特殊訓練は無料カードだけで進めた値', '#fbbf24')}
-                ${this.chipHTML(!!st.mineBuff, 'イベントバフ一覧の分も足す', `${this.NS}.toggleBuff('mineBuff')`, 'EXP Simulator のイベントバフ一覧。ウルティマの分を読み込んでいると二重になります', '#fbbf24')}
+                ${this.chipHTML(st.ultimaBuff !== false, 'ウルティマ（レリック・特殊訓練）・Sunny Sunday', `${this.NS}.toggleBuff('ultimaBuff')`, 'レリックとコアは最短、特殊訓練は無料カードだけで進めた値')}
+                ${this.chipHTML(!!st.mineBuff, 'イベントバフ一覧の分も足す', `${this.NS}.toggleBuff('mineBuff')`, 'EXP Simulator のイベントバフ一覧。ウルティマの分を読み込んでいると二重になります')}
             </div>
             ${this.showNotes ? this.notesHTML() : ''}
         </div>`;

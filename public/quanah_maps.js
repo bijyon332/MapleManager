@@ -22,8 +22,8 @@ const quanahMaps = (() => {
         { id: 693108501, tier: 'Advanced', n: 3, lv: 290, w: 2636, h: 2071, mob: 'Training Abyssal Hunter' },
     ];
     const TIERS = [['Basic', 270], ['Intermediate', 280], ['Advanced', 290]];
-    const SLOT_COLORS = ['#818cf8', '#fbbf24', '#34d399'];
-    const COMMON_COLOR = '#e2e8f0';
+    const SLOT_COLORS = ['var(--mm-cat-indigo)', 'var(--mm-cat-gold)', 'var(--mm-cat-green)'];
+    const COMMON_COLOR = 'var(--mm-cat-gray)';
     const CHAR_ICON = { lethe: 'ASMODIAN_Lethe', hero: 'EXPLORER_Hero', bishop: 'EXPLORER_Bishop', evan: 'HERO_Evan', angelicbuster: 'NOVA_AngericBuster', lynn: 'JIANGHU_Lynn', hayato: 'SENGOKU_Hayato', erellight: 'SHINE_ErelLight' };
     const CHAR_H = 90; // 立ち絵の高さ（ゲームの px、目安）
     // 蝉のアイコン（はしごにつかまる虫）
