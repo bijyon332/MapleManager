@@ -256,7 +256,6 @@ const expUltima = Object.assign(Object.create(expPlan), {
         const r = m && results.get(m.id);
         const sel = `<select class="select select-xs w-48" onchange="${this.NS}.setQuanah('char',this.value)"><option value="">移さない</option>${cand.map(ch => `<option value="${ch.id}"${m && m.id === ch.id ? ' selected' : ''}>${expEsc(ch.name)}（Lv ${this.cfg(ch.id).lv || ch.level}）</option>`).join('')}</select>`;
         const lvOpts = Array.from({ length: 100 }, (_, i) => 201 + i).map(l => `<option value="${l}"${l === Number(q.lv) ? ' selected' : ''}>${l}</option>`).join('');
-        const chip = (on, label, onclick) => `<button type="button" class="expp-chip ${on ? 'on' : ''}" onclick="${onclick}">${this.stableText(label)}</button>`;
         const when = !m ? '' : r && r.stopped ? `<span class="text-[11px] text-white">${expDate.short(r.stopped)}（Lv ${r.endLv} ${r.endPct.toFixed(1)}%）にクアナへ</span>`
             : '<span class="text-[11px] text-slate-500">上限に届かないので移しません</span>';
         let heirHTML = '';
@@ -302,7 +301,7 @@ const expUltima = Object.assign(Object.create(expPlan), {
                 <i data-lucide="plane" class="w-4 h-4 text-indigo-400"></i>
                 <span class="font-bold text-white text-sm">クアナに移すキャラ</span>
                 ${sel}
-                ${m ? `${chip(q.mode === 'lv', 'Lv まで', `${this.NS}.setQuanah('mode','lv')`)}${chip(q.mode === 'date', '日付まで', `${this.NS}.setQuanah('mode','date')`)}
+                ${m ? `<span class="mm-seg is-xs">${this.segBtn(q.mode === 'lv', 'Lv まで', `${this.NS}.setQuanah('mode','lv')`)}${this.segBtn(q.mode === 'date', '日付まで', `${this.NS}.setQuanah('mode','date')`)}</span>
                     ${q.mode === 'lv' ? `<select class="select select-xs font-mono w-16" onchange="${this.NS}.setQuanah('lv',this.value)">${lvOpts}</select>`
                         : `<input type="date" class="input input-xs font-mono w-36" min="${this.START}" max="${this.END}" value="${q.date}" onchange="${this.NS}.setQuanah('date',this.value)">`}
                     ${when}` : ''}
@@ -420,7 +419,7 @@ const expUltima = Object.assign(Object.create(expPlan), {
 
     // ---------- 描画 ----------
     chipHTML(on, label, onclick, title = '') {
-        return `<button type="button" class="expp-chip ${on ? 'on' : ''}" title="${expEsc(title)}" onclick="${onclick}">${this.stableText(label)}</button>`;
+        return this.chipBtn(on, label, onclick, false, expEsc(title));
     },
 
     extraTopHTML() {
@@ -437,7 +436,7 @@ const expUltima = Object.assign(Object.create(expPlan), {
             <div class="expu-pass">
                 <div class="min-w-0">
                     <div class="font-bold text-white text-sm truncate">${p.name}</div>
-                    <div class="text-[11px] text-slate-500 font-mono">${expDate.short(this.passDate(p, 0))}〜${expDate.short(this.passEnd(p))}</div>${p.kms ? '<div class="text-[11px] text-warning">KMS の見込み</div>' : ''}
+                    <div class="text-[11px] text-slate-500 font-mono">${expDate.short(this.passDate(p, 0))}〜${expDate.short(this.passEnd(p))}</div>${p.kms ? '<span class="mm-tent mt-0.5">KMSの見込み</span>' : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                     ${p.tiers.length ? p.tiers.map(t => this.chipHTML(!!st.pass[p.id].buy[t.id], `${t.label}を買う`, `${this.NS}.togglePassTier('${p.id}','${t.id}')`, t.price)).join('') : `<span class="text-[11px] text-slate-500">${p.freeText || '無料・毎日ログイン'}</span>`}

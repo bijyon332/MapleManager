@@ -103,8 +103,12 @@ const expBuffs = {
         this.save(); this.render(); expBuffs.changed();
     },
     remove(id) {
-        this.list = this.list.filter(b => b.id !== id);
-        this.save(); this.render(); expBuffs.changed();
+        const at = this.list.findIndex(b => b.id === id);
+        if (at < 0) return;
+        const [gone] = this.list.splice(at, 1);
+        const draw = () => { this.save(); this.render(); expBuffs.changed(); };
+        draw();
+        mmUI.toast(`${gone.memo || 'バフ'} を消しました`, { undo: () => { this.list.splice(Math.min(at, this.list.length), 0, gone); draw(); } });
     },
     set(id, field, value) {
         const b = this.list.find(x => x.id === id);
@@ -174,7 +178,7 @@ const expBuffs = {
         if (!got) { this.flash('読み込めませんでした。書き出した文字をそのまま貼ってください'); return; }
         if (!got.length) { this.flash('読み込めるバフがありませんでした'); return; }
         this.ensure();
-        if (replace && this.list.length && !confirm(`今の一覧（${this.list.length}件）を消して、${got.length}件に入れ替えます。よろしいですか？`)) return;
+        const prev = [...this.list];
         const sig = b => [b.target, Number(b.pct) || 0, b.start, b.end || ''].join('|');
         const have = new Set(replace ? [] : this.list.map(sig));
         const base = replace ? [] : this.list;
@@ -189,7 +193,9 @@ const expBuffs = {
         this.save();
         this.importOpen = false;
         const skipped = got.length - added;
-        this.flash(replace ? `${added}件に入れ替えました` : `${added}件を追加しました${skipped ? `（同じもの${skipped}件は飛ばしました）` : ''}`);
+        // 入れ替えは前の一覧が消えるので、数秒のあいだ戻せるようにする
+        if (replace) { this.flash(''); mmUI.toast(`${added}件に入れ替えました`, { undo: () => { this.list = prev; this.save(); this.render(); expBuffs.changed(); } }); }
+        else this.flash(`${added}件を追加しました${skipped ? `（同じもの${skipped}件は飛ばしました）` : ''}`);
         expBuffs.changed();
     },
     flash(m) {
@@ -252,7 +258,7 @@ const expBuffs = {
                     <span id="expb-msg" class="text-[11px] text-emerald-400">${expEsc(this.msg)}</span>
                     <button class="btn btn-xs gap-1" onclick="expBuffs.copyExport()" title="一覧を文字にしてコピーします。Discord などに貼って共有できます"><i data-lucide="copy" class="w-3 h-3"></i>共有用にコピー</button>
                     <button class="btn btn-xs btn-square" onclick="expBuffs.downloadExport()" title="JSON ファイルで保存"><i data-lucide="download" class="w-3 h-3"></i></button>
-                    <button class="btn btn-xs gap-1 ${this.importOpen ? 'btn-primary' : ''}" onclick="expBuffs.toggleImport()"><i data-lucide="clipboard-paste" class="w-3 h-3"></i>読み込み</button>
+                    <button class="btn btn-xs gap-1" aria-expanded="${!!this.importOpen}" onclick="expBuffs.toggleImport()"><i data-lucide="clipboard-paste" class="w-3 h-3"></i>読み込み</button>
                 </div>
                 ${this.importOpen ? `
                 <div class="p-3 border-b border-base-content/10 bg-base-200/50 space-y-2">
@@ -268,7 +274,7 @@ const expBuffs = {
                 <div class="overflow-x-auto">
                     <table class="table table-sm expb-table">
                         <thead><tr><th>対象</th><th>上乗せ</th><th>開始</th><th>終了</th><th>メモ</th><th>期間</th><th></th></tr></thead>
-                        <tbody>${rows.map(rowHTML).join('') || `<tr><td colspan="7" class="text-center text-slate-500 py-6">まだありません</td></tr>`}</tbody>
+                        <tbody>${rows.map(rowHTML).join('') || `<tr class="mm-ghost-row">${'<td>—</td>'.repeat(7)}</tr>`.repeat(3)}</tbody>
                     </table>
                 </div>
                 <div class="p-2 border-t border-base-content/10">
@@ -1097,8 +1103,7 @@ const expPlan = {
             const on = this.cfg(ch.id).on;
             const img = ch.image || ch.classImage || '';
             return `
-                <button class="expp-pick ${on ? 'is-on' : ''}" onclick="${this.NS}.toggleChar('${ch.id}')">
-                    <span class="expp-pick-box">${on ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}</span>
+                <button class="mm-chip expp-pick" aria-pressed="${!!on}" onclick="${this.NS}.toggleChar('${ch.id}')">
                     <span class="w-8 h-8 shrink-0 rounded bg-base-300 overflow-hidden flex items-center justify-center">${img ? `<img src="${expEsc(img)}" class="w-full h-full object-cover object-top" onerror="this.style.display='none'">` : ''}</span>
                     <span class="min-w-0 flex-1 text-left">
                         <span class="block font-bold text-white truncate">${expEsc(ch.name)}</span>
@@ -1125,6 +1130,15 @@ const expPlan = {
             </div>
             <div class="modal-backdrop" onclick="${this.NS}.closePicker()"></div>
         </div>`;
+    },
+
+    // いくつでも選べるもの（.mm-chip）。icon は左に出す画像。選択中の色は種類に関係なく藍
+    chipBtn(on, label, onclick, disabled, title, icon = '') {
+        return `<button type="button" class="mm-chip is-xs ${icon ? 'is-ico' : ''}" aria-pressed="${!!on}" ${disabled ? 'disabled' : ''} title="${title || ''}" onclick="${onclick}">${icon ? `<img src="${icon}" class="expp-ico-s" alt="">` : ''}${this.stableText(label)}</button>`;
+    },
+    // どれか1つを選ぶもの。<span class="mm-seg is-xs"> の中に並べる
+    segBtn(on, label, onclick, disabled, title) {
+        return `<button type="button" aria-pressed="${!!on}" ${disabled ? 'disabled' : ''} title="${title || ''}" onclick="${onclick}">${this.stableText(label)}</button>`;
     },
 
     poolHTML(world) {
@@ -1194,17 +1208,15 @@ const expPlan = {
         const lvOpts = Array.from({ length: 100 }, (_, i) => 200 + i).map(l => `<option value="${l}"${l === lvNow ? ' selected' : ''}>${l}</option>`).join('');
         const tgOpts = Array.from({ length: 300 - Math.max(200, lvNow) }, (_, i) => Math.max(200, lvNow) + 1 + i)
             .map(l => `<option value="${l}"${l === c.target ? ' selected' : ''}>${l}</option>`).join('');
-        // icon: 左に出す画像。選択中の色は種類に関係なく藍（.expp-chip.on）
-        const chip = (on, label, onclick, disabled, title, icon = '') =>
-            `<button type="button" class="expp-chip ${on ? 'on' : ''}" ${disabled ? 'disabled' : ''} title="${title || ''}" onclick="${onclick}">${icon ? `<img src="${icon}" class="expp-ico-s" alt="">` : ''}${this.stableText(label)}</button>`;
+        const chip = (...a) => this.chipBtn(...a);
 
         const monpaMax = Math.min(L.monpaPerChar, L.monpaPerWorld - this.monpaUsed(ch.server, ch.id));
         const monpaOpts = Array.from({ length: L.monpaPerChar + 1 }, (_, i) => `<option value="${i}"${i === c.monpa ? ' selected' : ''}${i > monpaMax ? ' disabled' : ''}>${i}</option>`).join('');
         const mpeFull = !c.mpe && this.mpeUsed(ch.server, ch.id) >= L.mpePerWorld;
         // エピダンはボタンで選ぶ。ほかのキャラが選んだダンジョンは押せない（名前を添える）。
-        const epicChips = chip(c.epic === 'none', 'なし', `${this.NS}.set('${ch.id}','epic','none')`, false, '') + this.epicDungeons().map(d => {
+        const epicChips = this.segBtn(c.epic === 'none', 'なし', `${this.NS}.set('${ch.id}','epic','none')`) + this.epicDungeons().map(d => {
             const owner = this.epicOwner(d.id, ch.id);
-            return chip(c.epic === d.id, `${d.name}${owner ? ` <span class="font-normal">（${expEsc(owner.name)}）</span>` : ''}`, `${this.NS}.set('${ch.id}','epic','${d.id}')`, !!owner, owner ? `${owner.name} が選んでいます` : `Lv${d.lv}+`);
+            return this.segBtn(c.epic === d.id, `${d.name}${owner ? ` <span class="font-normal">（${expEsc(owner.name)}）</span>` : ''}`, `${this.NS}.set('${ch.id}','epic','${d.id}')`, !!owner, owner ? `${owner.name} が選んでいます` : `Lv${d.lv}+`);
         }).join('');
         const burnOpts = this.BURNS.map(b => `<option value="${b.id}"${b.id === c.burn ? ' selected' : ''}>${b.label}</option>`).join('');
 
@@ -1258,7 +1270,7 @@ const expPlan = {
             const regs = expRegionData.filter(r => r.daily > 0 && g.test(r) && !takenDaily.has(r.id));
             const allOn = regs.length && regs.every(r => c.dailyOn.includes(r.id));
             return `<div class="expp-dgrp">
-                <button type="button" class="expp-grp ${allOn ? 'on' : ''}" ${regs.length ? '' : 'disabled'} onclick="${this.NS}.toggleDailyGroup('${ch.id}','${g.id}')">${g.label}</button>
+                <button type="button" class="mm-chip expp-grp" aria-pressed="${!!allOn}" ${regs.length ? '' : 'disabled'} onclick="${this.NS}.toggleDailyGroup('${ch.id}','${g.id}')">${g.label}</button>
                 <div class="flex flex-wrap items-center gap-1">                ${regs.map(r => chip(c.dailyOn.includes(r.id), this.REGION_SHORT[r.id] || r.name, `${this.NS}.toggleDaily('${ch.id}','${r.id}')`, false, `${r.name} Lv${r.lv}+`, this.REGION_ICON[r.id] || '')).join('') || '<span class="text-[11px] text-slate-600">—</span>'}</div>
             </div>`;
         }).join('');
@@ -1296,9 +1308,7 @@ const expPlan = {
                     ${chip(c.mpe, 'モンパエクストリーム', `${this.NS}.toggle('${ch.id}','mpe')`, mpeFull, mpeFull ? `このワールドは週${L.mpePerWorld}キャラまで` : 'Lv260+', this.ICON.mpe.img)}
                 </div>
                 ${this.rowLbl('epic', 'エピダン')}
-                <div class="flex flex-wrap items-center gap-1.5">
-                    ${epicChips}
-                </div>
+                <div><span class="mm-seg is-xs">${epicChips}</span></div>
                 ${tixItems || potItems || couponItem ? '<div class="expp-sec">持ち物</div>' : ''}
                 ${tixItems ? `${this.rowLbl('farm', '農場')}<div class="flex flex-wrap items-center gap-1.5">${tixItems}</div>` : ''}
                 ${potItems ? `${this.rowLbl('potion', '秘薬')}<div class="flex flex-wrap items-center gap-1.5">${potItems}</div>` : ''}
@@ -1372,7 +1382,7 @@ const expPlan = {
             return `
             <tr>
                 <td class="border-l-[3px] border-l-${col}-400"><div class="font-bold text-white">${expEsc(ch.name)}</div><div class="text-[10px] text-slate-500">${ch.server === 'CHALLENGER' ? 'Challenger' : 'Kronos'}</div>${this.rowNote(ch, r)}
-                    ${(r.log || []).length ? `<button class="expp-logbtn ${open ? 'on' : ''}" onclick="${this.NS}.toggleLog('${ch.id}')"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>持ち物 ${used}回</button>` : ''}</td>
+                    ${(r.log || []).length ? `<button class="btn btn-xs mt-1 gap-1" aria-expanded="${open}" onclick="${this.NS}.toggleLog('${ch.id}')"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>持ち物 ${used}回</button>` : ''}</td>
                 <td class="font-mono text-slate-300">Lv ${r.startLv}<div class="text-[10px] text-slate-500">${pct(r.startPct)}</div></td>
                 <td class="font-mono"><span class="text-white font-bold text-base">Lv ${r.endLv ?? '-'}</span><div class="text-[10px] text-slate-400">${pct(r.endPct)}${gained != null ? ` <span class="text-emerald-400">+${gained.toFixed(2)}</span>` : ''}</div></td>
                 <td class="font-mono">${r.target ? `Lv ${r.target}<div class="text-[10px] ${r.reach && r.reach <= st.end ? 'text-emerald-400' : 'text-slate-400'}">${r.reach ? expDate.short(r.reach) : '10年以上'}</div>` : '<span class="text-slate-600">-</span>'}</td>
