@@ -103,7 +103,7 @@ color:var(--tx);font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",sy
 
 /* 入力欄は daisyUI の input-sm と同じ見た目。:where で強さを0にし、下の個別の幅指定などが勝つようにする */
 :where(.cm,.cm-veil) :where(input:not([type="checkbox"]),select,textarea){
-background:var(--sf);border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);
+background:var(--sf2);border:1px solid var(--mm-line-strong);border-radius:var(--r);color:var(--tx);
 height:28px;padding:0 8px;font:inherit;font-size:12px;outline:none;min-width:0}
 :where(.cm,.cm-veil) :where(select){appearance:none;padding-right:24px;cursor:pointer;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -111,12 +111,11 @@ background-repeat:no-repeat;background-position:right 7px center;background-size
 :where(.cm,.cm-veil) :where(textarea){height:auto;padding:6px 8px}
 .cm input:focus,.cm select:focus,.cm textarea:focus,
 .cm-veil input:focus,.cm-veil select:focus,.cm-veil textarea:focus{border-color:var(--ac)}
-.cm input::placeholder,.cm-veil input::placeholder{color:#5b6480}
-/* ボタンは daisyUI の btn（btn-sm / btn-xs）。削除系だけ赤く */
-.cm .btn.danger,.cm-veil .btn.danger{color:var(--mm-danger-soft)}
-.cm .btn.danger:hover,.cm-veil .btn.danger:hover{color:var(--red);background:color-mix(in srgb, var(--mm-danger) 10%, transparent)}
+.cm input::placeholder,.cm-veil input::placeholder{color:var(--mm-tx-off)}
+/* 一覧の行にある小さな削除。行の数だけ赤が並ばないよう、触ったときだけ赤くする */
+.cm .btn-square.btn-ghost.danger:hover,.cm-veil .btn-square.danger:hover{color:var(--red);background:color-mix(in srgb, var(--mm-danger) 10%, transparent)}
 .cm .btn-square.btn-ghost{color:var(--mu)}
-.cm .btn-square.btn-ghost:hover{color:var(--tx)}
+.cm .btn-square.btn-ghost:not(.danger):hover{color:var(--tx)}
 
 .cm .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--sf);
 border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;margin-bottom:10px}
@@ -135,12 +134,16 @@ padding:1px 8px;white-space:nowrap}
 .cm .sync.local{border-color:var(--ln2);color:var(--mu)}
 .cm .sync.conflict,.cm .sync.needkey,.cm .sync.error{border-color:var(--mm-danger-line);color:var(--mm-danger-soft);background:var(--mm-danger-bg)}
 
-.cm .empty{color:var(--mu);text-align:center;padding:24px 12px;border:1px dashed var(--ln2);border-radius:var(--r)}
+.cm .cm-none{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r)}
+.cm .cm-none>.mm-ghost-row{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--ln)}
+.cm .cbody .cm-none{border:0}
 .cm .todo{margin-bottom:12px}
 .cm .todo .eyebrow{font-size:12px;font-weight:700;
 color:var(--tx);margin:0 0 6px;display:flex;align-items:center;gap:8px}
 .cm .todo .cnt{font-family:"IBM Plex Mono",ui-monospace,monospace;color:#241a00;font-size:11px;
 background:var(--warn);border-radius:var(--r);padding:0 6px}
+/* 残りが0なら警告の黄にしない */
+.cm .todo .cnt.zero{color:var(--mm-tx-sub);background:var(--mm-line)}
 .cm .todobar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .cm .todobar .spacer{flex:1}
 .cm .todobar select,.cm .todobar input{min-width:170px}
@@ -155,11 +158,12 @@ background:var(--warn);border-radius:var(--r);padding:0 6px}
 .cm .mname .alias{font-weight:400;color:var(--mu);font-size:12px;margin-left:7px}
 .cm .mmeta{color:var(--mu);font-size:11.5px;font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;flex:none}
 .cm .gtags{display:flex;gap:4px;flex-wrap:wrap;overflow:hidden}
-/* ギルド名の札 */
+/* ギルド名の札（押せない）。藍は選択中の色なので、設定済みは文字の明るさだけで見分ける */
 .cm .chip{background:transparent;border:1px solid var(--ln2);border-radius:var(--r);
 padding:0 6px;font-size:11px;color:var(--mm-tx-sub);white-space:nowrap;
 display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.cm .chip.on{border-color:var(--mm-accent);color:var(--mm-accent-pale);background:color-mix(in srgb, var(--mm-accent) 12%, transparent)}
+.cm .chip.on{color:var(--mm-tx)}
+.cm .chip.none{border-style:dashed;color:var(--mm-tx-off)}
 .cm .mbtns{display:flex;gap:2px;flex:none}
 .cm .caret{transition:transform .15s ease;color:var(--mu);display:inline-flex}
 .cm .mcard.closed .caret{transform:rotate(-90deg)}
@@ -182,8 +186,7 @@ overflow:hidden;flex:none}
 .cm .cmeta .job{color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm .cfoot{display:flex;align-items:center;gap:6px;margin-top:auto;min-width:0}
 .cm .cfoot .chip{min-width:0;flex:0 1 auto}
-.cm .flag{background:var(--mm-accent-fill);color:var(--mm-tx-strong);border-radius:var(--r);font-weight:700;
-font-size:9.5px;padding:1px 5px;margin-left:6px;letter-spacing:.04em;vertical-align:1px}
+.cm .flag{margin-left:6px;vertical-align:1px}
 .cm .lv{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--mu)}
 .cm .lv b{color:var(--mm-tx-strong);font-size:14px;font-weight:700}
 .cm .lv.none b{color:var(--warn)}
@@ -201,6 +204,7 @@ font-size:9.5px;padding:1px 5px;margin-left:6px;letter-spacing:.04em;vertical-al
 .cm table{width:100%;border-collapse:collapse;min-width:840px}
 .cm th{text-align:left;font-size:11px;color:var(--mm-tx-faint);
 font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+.cm th.num{text-align:right}
 .cm th.sortable{cursor:pointer;user-select:none}
 .cm th.sortable:hover{color:var(--tx)}
 .cm th .dir{color:var(--mm-accent-soft);margin-left:3px}
@@ -251,14 +255,6 @@ resize:vertical;white-space:pre;overflow:auto}
 @media(max-width:720px){.cm-veil .io{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.cm-veil .cm-modal{animation:cm-pop .16s ease-out}}
 @keyframes cm-pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
-
-.cm-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;
-background:var(--mm-face);border:1px solid var(--mm-line-strong);color:var(--mm-tx);border-radius:var(--r);
-padding:9px 16px;font-size:12.5px;box-shadow:0 12px 34px rgba(0,0,0,.5);
-font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif}
-.cm-toast.ok{border-color:var(--mm-ok-line);color:var(--mm-ok-soft);background:var(--mm-ok-bg)}
-.cm-toast.warn{border-color:var(--mm-warn-line);color:var(--mm-warn-soft);background:var(--mm-warn-bg)}
-.cm-toast.err{border-color:var(--mm-danger-line);color:var(--mm-danger-soft);background:var(--mm-danger-bg)}
 
 @media(max-width:640px){
 .cm .cgrid{grid-template-columns:1fr}
@@ -510,10 +506,10 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
             return `<div class="ccard" data-cid="${c.id}">
     ${this.avatar(c)}
     <div class="cinfo">
-        <div class="cname">${esc(c.name)}${c.isMain ? '<span class="flag">MAIN</span>' : ''}</div>
+        <div class="cname">${esc(c.name)}${c.isMain ? '<span class="badge badge-xs mm-role-main flag">MAIN</span>' : ''}</div>
         <div class="cmeta">${lv}<span class="job">${esc(c.job || '職 未取得')}</span></div>
         <div class="cfoot">
-            <span class="chip${c.guild ? ' on' : ''}">${esc(c.guild || 'ギルド未設定')}</span>
+            <span class="chip ${c.guild ? 'on' : 'none'}">${esc(c.guild || 'ギルド未設定')}</span>
             <div class="cbtns">
                 <button class="btn btn-ghost btn-xs btn-square" data-cm="refresh-char" title="APIで取り直す"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
                 <button class="btn btn-ghost btn-xs btn-square" data-cm="edit-char" title="編集"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
@@ -524,9 +520,14 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
 </div>`;
         },
 
+        // 空のとき: 表の形（「—」の行）と案内を1行だけ
+        noneHTML(text, rows) {
+            return '<div class="cm-none">' + '<div class="mm-ghost-row"><span>—</span><span>—</span><span>—</span></div>'.repeat(rows || 0) + '<div class="mm-empty">' + text + '</div></div>';
+        },
+
         viewRoster() {
             if (!this.state.members.length) {
-                return '<div class="empty">まだ誰も登録されていません。<br>上の「Discord名」に名前を入れて<b>メンバー追加</b>から始めてください。</div>';
+                return this.noneHTML('まだ誰も登録されていません。上の「Discord名」に名前を入れて「メンバー追加」から始めてください。', 3);
             }
             const closed = new Set(this.state.ui.closed);
             const filtering = !!(this.state.ui.q.trim() || this.state.ui.guild);
@@ -556,22 +557,21 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
     </div>
     <div class="cbody">
         ${shown.length ? '<div class="cgrid">' + shown.map((c) => this.charCard(c)).join('') + '</div>'
-                        : '<div class="empty" style="padding:18px">キャラ未登録</div>'}
+                        : this.noneHTML('キャラ未登録')}
         <div class="addrow">
             <input type="text" data-cm="nc-name" placeholder="キャラ名" autocomplete="off" spellcheck="false">
             <input type="text" data-cm="nc-guild" placeholder="所属ギルド（任意）" list="cm-guild-list" autocomplete="off">
-            <button class="btn btn-sm btn-primary" data-cm="add-char"><i data-lucide="plus" class="w-3.5 h-3.5"></i>追加して取得</button>
+            <button class="btn btn-sm" data-cm="add-char"><i data-lucide="plus" class="w-3.5 h-3.5"></i>追加して取得</button>
             <span class="hint">レベル・職・画像はキャラ名から自動取得</span>
         </div>
     </div>
 </div>`;
             }).join('');
-            return cards || '<div class="empty">条件に合うキャラがいません。</div>';
+            return cards || this.noneHTML('条件に合うキャラがいません。', 3);
         },
 
         viewTable() {
             const rows = this.sortChars(this.allChars().filter((c) => this.matches(c)));
-            if (!rows.length) return '<div class="empty">条件に合うキャラがいません。</div>';
             const { sortKey, sortDir } = this.state.ui;
             const th = (key, label, cls) => {
                 const on = sortKey === key;
@@ -585,12 +585,12 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
         ${th('job', '職')}
         ${th('guild', 'ギルド')}
         ${th('who', 'メンバー')}
-        ${th('updated', '更新')}
+        ${th('updated', '更新', 'num')}
         <th style="width:104px"></th>
     </tr></thead>
     <tbody>${rows.map((c) => `<tr data-cid="${c.id}">
         <td><div class="thumb">${c.imgURL ? `<img src="${esc(c.imgURL)}" alt="" loading="lazy">` : ''}</div></td>
-        <td><b>${esc(c.name)}</b>${c.isMain ? '<span class="flag">MAIN</span>' : ''}</td>
+        <td><b>${esc(c.name)}</b>${c.isMain ? '<span class="badge badge-xs mm-role-main flag">MAIN</span>' : ''}</td>
         <td class="num">${c.level > 0 ? c.level : '--'}</td>
         <td>${esc(c.job || '—')}</td>
         <td>${esc(c.guild || '—')}</td>
@@ -602,8 +602,8 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
             <button class="btn btn-ghost btn-xs btn-square" data-cm="edit-char" title="編集"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
             <button class="btn btn-ghost btn-xs btn-square danger" data-cm="del-char" title="削除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
         </div></td>
-    </tr>`).join('')}</tbody>
-</table></div>`;
+    </tr>`).join('') || '<tr class="mm-ghost-row">' + '<td>—</td>'.repeat(8) + '</tr>'}</tbody>
+</table>${rows.length ? '' : '<div class="mm-empty">条件に合うキャラがいません。</div>'}</div>`;
         },
 
         // 取り込み後の後始末をする画面。
@@ -620,13 +620,13 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
 
             const me = cs && cs.me();
             const secA = `<section class="todo">
-    <p class="eyebrow">人に未割り当てのキャラ <span class="cnt">${pending.length}</span></p>
+    <p class="eyebrow">人に未割り当てのキャラ <span class="cnt${pending.length ? '' : ' zero'}">${pending.length}</span></p>
     ${pending.length ? `
     <div class="todobar">
         <select data-cm="pend-bulk-member">${memberOpts(me ? me.id : '')}</select>
         <button class="btn btn-sm" data-cm="pend-assign-all">表示中をすべてこの人に割り当てる</button>
         <span class="spacer"></span>
-        <button class="btn btn-sm danger" data-cm="pend-clear">未割り当てをすべて削除</button>
+        <button class="btn btn-sm btn-error btn-outline" data-cm="pend-clear">未割り当てをすべて削除</button>
     </div>
     <div class="cgrid">${pending.map((c) => `<div class="ccard" data-pid="${c.id}">
         ${this.avatar(c)}
@@ -641,7 +641,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
             </div>
         </div>
     </div>`).join('')}</div>`
-                    : '<div class="empty" style="padding:22px">未割り当てのキャラはありません。</div>'}
+                    : this.noneHTML('未割り当てのキャラはありません。')}
 </section>`;
 
             const byMember = new Map();
@@ -650,7 +650,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
                 byMember.get(c.memberId).push(c);
             });
             const secB = `<section class="todo">
-    <p class="eyebrow">ギルド未設定のキャラがいる人 <span class="cnt">${byMember.size}</span></p>
+    <p class="eyebrow">ギルド未設定のキャラがいる人 <span class="cnt${byMember.size ? '' : ' zero'}">${byMember.size}</span></p>
     ${byMember.size ? `
     <div class="todobar">
         <input type="text" data-cm="guild-bulk-name" placeholder="設定するギルド名" list="cm-guild-list" value="${esc(this.guilds()[0] || '')}">
@@ -668,7 +668,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
         </div>
     </div>`;
             }).join('')}</div>`
-                    : '<div class="empty" style="padding:22px">ギルド未設定のキャラはいません。</div>'}
+                    : this.noneHTML('ギルド未設定のキャラはいません。')}
 </section>`;
 
             return secA + secB;
@@ -676,7 +676,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
 
         viewGuilds() {
             const rows = this.allChars().filter((c) => this.matches(c));
-            if (!rows.length) return '<div class="empty">条件に合うキャラがいません。</div>';
+            if (!rows.length) return this.noneHTML('条件に合うキャラがいません。', 3);
             const map = new Map();
             rows.forEach((c) => {
                 const g = c.guild || '(ギルド未設定)';
@@ -919,7 +919,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
             const dup = this.allChars().find((c) => norm(c.name) === norm(name));
             if (dup) {
                 const ok = await this.confirm(
-                    `「${dup.name}」は ${dup.who} にすでに登録されています。それでも追加しますか？`, '追加する');
+                    `「${dup.name}」は ${dup.who} にすでに登録されています。それでも追加しますか？`, '追加する', false);
                 if (!ok) return;
             }
 
@@ -1024,14 +1024,15 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
             return veil;
         },
 
-        confirm(message, okLabel) {
+        // 名簿は全員で共有しているので、削除は「戻す」ではなく先に聞く。消す・置き換える確認の最後だけ赤のベタ塗り
+        confirm(message, okLabel, danger = true) {
             return new Promise((resolve) => {
                 const veil = this.openVeil(`<div class="cm-modal" style="max-width:400px">
     <h2>確認</h2>
     <p class="msg">${esc(message)}</p>
     <div class="foot"><span class="grow"></span>
         <button class="btn btn-sm" data-x="cancel">キャンセル</button>
-        <button class="btn btn-sm btn-primary" data-x="ok">${esc(okLabel || 'OK')}</button>
+        <button class="btn btn-sm ${danger ? 'btn-error' : 'btn-primary'}" data-x="ok">${esc(okLabel || 'OK')}</button>
     </div>
 </div>`, 'top');
                 const close = (v) => { document.removeEventListener('keydown', onKey); veil.remove(); resolve(v); };
@@ -1317,7 +1318,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
         </div>` : ''}
     </div>
     <div class="foot">
-        ${admin ? '<button class="btn btn-sm danger" data-x="wipe">すべて消す</button>' +
+        ${admin ? '<button class="btn btn-sm btn-error btn-outline" data-x="wipe">すべて消す</button>' +
                   '<button class="btn btn-sm" data-x="bulk"><i data-lucide="table" class="w-3.5 h-3.5"></i>スプレッドシートから一括登録</button>' : ''}
         <button class="btn btn-sm" data-x="bulk-chars"><i data-lucide="list-plus" class="w-3.5 h-3.5"></i>キャラを一括追加</button>
         <span class="grow"></span>
@@ -1387,14 +1388,7 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
 
         /* ================= toast ================= */
         toast(msg, kind) {
-            document.querySelectorAll('.cm-toast').forEach((t) => t.remove());
-            const t = document.createElement('div');
-            t.className = 'cm-toast' + (kind ? ' ' + kind : '');
-            t.setAttribute('role', 'status');
-            t.textContent = msg;
-            document.body.appendChild(t);
-            clearTimeout(this._toastTimer);
-            this._toastTimer = setTimeout(() => t.remove(), 3200);
+            mmUI.toast(msg, { kind: kind || '' }); // お知らせの見た目は全アプリ共通（ui.js）
         }
     };
 

@@ -323,7 +323,7 @@ body {
 .mm-table tbody tr:hover { background: #18223a; }
 
 /* Community Members の「未割り当て」の件数 */
-.cm-nav-badge { background: var(--mm-warn); color: #241a00; font-size: 9.5px; font-weight: 700; font-family: "IBM Plex Mono", ui-monospace, monospace; padding: 0 4px; line-height: 14px; }
+.cm-nav-badge { background: var(--mm-warn); color: #241a00; font-size: var(--mm-fs-xs); font-weight: 700; font-family: "IBM Plex Mono", ui-monospace, monospace; padding: 0 4px; line-height: 14px; }
 .cm-nav-badge:empty { display: none; }
 
 /* 英字だけの短いラベルをアイコンと上下中央で揃える。行の高さを大文字の高さに詰めるので、
