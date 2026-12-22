@@ -111,7 +111,7 @@ const quanahEnhance = (() => {
         owned: { qc: 0, frag: 0 }, farm: 500, unit: { pot: 20 }, sunday: false, over: {}, tableLv: LIBAE_LV,
         modes: { equip: {}, mapae: {} },
     });
-    let st = null, root = null, active = false, nextId = 1, delAsk = null, openRow = null;
+    let st = null, root = null, active = false, nextId = 1, openRow = null;
     const openFolds = new Set();
     const fixRow = (r) => { const b = blankPot(); const o = { ...b, ...(r && typeof r === 'object' ? r : {}) }; delete o.pot; if (o.modes && typeof o.modes !== 'object') delete o.modes; if (!TIERS.some((t) => t[0] === o.pt) && o.pt !== 'done') o.pt = 'rare'; if (o.pg && !GOAL_BY[o.pg]) o.pg = ''; return o; };
     function load() {
@@ -389,9 +389,9 @@ const quanahEnhance = (() => {
             fields.push(f('Lv', `<select data-qe="k-lv" data-id="${id}" class="select select-sm w-24 font-mono">${opts(LEVELS.map((l) => [l, l ? `Lv${l}` : '★なし']), r.lv)}</select>`));
         }
         if (c.sfOk) {
-            const quick = [17, 22, 30].filter((s) => s <= x.max).map((s) => `<button type="button" class="btn btn-xs ${c.tgt === s ? 'btn-primary' : 'btn-ghost'}" data-qe="tgt-q" data-g="${g}" data-id="${id}" data-s="${s}">${s}★</button>`).join('');
+            const quick = [17, 22, 30].filter((s) => s <= x.max).map((s) => `<button type="button" data-qe="tgt-q" data-g="${g}" data-id="${id}" data-s="${s}" aria-pressed="${c.tgt === s}">${s}★</button>`).join('');
             fields.push(f('今の★', `<select data-qe="cur" data-g="${g}" data-id="${id}" class="select select-sm w-24 font-mono">${starOpts(x.max, c.cur)}</select>`));
-            fields.push(f('目標の★', `<span class="flex items-center gap-1"><select data-qe="tgt" data-g="${g}" data-id="${id}" class="select select-sm w-24 font-mono">${starOpts(x.max, c.tgt)}</select>${quick}</span>`));
+            fields.push(f('目標の★', `<span class="flex items-center gap-1"><select data-qe="tgt" data-g="${g}" data-id="${id}" class="select select-sm w-24 font-mono">${starOpts(x.max, c.tgt)}</select><span class="mm-seg is-xs">${quick}</span></span>`));
         }
         let modes = '';
         if (c.sfOk && c.tgt > 15) {
@@ -406,11 +406,9 @@ const quanahEnhance = (() => {
         }
         if (c.pot.state !== 'off') {
             fields.push(f('潜在のゴール', `<select data-qe="pg" data-g="${g}" data-id="${id}" class="select select-sm w-44">${opts([['', 'なし（数えない）'], ...goalsFor(x.potSlot).map((x2) => [x2[0], goalName(x.potSlot, x2[0])]), ...(goalsFor(x.potSlot).some((x2) => x2[0] === r.pg) || !r.pg ? [] : [[r.pg, goalName(x.potSlot, r.pg)]])], r.pg)}</select>`));
-            fields.push(f('潜在', `<span class="flex items-center gap-2 h-8"><input type="checkbox" data-qe="pdone" data-g="${g}" data-id="${id}" class="checkbox checkbox-sm checkbox-success" ${r.pt === 'done' ? 'checked' : ''} ${r.pg ? '' : 'disabled'}><span class="text-[12px]">ゴールに届いた</span></span>`));
+            fields.push(f('潜在', `<span class="flex items-center gap-2 h-8"><input type="checkbox" data-qe="pdone" data-g="${g}" data-id="${id}" class="checkbox checkbox-sm" ${r.pt === 'done' ? 'checked' : ''} ${r.pg ? '' : 'disabled'}><span class="text-[12px]">ゴールに届いた</span></span>`));
         }
-        const del = g === 'keep' ? (delAsk === x.key
-            ? `<button type="button" class="btn btn-xs btn-error" data-qe="k-del-yes" data-id="${id}">削除</button><button type="button" class="btn btn-xs btn-ghost" data-qe="k-del-no">戻す</button>`
-            : `<button type="button" class="btn btn-xs btn-ghost text-base-content/60" data-qe="k-del" data-id="${id}"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>この行を消す</button>`) : '';
+        const del = g === 'keep' ? `<button type="button" class="btn btn-xs btn-ghost text-base-content/60" data-qe="k-del" data-id="${id}"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>この行を消す</button>` : '';
         return `<tr class="qe-edit"><td colspan="4"><div class="qe-edit-in">
             <div class="qe-fields">${fields.join('')}</div>${modes}
             <div class="qe-edit-btns">${del}<button type="button" class="btn btn-xs" data-qe="row-close">閉じる</button></div>
@@ -612,11 +610,14 @@ const quanahEnhance = (() => {
             const sel = root.querySelector('[data-qe="k-preset"]'), key = sel ? sel.value : '';
             const nr = KEEP_BY_KEY[key] ? { ...blankPot(), id: nextId++, key } : { ...blankPot(), id: nextId++, key: '', name: '', slot: 'ring', lv: 200 };
             st.keep.push(nr); openRow = `keep:${nr.id}`;
-        } else if (a === 'k-del') delAsk = Number(el.dataset.id);
-        else if (a === 'k-del-no') delAsk = null;
-        else if (a === 'k-del-yes') { st.keep = st.keep.filter((r) => String(r.id) !== String(el.dataset.id)); delAsk = null; openRow = null; }
+        } else if (a === 'k-del') {
+            // 確認は挟まず、消したあとに数秒「戻す」を出す（全アプリ共通のやり方）
+            const at = st.keep.findIndex((r) => String(r.id) === String(el.dataset.id)); if (at < 0) return;
+            const [gone] = st.keep.splice(at, 1), key = openRow; openRow = null;
+            mmUI.toast('装備の行を消しました', { undo: () => { st.keep.splice(Math.min(at, st.keep.length), 0, gone); openRow = key; save(); if (active) mount(); } });
+        }
         else if (a === 'tgt-q') { const r = rowOf(el.dataset.g, el.dataset.id); if (!r) return; r.tgt = Number(el.dataset.s) || 0; if (r.cur > r.tgt) r.cur = r.tgt; }
-        else if (a === 'row-close') { openRow = null; delAsk = null; mount(); return; }
+        else if (a === 'row-close') { openRow = null; mount(); return; }
         else if (a === 'over-reset') { const lv = st.tableLv; delete st.over[lv === 'mapae' ? 'mapae' : String(lv)]; }
         else if (a === 'mode-all') { const m = Number(el.dataset.m) || 1; st.modes[el.dataset.kind] = Object.fromEntries(MODE_STARS.map((s) => [s, m])); }
         else if (a === 'rmode-reset' || a === 'rmode-all' || a === 'rmode-best') {
@@ -640,7 +641,7 @@ const quanahEnhance = (() => {
             // 行を押すと、その装備の今と目標を入れる欄を開く（もう一度押すと閉じる）
             const tr = ev.target.closest('tr[data-qe-row]');
             if (tr && el.contains(tr) && !ev.target.closest('input, select, label, a')) {
-                const k = tr.dataset.qeRow; openRow = openRow === k ? null : k; delAsk = null; mount();
+                const k = tr.dataset.qeRow; openRow = openRow === k ? null : k; mount();
             }
         });
         el.addEventListener('toggle', (ev) => {
