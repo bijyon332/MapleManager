@@ -179,17 +179,17 @@ const app = {
     setCharRole(v) {
         const f = document.getElementById('char-form');
         f.role.value = v;
-        document.querySelectorAll('#cm-role [data-v]').forEach(b => b.classList.toggle('ed-on', b.dataset.v === v));
+        document.querySelectorAll('#cm-role [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     },
 
     setCharServer(v) {
         const f = document.getElementById('char-form');
         f.server.value = v;
-        // 選択中はサーバー色の枠（ダッシュボードのサーバー色と同じ）
+        // 選択中の見た目は .mm-seg のまま。サーバー色は左の四角（--c）だけに付ける
         document.querySelectorAll('#cm-server [data-v]').forEach(b => {
             const col = b.dataset.v === 'KRONOS' ? (this.data.config.serverKColor || 'emerald') : (this.data.config.serverCColor || 'purple');
             b.style.setProperty('--c', this.SERVER_HEX[col] || 'var(--mm-tx-sub)');
-            b.classList.toggle('ed-on', b.dataset.v === v);
+            b.setAttribute('aria-pressed', b.dataset.v === v);
         });
     },
 
@@ -383,13 +383,11 @@ const app = {
         const qK = document.getElementById('btn-quick-srv-kronos');
         const qC = document.getElementById('btn-quick-srv-challenger');
         if (qK && qC) {
-            const qBase = "join-item btn btn-sm";
-            const qkActive = "bg-emerald-600 border-emerald-600 text-white";
-            const qcActive = "bg-purple-600 border-purple-600 text-white";
-            const qIn = "text-base-content/60";
-            if (srv === 'KRONOS') { qK.className = `${qBase} ${qkActive}`; qC.className = `${qBase} ${qIn}`; }
-            else if (srv === 'CHALLENGER') { qK.className = `${qBase} ${qIn}`; qC.className = `${qBase} ${qcActive}`; }
-            else { qK.className = `${qBase} ${qkActive}`; qC.className = `${qBase} ${qcActive}`; }
+            // ALL のときは両方が対象なので、両方を選択中にする
+            qK.setAttribute('aria-pressed', srv !== 'CHALLENGER');
+            qC.setAttribute('aria-pressed', srv !== 'KRONOS');
+            qK.style.setProperty('--c', this.SERVER_HEX[this.data.config.serverKColor || 'emerald']);
+            qC.style.setProperty('--c', this.SERVER_HEX[this.data.config.serverCColor || 'purple']);
         }
     },
     saveConfig() {
@@ -1058,7 +1056,7 @@ const app = {
     headerStatsHTML({ revMode, k, c, worldLimit, kOn, cOn }) {
         const full = n => Math.floor(n).toLocaleString();
         const srv = (key, name, color, s, on) => `
-            <button type="button" onclick="app.setServer('${key}')" title="${name} に切り替え（結晶 ${s.count}/${worldLimit}、残り ${Math.max(0, worldLimit - s.count)}）"
+            <button type="button" onclick="app.setServer('${key}')" aria-pressed="${this.data.config.activeServer === key}" title="${name} に切り替え（結晶 ${s.count}/${worldLimit}、残り ${Math.max(0, worldLimit - s.count)}）"
                 class="mm-srv border-l-${color}-400 ${on ? '' : 'opacity-45 hover:opacity-80'}">
                 <span class="flex flex-col items-center gap-1 leading-none">
                     <span class="font-mono text-[11px] ${s.count >= worldLimit ? 'text-red-400' : 'text-slate-300'}">${s.count}/${worldLimit}</span>
@@ -1069,10 +1067,10 @@ const app = {
                     <span class="mm-srv-v">${full(s.rev)}</span>
                 </span>
             </button>`;
-        const seg = (mode, label) => `<button type="button" class="btn btn-xs join-item ${revMode === mode ? 'btn-primary btn-soft text-indigo-300' : 'text-slate-500'}" onclick="app.setRevenueMode('${mode}')">${label}</button>`;
+        const seg = (mode, label) => `<button type="button" aria-pressed="${revMode === mode}" onclick="app.setRevenueMode('${mode}')">${label}</button>`;
         return `
             <div class="flex items-center gap-2 w-full min-w-0">
-                <div class="join shrink-0" title="収入の集計期間">${seg('weekly', '週')}${seg('monthly', '月')}</div>
+                <div class="mm-seg is-xs" title="収入の集計期間">${seg('weekly', '週')}${seg('monthly', '月')}</div>
                 <div class="flex-1"></div>
                 ${srv('KRONOS', 'Kronos', this.data.config.serverKColor || 'emerald', k, kOn)}
                 ${srv('CHALLENGER', 'Challenger', this.data.config.serverCColor || 'purple', c, cOn)}
@@ -1152,9 +1150,9 @@ const app = {
 
         const sortBar = document.getElementById('dashboard-sortbar');
         if (sortBar) {
-            const opt = (key, icon, label, title) => `<button type="button" onclick="app.setDashSort('${key}')" title="${title}" class="join-item btn btn-xs gap-1 ${dashSort === key ? 'bg-indigo-600 border-indigo-600 text-white' : 'text-base-content/60'}"><i data-lucide="${icon}" class="w-3 h-3"></i>${label}</button>`;
+            const opt = (key, icon, label, title) => `<button type="button" onclick="app.setDashSort('${key}')" title="${title}" aria-pressed="${dashSort === key}"><i data-lucide="${icon}" class="w-3 h-3"></i>${label}</button>`;
             sortBar.classList.toggle('hidden', activeChars.length === 0);
-            sortBar.innerHTML = `<div class="join">
+            sortBar.innerHTML = `<div class="mm-seg is-xs">
                 ${opt('meso', 'coins', '獲得メル順', '週の獲得メルが多い順に並べる')}
                 ${opt('manual', 'list-ordered', '自分の並び順', 'キャラクタータブで並べた順に並べる')}
             </div>`;
@@ -1335,9 +1333,9 @@ const app = {
         if (c) c.innerHTML = activeChars.length ? `
             <div class="flex items-center gap-2 px-4 py-2">
                 <span class="text-[11px] text-base-content/50 font-bold">並べ直す</span>
-                <div class="join">
-                    <button type="button" onclick="app.sortCharacters('level')" title="Lv の高い順に並べ直す（あとからドラッグで手直しできます）" class="join-item btn btn-xs gap-1 text-base-content/70"><i data-lucide="arrow-down-wide-narrow" class="w-3 h-3"></i>Lv順</button>
-                    <button type="button" onclick="app.sortCharacters('job')" title="職業のグループ順（冒険家・シグナス…）に並べ直す" class="join-item btn btn-xs gap-1 text-base-content/70"><i data-lucide="swords" class="w-3 h-3"></i>職業順</button>
+                <div class="flex gap-1">
+                    <button type="button" onclick="app.sortCharacters('level')" title="Lv の高い順に並べ直す（あとからドラッグで手直しできます）" class="btn btn-xs gap-1"><i data-lucide="arrow-down-wide-narrow" class="w-3 h-3"></i>Lv順</button>
+                    <button type="button" onclick="app.sortCharacters('job')" title="職業のグループ順（冒険家・シグナス…）に並べ直す" class="btn btn-xs gap-1"><i data-lucide="swords" class="w-3 h-3"></i>職業順</button>
                 </div>
             </div>
             <div class="overflow-x-auto border-t border-base-content/10">
@@ -1348,7 +1346,17 @@ const app = {
                     </tr></thead>
                     <tbody>${rows}</tbody>
                 </table>
-            </div>` : `<div class="py-10 text-center text-base-content/50 text-xs">このサーバーにはキャラがいません。上の欄から追加できます。</div>`;
+            </div>` : `<div class="overflow-x-auto border-t border-base-content/10">
+                <table class="table table-sm">
+                    <thead><tr class="text-[11px] text-base-content/50">
+                        <th class="w-14 text-right">#</th><th>キャラ</th><th class="w-12 text-right">Lv</th><th>職業</th><th class="w-24">サーバー</th>
+                        <th class="w-16">役割</th><th class="w-16 text-right">週ボス</th><th class="w-32">HEXA</th>
+                    </tr></thead>
+                    <tbody>${`<tr class="mm-ghost-row">${'<td>—</td>'.repeat(8)}</tr>`.repeat(3)}</tbody>
+                </table>
+            </div>
+            <div class="mm-empty">このサーバーにはキャラがいません。
+                <button type="button" onclick="document.getElementById('quick-add-name').focus()" class="btn btn-sm">キャラを追加</button></div>`;
         lucide.createIcons();
         this.bindCharRowDrag(c);
     },
@@ -1469,7 +1477,7 @@ const app = {
                 this.renderCharacters();
                 this.renderDashboard();
             }
-        } catch (e) { console.error(e); alert('ランキングから取り直せませんでした'); }
+        } catch (e) { console.error(e); mmUI.toast('ランキングから取り直せませんでした', { kind: 'err' }); }
     },
 
     async quickAddCharacter(e) {
@@ -1745,10 +1753,10 @@ const app = {
     },
     closeCharModal() { this.togglePortraitPop(false); document.getElementById('char-modal').classList.add('hidden'); },
     async updateAllCharacters() {
-        if (!confirm('Update all characters from Ranking API? This may take a while.')) return;
+        if (!confirm(`${this.data.characters.length}キャラの Lv・職業・画像をランキングから取り直します。1キャラに1秒ほどかかります。`)) return;
         const btn = document.getElementById('btn-update-all');
         const originalContent = btn ? btn.innerHTML : '';
-        if (btn) { btn.disabled = true; btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Updating...`; lucide.createIcons(); }
+        if (btn) { btn.disabled = true; btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> 更新中`; lucide.createIcons(); }
 
         let count = 0;
         const total = this.data.characters.length;
@@ -1777,7 +1785,7 @@ const app = {
         this.renderCharacters();
         this.renderDashboard(); // Update dashboard too for sorting
         if (btn) { btn.disabled = false; btn.innerHTML = originalContent; }
-        alert(`Update Complete! Updated ${count}/${total} characters.`);
+        mmUI.toast(`${total}キャラのうち ${count}キャラを更新しました`, { kind: count === total ? 'ok' : 'warn' });
     },
 
     saveCharacter(e) {
@@ -1829,8 +1837,24 @@ const app = {
         if (idx >= 0) this.data.characters[idx] = nd; else this.data.characters.push(nd);
         this.saveData(); this.closeCharModal(); this.renderCharacters(); this.renderDashboard();
     },
+    // 確認は出さず、数秒のあいだ「戻す」で元の位置に戻せるようにする。
     // 最後の1体を消したときも保存する必要があるので、空データを許可して呼ぶ。
-    deleteCharacter(id) { if (confirm('このキャラを削除しますか？')) { this.data.characters = this.data.characters.filter(x => x.id !== id); this.saveData({ allowEmpty: true }); this.renderCharacters(); this.renderDashboard(); } },
+    deleteCharacter(id) {
+        const at = this.data.characters.findIndex(x => x.id === id);
+        if (at < 0) return;
+        const [gone] = this.data.characters.splice(at, 1);
+        const list = this.data.characters;
+        const draw = () => { this.renderCharacters(); this.renderDashboard(); };
+        this.saveData({ allowEmpty: true }); draw();
+        mmUI.toast(`${gone.name} を削除しました`, {
+            undo: () => {
+                // 「自分」を切り替えると別の人のデータになる。混ざらないよう、そのときは戻さない
+                if (this.data.characters !== list) { mmUI.toast('表示している人が変わったので戻せません', { kind: 'warn' }); return; }
+                list.splice(Math.min(at, list.length), 0, gone);
+                this.saveData(); draw();
+            }
+        });
+    },
     // 消すのは「いま開いている人」の分だけ。他の人の記録は残す。
     resetAllData() { if (confirm('Character Manager のキャラ・ボス設定を消して初期状態に戻しますか？')) { localStorage.removeItem(this.plannerKey()); location.reload(); } },
 
@@ -1919,11 +1943,11 @@ const app = {
                 const x = g.variants.find(y => ds.includes(y.difficulty));
                 if (!x) return '<span class="ed-db-na"></span>';
                 const sel = on && v && v.difficulty === x.difficulty;
-                return `<button type="button" onclick="app.bcPickDiff('${key}','${x.difficulty}')" class="btn btn-xs ed-db ${sel ? 'ed-on' : 'btn-ghost'}" style="--c:${this.BC_DIFF_COLOR[x.difficulty] || 'var(--mm-tx-sub)'}">${label(x.difficulty)}</button>`;
+                return `<button type="button" onclick="app.bcPickDiff('${key}','${x.difficulty}')" aria-pressed="${sel}" class="btn btn-xs btn-ghost ed-db" style="--c:${this.BC_DIFF_COLOR[x.difficulty] || 'var(--mm-tx-sub)'}">${label(x.difficulty)}</button>`;
             }).join('');
             // 人数は難易度ごとの上限を超える数は押せない（スウ Extreme は2人）
             const pts = Array.from({ length: this.bcMaxParty(null, g.name) }, (_, i) => i + 1)
-                .map(i => `<button type="button" onclick="app.bcSetParty('${key}',${i})" class="btn btn-xs btn-square ed-pb ${on && p === i ? 'ed-pon' : 'btn-ghost'}" ${!on || i > max ? 'disabled' : ''}>${i}</button>`).join('');
+                .map(i => `<button type="button" onclick="app.bcSetParty('${key}',${i})" aria-pressed="${!!on && p === i}" ${!on || i > max ? 'disabled' : ''}>${i}</button>`).join('');
             const ini = g.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('');
             return `<tr class="${on ? 'ed-sel' : ''}">
                 <td class="pl-2 pr-1 w-8"><span class="ed-ic ${on ? '' : 'opacity-40'}">${img ? `<img src="${img}" alt="" onerror="this.replaceWith('${ini}')">` : ini}</span></td>
@@ -1933,7 +1957,7 @@ const app = {
                 <td class="px-2 text-right font-mono text-[11px] whitespace-nowrap ${on ? 'text-slate-400' : 'text-slate-700'}">${v ? v.meso.toLocaleString() : '—'}</td>
                 <td class="px-2 text-right font-mono text-[12px] whitespace-nowrap ${on ? 'text-meso font-bold' : 'text-slate-700'}">${v ? Math.floor(v.meso / p).toLocaleString() : '—'}</td>
                 <td class="px-1.5 whitespace-nowrap"><div class="flex gap-0.5">${diffs}</div></td>
-                <td class="pl-1.5 pr-3 whitespace-nowrap"><div class="flex gap-0.5 w-[130px]">${pts}</div></td></tr>`;
+                <td class="pl-1.5 pr-3 whitespace-nowrap"><div class="w-[130px]"><span class="mm-seg ed-ps">${pts}</span></div></td></tr>`;
         };
         const table = part => {
             let last = null;
@@ -2005,7 +2029,7 @@ const app = {
         const rent = rentalWeeklyCost({ rental: r });
         const items = RENTAL_ITEMS.map(it => {
             const on = r.ids.includes(it.id);
-            return `<button type="button" onclick="app.toggleRental('${it.id}')" class="ed-rt ${on ? 'ed-rt-on' : ''}" title="${it.ja}\n${it.en}\n1回目 ${it.price.toLocaleString()} メル（2日間）">
+            return `<button type="button" onclick="app.toggleRental('${it.id}')" aria-pressed="${on}" class="ed-rt" title="${it.ja}\n${it.en}\n1回目 ${it.price.toLocaleString()} メル（2日間）">
                 <span class="ed-rt-ic"><img src="assets/rental/${it.image}.png" alt=""></span>
                 <span class="ed-rt-p">${this.fmtMesoShort(it.price)}</span></button>`;
         }).join('');

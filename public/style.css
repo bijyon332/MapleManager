@@ -424,8 +424,8 @@ body {
 .mx-boss-ic { position: relative; width: 100%; aspect-ratio: 1; max-width: 40px; background: var(--mm-inset); box-shadow: inset 0 0 0 1px var(--mm-line); display: grid; place-items: center; overflow: hidden; }
 .mx-boss-ic img { width: 100%; height: 100%; object-fit: cover; }
 .mx-boss-nm { font-size: 9px; line-height: 1.1; color: var(--mm-tx-body); text-align: center; padding: 0 2px; overflow: hidden; }
-.mx-boss-ps { position: absolute; top: 0; left: 0; font: 700 9px "IBM Plex Mono"; font-style: normal; color: #93c5fd; background: color-mix(in srgb, var(--mm-bg) 80%, transparent); padding: 0 2px; }
-.mx-boss-df { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 6px 0 2px; text-align: center; font: 700 8.5px/1 "IBM Plex Mono", monospace; color: var(--dc, var(--mm-tx-faint)); white-space: nowrap; background: linear-gradient(transparent, color-mix(in srgb, var(--mm-bg) 90%, transparent) 55%); }
+.mx-boss-ps { position: absolute; top: 0; left: 0; font: 700 11px "IBM Plex Mono"; font-style: normal; color: #93c5fd; background: color-mix(in srgb, var(--mm-bg) 80%, transparent); padding: 0 2px; }
+.mx-boss-df { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 6px 0 2px; text-align: center; font: 700 11px/1 "Saira Condensed", sans-serif; color: var(--dc, var(--mm-tx-faint)); white-space: nowrap; background: linear-gradient(transparent, color-mix(in srgb, var(--mm-bg) 90%, transparent) 55%); }
 /* 難易度の色線は画像より手前に引く（画像に隠れないように） */
 .mx-boss-ic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 2; background: var(--dc, var(--mm-line-strong)); }
 .mx-boss-more .mx-boss-ic::after { display: none; }
@@ -830,7 +830,7 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .bs-flash { animation: bs-flash 1.4s ease-out; }
 @keyframes bs-flash { 0% { box-shadow: 0 0 0 2px var(--mm-accent-mid); } 100% { box-shadow: 0 0 0 2px transparent; } }
 
-/* 上部バーの収入欄のサーバー枠（左線の色はサーバー色のユーティリティで付ける）。 */
+/* 上部バーの収入欄のサーバー枠（左線の色はサーバー色のユーティリティで付ける）。片方だけ選んでいるときは藍の枠も付く（末尾の共通部品）。 */
 .mm-srv { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px 0 10px; border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent); border-left-width: 3px; background: var(--color-base-200); white-space: nowrap; flex-shrink: 0; transition: opacity 0.15s; }
 .mm-srv-v { min-width: 14ch; text-align: right; font: 700 18px/1 "Saira Condensed", sans-serif; letter-spacing: 0.02em; color: var(--mm-tx); font-variant-numeric: tabular-nums; }
 }
@@ -891,10 +891,9 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .tabs-box > .tab-active svg { color: var(--mm-accent-soft); }
 
 /* ---------- Edit Character（daisyUI の modal / btn / input） ----------
-   選択中のボタン（Role・Server・難易度）は色の枠と薄い地（--c がその色）。人数の選択中は藍の塗り。 */
+   難易度のボタンだけは、選択中も難易度色（--c）の枠と薄い地（bi 指定 2026-12-22）。ほかは .mm-seg と同じ藍。 */
 .ed-f { display: flex; flex-direction: column; gap: 2px; }
 .ed-lbl { font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); }
-#char-modal .ed-on { position: relative; z-index: 1; color: var(--c); border-color: var(--c); background: color-mix(in oklab, var(--c) 14%, transparent); font-weight: 700; }
 .ed-boss { width: 100%; border-collapse: collapse; }
 .ed-boss th { position: sticky; top: 0; z-index: 2; background: var(--color-base-100); font-size: 10px; font-weight: 400; color: var(--mm-tx-faint); padding-top: 6px; padding-bottom: 2px; }
 .ed-boss tr.ed-sel td { background: color-mix(in srgb, var(--mm-accent) 10%, transparent); }
@@ -902,23 +901,20 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .ed-boss td { height: 32px; }
 .ed-ic { display: grid; place-items: center; width: 24px; height: 24px; overflow: hidden; font-size: 9px; font-weight: 700; background: var(--mm-inset); border: 1px solid var(--mm-line-strong); color: var(--mm-tx-sub); }
 .ed-ic img { width: 100%; height: 100%; object-fit: contain; }
-#char-modal .ed-db { width: 46px; padding: 0; font-weight: 400; }
-#char-modal .ed-db.btn-ghost { color: var(--mm-tx-sub); border-color: color-mix(in srgb, var(--mm-tx-strong) 10%, transparent); }
-#char-modal .ed-db.ed-on { font-weight: 700; }
+#char-modal .ed-db { width: 46px; padding: 0; font-weight: 400; color: var(--mm-tx-sub); border-color: color-mix(in srgb, var(--mm-tx-strong) 10%, transparent); }
+#char-modal .ed-db[aria-pressed="true"] { color: var(--c); border-color: var(--c); background: color-mix(in oklab, var(--c) 14%, transparent); font-weight: 700; }
 .ed-db-na { width: 46px; flex: none; }
-/* レンタル装備のアイコン。押したもの（借りる）は赤い枠＋明るく、押していないものは沈める。 */
+/* レンタル装備のアイコン。押したもの（借りる）は .mm-chip と同じ藍の枠、押していないものは沈める。金額は費用なので赤い文字。 */
 #char-modal .ed-rt { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 46px; padding: 3px 0 2px; border: 1px solid color-mix(in srgb, var(--mm-tx-strong) 8%, transparent); background: var(--mm-inset); cursor: pointer; }
-#char-modal .ed-rt:hover { border-color: color-mix(in srgb, var(--mm-danger) 50%, transparent); }
+#char-modal .ed-rt:hover { border-color: var(--mm-line-strong); }
 #char-modal .ed-rt-ic { display: grid; place-items: center; width: 34px; height: 34px; }
 #char-modal .ed-rt-ic img { max-width: 34px; max-height: 34px; image-rendering: pixelated; opacity: .35; filter: grayscale(.8); }
-#char-modal .ed-rt-p { font: 400 10px/1.2 "IBM Plex Mono", monospace; color: var(--mm-tx-off); }
-#char-modal .ed-rt-on { border-color: var(--mm-danger); background: color-mix(in oklab, var(--mm-danger) 14%, var(--mm-inset)); }
-#char-modal .ed-rt-on .ed-rt-ic img { opacity: 1; filter: none; }
-#char-modal .ed-rt-on .ed-rt-p { color: var(--mm-danger-soft); font-weight: 700; }
-#char-modal .ed-pb { width: 20px; height: 20px; min-height: 0; font: 400 11px "IBM Plex Mono", monospace; }
-#char-modal .ed-pb.btn-ghost { color: var(--mm-tx-sub); }
-#char-modal .ed-pb:disabled { color: var(--mm-line-strong); background: transparent; }
-#char-modal .ed-pon { background: var(--mm-accent); color: var(--mm-tx-strong); border-color: var(--mm-accent); }
+#char-modal .ed-rt-p { font: 400 11px/1.2 "IBM Plex Mono", monospace; color: var(--mm-tx-off); }
+#char-modal .ed-rt[aria-pressed="true"] { border-color: var(--mm-sel-line); background: var(--mm-sel-bg); }
+#char-modal .ed-rt[aria-pressed="true"] .ed-rt-ic img { opacity: 1; filter: none; }
+#char-modal .ed-rt[aria-pressed="true"] .ed-rt-p { color: var(--mm-danger-soft); font-weight: 700; }
+#char-modal .ed-ps > button { width: 22px; height: 22px; padding: 0; font: 400 11px "IBM Plex Mono", monospace; }
+#char-modal .ed-ps > button[aria-pressed="true"] { font-weight: 700; }
 
 .sc-bc-head p i.sc-bc-est { color: var(--mm-warn); border-color: var(--mm-warn-line); }
 .sc-bc-out { margin-left: auto; display: flex; gap: 4px; }
@@ -1348,6 +1344,9 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 /* 入力中の枠はどの欄も藍。欄ごとに枠の色を変えない（daisyUI の既定は白枠） */
 .input:focus, .input:focus-within, .select:focus, .select:focus-within, .textarea:focus { --input-color: var(--mm-accent); }
 
+/* 上部バーのサーバー枠: 左のサーバー色の線は残し、選択中は残り3辺を藍にする */
+.mm-srv[aria-pressed="true"] { background: var(--mm-sel-bg); border-top-color: var(--mm-sel-line); border-right-color: var(--mm-sel-line); border-bottom-color: var(--mm-sel-line); }
+
 /* ---------- 札（押せない印） ---------- */
 .badge.badge-xs, .badge.badge-sm { font-size: var(--mm-fs-xs); }
 .badge.badge-xs { height: 16px; padding-inline: 5px; }
@@ -1357,6 +1356,7 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 /* ---------- 空のとき ---------- 表の形（行に「—」）を出し、下に案内1行と導線1つ */
 .mm-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; color: var(--mm-tx-sub); font-size: var(--mm-fs-sm); }
 .mm-ghost-row > * { color: var(--mm-tx-off); }
+.mm-ghost-card { display: grid; place-items: center; height: 180px; border: 1px solid var(--mm-line); background: var(--mm-face); color: var(--mm-tx-off); }
 
 /* ---------- 読み込み中の骨格（ui.js の mmUI.skeleton） ---------- */
 .mm-skel { display: grid; gap: 16px; align-items: start; }

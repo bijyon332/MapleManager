@@ -461,14 +461,13 @@
                     <!-- カードの並び: 獲得メル順／自分の並び順（キャラクタータブで並べた順）。renderDashboard で描く。 -->
                     <div id="dashboard-sortbar" class="flex items-center gap-2 mb-2"></div>
                     <div id="dashboard-list" class="grid grid-cols-[repeat(auto-fill,430px)] gap-2"></div>
-                    <div id="empty-state" class="hidden text-center py-20">
-                        <div class="bg-slate-900/50 inline-block p-6 rounded-full mb-4"><i data-lucide="ghost"
-                                class="w-12 h-12 text-slate-600"></i></div>
-                        <h3 class="text-slate-300 font-bold text-lg"><span
-                                class="server-label text-indigo-400">Kronos</span> にキャラがいません</h3>
-                        <p class="text-slate-500 text-xs mt-1">「Characters」で追加できます。</p>
-                        <button onclick="app.navigate('characters')"
-                            class="mt-4 bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg font-medium transition-colors">キャラを追加する</button>
+                    <!-- キャラがいないとき: カードの形だけ出して、下に案内と導線を1つ -->
+                    <div id="empty-state" class="hidden">
+                        <div class="grid grid-cols-[repeat(auto-fill,430px)] gap-2" aria-hidden="true">
+                            <div class="mm-ghost-card">—</div><div class="mm-ghost-card">—</div><div class="mm-ghost-card">—</div>
+                        </div>
+                        <div class="mm-empty px-0"><span><span class="server-label">Kronos</span> にキャラがいません。</span>
+                            <button type="button" onclick="app.openAddCharacterFromDashboard()" class="btn btn-sm btn-primary">キャラを追加</button></div>
                     </div>
                 </div>
 
@@ -477,9 +476,9 @@
                     <div class="mm-face">
                     <section class="mm-sec">
                         <form onsubmit="app.quickAddCharacter(event)" class="flex items-center gap-2 flex-wrap">
-                            <div class="join shrink-0">
-                                <button type="button" onclick="app.setServer('KRONOS')" id="btn-quick-srv-kronos" class="join-item btn btn-sm">Kronos</button>
-                                <button type="button" onclick="app.setServer('CHALLENGER')" id="btn-quick-srv-challenger" class="join-item btn btn-sm">Challenger</button>
+                            <div class="mm-seg">
+                                <button type="button" onclick="app.setServer('KRONOS')" id="btn-quick-srv-kronos"><span class="mm-dot"></span>Kronos</button>
+                                <button type="button" onclick="app.setServer('CHALLENGER')" id="btn-quick-srv-challenger"><span class="mm-dot"></span>Challenger</button>
                             </div>
                             <label class="input input-sm flex-1 min-w-[220px]">
                                 <i data-lucide="user-plus" class="w-3.5 h-3.5 text-base-content/40"></i>
@@ -672,17 +671,17 @@
                         <div class="flex items-end gap-3">
                             <div class="ed-f">
                                 <span class="ed-lbl">役割</span>
-                                <div class="join" id="cm-role">
-                                    <button type="button" data-v="MAIN" onclick="app.setCharRole('MAIN')" class="btn btn-sm join-item" style="--c:var(--mm-accent-mid)">Main</button>
-                                    <button type="button" data-v="SUB" onclick="app.setCharRole('SUB')" class="btn btn-sm join-item" style="--c:var(--mm-accent-mid)">Sub</button>
-                                    <button type="button" data-v="MULE" onclick="app.setCharRole('MULE')" class="btn btn-sm join-item" style="--c:var(--mm-accent-mid)">Mule</button>
+                                <div class="mm-seg" id="cm-role">
+                                    <button type="button" data-v="MAIN" onclick="app.setCharRole('MAIN')">Main</button>
+                                    <button type="button" data-v="SUB" onclick="app.setCharRole('SUB')">Sub</button>
+                                    <button type="button" data-v="MULE" onclick="app.setCharRole('MULE')">Mule</button>
                                 </div>
                             </div>
                             <div class="ed-f">
                                 <span class="ed-lbl">サーバー</span>
-                                <div class="join" id="cm-server">
-                                    <button type="button" data-v="KRONOS" onclick="app.setCharServer('KRONOS')" class="btn btn-sm join-item">Kronos</button>
-                                    <button type="button" data-v="CHALLENGER" onclick="app.setCharServer('CHALLENGER')" class="btn btn-sm join-item">Challenger</button>
+                                <div class="mm-seg" id="cm-server">
+                                    <button type="button" data-v="KRONOS" onclick="app.setCharServer('KRONOS')"><span class="mm-dot"></span>Kronos</button>
+                                    <button type="button" data-v="CHALLENGER" onclick="app.setCharServer('CHALLENGER')"><span class="mm-dot"></span>Challenger</button>
                                 </div>
                             </div>
                             <div class="ed-f">
