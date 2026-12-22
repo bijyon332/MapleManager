@@ -93,70 +93,70 @@ const costCalc = {
         <style>
             .cc-wrapper { max-width: 1480px; }
             .cc-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-            .cc-header h1 { font-size: 18px; font-weight: 700; color: #fff; margin: 0; white-space: nowrap; }
-            .cc-header p { color: #8b98ad; font-size: 11.5px; margin: 0; }
+            .cc-header h1 { font-size: 18px; font-weight: 700; color: var(--mm-tx-strong); margin: 0; white-space: nowrap; }
+            .cc-header p { color: var(--mm-tx-sub); font-size: 11.5px; margin: 0; }
             .cc-sec-label {
-                font-size: 11px; font-weight: 600; color: #8b98ad; margin-bottom: 4px;
+                font-size: 11px; font-weight: 600; color: var(--mm-tx-sub); margin-bottom: 4px;
                 display: flex; align-items: center; gap: 8px;
             }
             .cc-sec-label::after { content: ''; flex: 1; height: 1px; background: color-mix(in oklab, var(--color-base-content) 10%, transparent); }
             .cc-toolbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin-bottom: 8px; background: var(--color-base-100); border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); border-radius: var(--radius-box); overflow: hidden; }
             .cc-tool { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-left: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); }
             .cc-tool:first-child { border-left: 0; }
-            .cc-global-bar-label, .cc-bulk-label { font-size: 11px; color: #8b98ad; font-weight: 600; white-space: nowrap; }
+            .cc-global-bar-label, .cc-bulk-label { font-size: 11px; color: var(--mm-tx-sub); font-weight: 600; white-space: nowrap; }
             .cc-event-checks { display: flex; gap: 0; }
-            .cc-ev-btn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+            .cc-ev-btn.active { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); }
             .cc-ev-dot { display: none; }
             .cc-live-total { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 3px 12px; border-left: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); background: var(--color-base-200); }
-            .cc-live-total .lt-label { font-size: 11px; color: #8b98ad; font-weight: 600; }
+            .cc-live-total .lt-label { font-size: 11px; color: var(--mm-tx-sub); font-weight: 600; }
             .cc-live-total .lt-val {
                 font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums;
-                font-size: 24px; font-weight: 700; color: #f5a623; line-height: 1; min-width: 6ch; text-align: right;
+                font-size: 24px; font-weight: 700; color: var(--mm-tx-strong); line-height: 1; min-width: 6ch; text-align: right;
             }
-            .cc-live-total .lt-val .u { font-size: 12px; color: #8b98ad; margin-left: 3px; }
-            .cc-live-total .lt-hint { font-size: 10.5px; color: #64748b; }
+            .cc-live-total .lt-val .u { font-size: 12px; color: var(--mm-tx-sub); margin-left: 3px; }
+            .cc-live-total .lt-hint { font-size: 10.5px; color: var(--mm-tx-faint); }
             .cc-equip-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin-bottom: 8px; max-width: 1180px; }
             .cc-equip-card {
                 background: var(--color-base-100); border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); border-radius: var(--radius-box);
                 padding: 4px 5px 5px; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 4px; align-items: center; align-content: start;
                 cursor: pointer; user-select: none;
             }
-            .cc-equip-card:not(.inactive):hover { border-color: #6366f1; }
+            .cc-equip-card:not(.inactive):hover { border-color: var(--mm-accent); }
             .cc-equip-card.ph { background: transparent; border: none; pointer-events: none; cursor: default; }
             .cc-equip-card.inactive { opacity: 0.3; background: var(--color-base-200); }
             .cc-equip-card select { pointer-events: auto; }
             .cc-equip-card.inactive select { pointer-events: none; }
             .cc-card-name {
-                grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: #f5a623;
+                grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--mm-tx-strong);
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             }
-            .cc-equip-card.inactive .cc-card-name { color: #8b98ad; }
-            .cc-fld-lbl { font-size: 10px; color: #64748b; font-weight: 600; text-align: right; white-space: nowrap; }
+            .cc-equip-card.inactive .cc-card-name { color: var(--mm-tx-sub); }
+            .cc-fld-lbl { font-size: 10px; color: var(--mm-tx-faint); font-weight: 600; text-align: right; white-space: nowrap; }
             .cc-equip-card select {
                 font-size: 11.5px; padding: 1px 3px; width: 100%; cursor: pointer;
                 background: var(--color-base-200); border: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent); border-radius: var(--radius-field);
-                color: #e2e8f0; font-family: "IBM Plex Mono", ui-monospace, monospace; outline: none;
+                color: var(--mm-tx); font-family: "IBM Plex Mono", ui-monospace, monospace; outline: none;
             }
-            .cc-equip-card select:focus { border-color: #6366f1; }
+            .cc-equip-card select:focus { border-color: var(--mm-accent); }
             .cc-result-panel { background: var(--color-base-100); border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); border-radius: var(--radius-box); padding: 8px 10px; }
             .cc-bk { overflow-x: auto; margin-top: 2px; }
             .cc-bk table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
             .cc-bk th {
-                color: #64748b; font-weight: 600; font-size: 11px;
+                color: var(--mm-tx-faint); font-weight: 600; font-size: 11px;
                 padding: 4px 8px; text-align: left; border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent); white-space: nowrap;
             }
             .cc-bk td { padding: 3px 8px; border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); }
                         .cc-bk tr:last-child td { border-bottom: none; }
             .cc-bk tr:hover td { background: var(--color-base-200); }
-            .cc-bk td.num { text-align: right; font-weight: 700; color: #f5a623; font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-            .cc-bk td.sub { color: #8b98ad; font-size: 11px; }
-            .cc-bk td.tot { text-align: right; font-weight: 700; color: #fb923c; font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+            .cc-bk td.num { text-align: right; font-weight: 700; color: var(--mm-tx-strong); font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+            .cc-bk td.sub { color: var(--mm-tx-sub); font-size: 11px; }
+            .cc-bk td.tot { text-align: right; font-weight: 700; color: var(--mm-tx-strong); font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
             .cc-bk tfoot td { background: var(--color-base-200); font-weight: 700; padding: 5px 8px; border-top: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent); font-size: 12.5px; }
-            .cc-bk tfoot td.tot { color: #f5a623; font-size: 15px; }
-            .cc-empty-msg { color: #8b98ad; font-size: 12.5px; padding: 8px 0; }
-            .cc-show-detail-btn { margin-bottom: 8px; color: #8b98ad; }
-            .cc-bulk-btn.sf:hover  { border-color: #f5a623; color: #f5a623; }
-            .cc-bulk-btn.pot:hover { border-color: #6366f1; color: #a5b4fc; }
+            .cc-bk tfoot td.tot { color: var(--mm-tx-strong); font-size: 15px; }
+            .cc-empty-msg { color: var(--mm-tx-sub); font-size: 12.5px; padding: 8px 0; }
+            .cc-show-detail-btn { margin-bottom: 8px; color: var(--mm-tx-sub); }
+            .cc-bulk-btn.sf:hover  { border-color: var(--mm-tx-strong); color: var(--mm-tx-strong); }
+            .cc-bulk-btn.pot:hover { border-color: var(--mm-accent); color: var(--mm-accent-soft); }
         </style>
         <div class="cc-wrapper">
             <div class="cc-header">
@@ -416,7 +416,7 @@ const costCalc = {
                 '<td class="tot">' + this.fmtG(r.total) + 'g</td></tr>';
         });
         html += '</tbody><tfoot><tr>' +
-            '<td colspan="6" style="color:#8892aa">Total</td>' +
+            '<td colspan="6" style="color:var(--mm-tx-sub)">Total</td>' +
             '<td class="tot">' + this.fmtG(grandTotal) + 'g</td>' +
             '</tr></tfoot></table>';
         bd.innerHTML = html;

@@ -108,9 +108,9 @@ const jobArtTool = {
             .filter((b, i, a) => a.findIndex(x => x.name === b.name) === i).slice(0, 14);
         const ic = (b, cls, nm) => { const img = app.getBossImageUrl(b.name); return `${img ? `<img src="${img}" alt="" onerror="this.nextElementSibling.style.display='';this.remove()">` : ''}<span class="${nm}" ${img ? 'style="display:none"' : ''}>${(bossByEn(b.name) || {}).shortEn || b.name}</span>`; };
         return `
-        <div class="mx-card ja-card ${done ? 'mx-done' : ''}" style="--sc:#34d399;--wm:url('${p.src}')${app.jobArtVars(p)}">
+        <div class="mx-card ja-card ${done ? 'mx-done' : ''}" style="--sc:var(--mm-kronos);--wm:url('${p.src}')${app.jobArtVars(p)}">
             <div class="mx-art"><img src="${j.path}" style="${app.getCharImgStyle({})}">
-                <span class="mx-role badge badge-xs badge-warning font-mono font-bold">MAIN</span>
+                <span class="mx-role badge badge-xs mm-role-main font-mono">MAIN</span>
                 <div class="mx-id"><div class="mx-lvjob"><span class="mx-lv">Lv.285</span><span class="mx-job">${j.name}</span></div><h3 class="mx-name">Sample</h3></div>
             </div>
             <div class="mx-main" data-ja-drag="1">

@@ -44,12 +44,12 @@ const libaeGear = (() => {
 
     const SKILL_NAMES = SKILLS.map((s) => s.name);
     const JEWEL_COLORS = [
-        { id: 'red', label: 'Red Jewel', hex: '#f87171' },
-        { id: 'blue', label: 'Blue Jewel', hex: '#60a5fa' },
-        { id: 'purple', label: 'Purple Jewel', hex: '#c084fc' },
-        { id: 'green', label: 'Green Jewel', hex: '#4ade80' },
-        { id: 'gray', label: 'Gray Jewel', hex: '#9ca3af' },
-        { id: 'prismatic', label: 'Prismatic Jewel', hex: '#f472b6' },
+        { id: 'red', label: 'Red Jewel', hex: 'var(--mm-cat-red)' },
+        { id: 'blue', label: 'Blue Jewel', hex: 'var(--mm-cat-sky)' },
+        { id: 'purple', label: 'Purple Jewel', hex: 'var(--mm-cat-purple)' },
+        { id: 'green', label: 'Green Jewel', hex: 'var(--mm-cat-green)' },
+        { id: 'gray', label: 'Gray Jewel', hex: 'var(--mm-tx-sub)' },
+        { id: 'prismatic', label: 'Prismatic Jewel', hex: 'var(--mm-cat-pink)' },
     ];
     const JEWELS = [
         { color: 'red', name: 'Red Jewel', archetype: 'Warrior', statPool: 'ATT / STR / DEX（+ HP / MP は全色共通で付きうる）', example: 'Lv.1 実例: Max MP +1000、DEX +50', dustPrice: 500 },
@@ -207,9 +207,9 @@ const libaeGear = (() => {
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = (n) => Number(n || 0).toLocaleString();
     const colorOf = (c) => JEWEL_COLORS.find((x) => x.id === c);
-    const colorHex = (c) => colorOf(c)?.hex || '#9ca3af';
+    const colorHex = (c) => colorOf(c)?.hex || 'var(--mm-tx-sub)';
     const colorLabel = (c) => colorOf(c)?.label || c;
-    const dotBg = (c) => (c === 'prismatic' ? 'linear-gradient(135deg,#f87171,#fbbf24,#4ade80,#22d3ee,#c084fc)' : colorHex(c));
+    const dotBg = (c) => (c === 'prismatic' ? 'linear-gradient(135deg,var(--mm-cat-red),var(--mm-cat-gold),var(--mm-cat-green),var(--mm-cat-cyan),var(--mm-cat-purple))' : colorHex(c));
     const dot = (c, size = 10) => `<span class="lg-dot" style="width:${size}px;height:${size}px;background:${c ? dotBg(c) : 'transparent'}"></span>`;
     const jewelStatBonus = (ability, level) => { const v = STAT_BONUS[ability]; if (!v || level < 1) return 0; return v[Math.min(level, v.length) - 1] || 0; };
     const stepCosts = (color) => (color === 'prismatic' ? settings.prismaticStepCosts : settings.coloredStepCosts);
@@ -221,7 +221,7 @@ const libaeGear = (() => {
     const ensureSlot = (slot) => { if (!gear[slot]) gear[slot] = { skillLines: ['', '', ''], sockets: [] }; return gear[slot]; };
     const normalizeSlot = (slot) => { if (gear[slot] && !slotHasContent(gear[slot])) gear[slot] = null; };
     const filledCount = () => GRID_ORDER.filter((s) => !!gear[s]).length;
-    const doneBadge = '<span class="badge badge-success badge-xs font-bold">完了</span>';
+    const doneBadge = '<span class="badge badge-success badge-soft badge-xs font-bold">完了</span>';
 
     function slotIcon(slot, size) {
         const p = {
@@ -237,7 +237,7 @@ const libaeGear = (() => {
     function gaugeHTML(spent, total, color, label, tall) {
         const p = total > 0 ? Math.min(100, Math.max(0, spent / total * 100)) : 100;
         const done = total > 0 && spent >= total;
-        const bg = done ? 'var(--color-success)' : color === 'prismatic' ? 'linear-gradient(90deg,#f472b6,#c084fc)' : color ? colorHex(color) : 'var(--color-primary)';
+        const bg = done ? 'var(--color-success)' : color === 'prismatic' ? 'linear-gradient(90deg,var(--mm-cat-pink),var(--mm-cat-purple))' : color ? colorHex(color) : 'var(--color-primary)';
         return `<div class="lg-gauge ${tall ? 'lg-gauge-tall' : ''}" role="img" aria-label="${esc(label)} 使用済み ${spent} / 必要総数 ${total}（${Math.round(p)}%）"><div style="width:${p}%;background:${bg}"></div></div>`;
     }
     const h3 = (icon, text, right = '') => `<h3 class="lg-h"><i data-lucide="${icon}"></i>${text}${right ? `<span class="ml-auto">${right}</span>` : ''}</h3>`;
@@ -583,12 +583,12 @@ const libaeGear = (() => {
     function targetHTML(kt, extra = '') {
         const t = targetRows(kt), isDef = isDefaultTarget(skillTarget.lines);
         const right = isDef ? '<span class="badge badge-ghost badge-xs font-normal">初期値（最適配分）</span>'
-            : '<span class="badge badge-warning badge-soft badge-xs font-normal">カスタム</span><button type="button" class="btn btn-ghost btn-xs h-5 min-h-0 px-1.5 font-normal" data-act="t-reset" title="isophi の 3L Set Solver の最適配分（合計18）に戻します">初期値に戻す</button>';
+            : '<span class="badge badge-primary badge-soft badge-xs font-normal">カスタム</span><button type="button" class="btn btn-ghost btn-xs h-5 min-h-0 px-1.5 font-normal" data-act="t-reset" title="isophi の 3L Set Solver の最適配分（合計18）に戻します">初期値に戻す</button>';
         let h = `<section class="mt-4">${h3('target', '目標ライン', `<span class="flex items-center gap-1">${right}</span>`)}`;
         const done = t.total > 0 && t.missing === 0;
         h += `${extra}<div class="lg-inset py-2"><div class="flex items-end justify-between gap-2">
                 <div class="font-mono"><span class="text-[22px] font-black leading-none ${done ? 'text-success' : 'text-white'}">${t.eff}</span><span class="text-base-content/50 font-bold text-[13px]"> / ${t.total} ライン</span></div>
-                ${done ? '<span class="badge badge-success badge-sm font-bold">目標達成</span>' : `<div class="font-mono text-[13px] font-bold text-amber-300">あと <span class="text-[20px] font-black">${t.missing}</span> ライン</div>`}
+                ${done ? '<span class="badge badge-success badge-soft badge-sm font-bold">目標達成</span>' : `<div class="font-mono text-[13px] font-bold text-white">あと <span class="text-[20px] font-black">${t.missing}</span> ライン</div>`}
             </div><div class="mt-1.5">${gaugeHTML(t.eff, t.total, null, '目標ライン', false)}</div></div>`;
         if (!t.rows.length) h += '<p class="lg-empty mt-1">目標がありません。下で追加するか、初期値に戻してください。</p>';
         else {
@@ -598,7 +598,7 @@ const libaeGear = (() => {
                 h += `<li class="lg-trow ${ok ? 'lg-trow-done' : ''}">
                     <span class="flex-1 min-w-0 truncate text-[12px] font-bold" title="${esc(nm)}">${esc(nm)}</span>
                     ${r.over > 0 ? `<span class="font-mono text-[11px] font-bold text-violet-300" title="目標を ${r.over} ライン超えています">+${r.over}</span>` : ''}
-                    <span class="font-mono text-[13px] font-black w-5 text-right ${ok ? 'text-success' : 'text-amber-300'}" title="現在">${r.current}</span>
+                    <span class="font-mono text-[13px] font-black w-5 text-right ${ok ? 'text-success' : 'text-white'}" title="現在">${r.current}</span>
                     <span class="text-base-content/40 text-[11px]">/</span>
                     <span class="lg-step" role="group" aria-label="${esc(nm)} の目標数"><button type="button" data-act="t-dec" data-name="${esc(r.name)}" aria-label="${esc(nm)} の目標を減らす">−</button><b class="font-mono">${r.target}</b><button type="button" data-act="t-inc" data-name="${esc(r.name)}" aria-label="${esc(nm)} の目標を増やす" ${r.target >= MASTER_LEVEL ? 'disabled' : ''}>＋</button></span>
                 </li>`;
@@ -704,7 +704,7 @@ const libaeGear = (() => {
         const card = (key, label, r, emptyMsg) => {
             // 見出しの色はピースの「自前で採用」「全部で採用」の札と同じ（自前のみ＝藍、全部＝緑）
             const head = `<div class="flex items-center gap-2"><span class="text-[13px] font-black ${key === 'own' ? 'text-primary' : 'text-success'}">${label}</span>
-                ${r ? (r.exact ? '<span class="badge badge-success badge-xs font-bold">目標に一致</span>' : '<span class="text-[11px] text-base-content/50">一番近い組み合わせ</span>') : ''}
+                ${r ? (r.exact ? '<span class="badge badge-success badge-soft badge-xs font-bold">目標に一致</span>' : '<span class="text-[11px] text-base-content/50">一番近い組み合わせ</span>') : ''}
                 ${r ? `<span class="ml-auto font-mono text-[12px] font-bold ${r.exact ? 'text-success' : 'text-white'}" title="目標ラインの埋まり">${r.matched}<span class="text-base-content/50 font-normal"> / ${totalT}</span></span>` : ''}</div>`;
             if (!r) return `<div class="lg-inset mt-1.5">${head}<p class="lg-empty mt-1">${emptyMsg}</p></div>`;
             // ジョブ攻撃5種の揃い（組み合わせで最初に優先する条件）
@@ -750,7 +750,7 @@ const libaeGear = (() => {
             <div class="grid grid-cols-4 gap-1.5 mt-1">${costs.map((cost, i) => `<label class="lg-field"><span>Lv.${i + 1}→${i + 2}</span><input type="number" min="0" max="9999" value="${cost}" class="input input-xs w-full font-mono text-right lg-set-cost" data-kind="${kind}" data-idx="${i}"></label>`).join('')}</div></div>`;
         return `<div class="flex items-end gap-2">
                 <label class="lg-field w-24"><span>最大レベル</span><input type="number" min="2" max="20" value="${settings.maxLevel}" id="lg-set-max" class="input input-xs w-full font-mono text-right"></label>
-                <span class="badge badge-sm ${settings.isPreset ? 'badge-ghost' : 'badge-warning badge-soft'} ml-auto">${settings.isPreset ? 'クライアントデータ（確定値）' : 'カスタム設定'}</span>
+                <span class="badge badge-sm ${settings.isPreset ? 'badge-ghost' : 'badge-primary badge-soft'} ml-auto">${settings.isPreset ? 'クライアントデータ（確定値）' : 'カスタム設定'}</span>
             </div>
             ${row('colored', 'カラージュエル', settings.coloredStepCosts)}
             ${row('prismatic', 'プリズマティックジュエル', settings.prismaticStepCosts)}
@@ -773,11 +773,11 @@ const libaeGear = (() => {
                         <div class="text-right"><div class="lg-k">残り</div><div class="font-mono lg-big ${done ? 'text-success' : 'text-white'}">${sum.remaining}<span class="text-[13px] font-bold"> 個</span></div></div>
                     </div>
                     <div class="mt-2">${gaugeHTML(sum.grandSpent, sum.grandTotal, null, '全体', true)}</div>
-                    <div class="flex justify-between mt-1 font-mono text-[11px] text-base-content/50"><span>${pct(sum.grandSpent, sum.grandTotal)}% 消化</span>${done ? doneBadge : `<span>残りを Dust で買うと <b class="text-[14px] text-amber-300">${fmt(sum.remainingDust)}</b> Dust</span>`}</div>
+                    <div class="flex justify-between mt-1 font-mono text-[11px] text-base-content/50"><span>${pct(sum.grandSpent, sum.grandTotal)}% 消化</span>${done ? doneBadge : `<span>残りを Dust で買うと <b class="text-[14px] text-white">${fmt(sum.remainingDust)}</b> Dust</span>`}</div>
                 </div>
                 <div class="lg-inset">
                     <div class="lg-k">全てDustで賄う場合（Lv.1 → Lv.${maxLevel} の総量）</div>
-                    <div class="font-mono text-[16px] font-black mt-0.5 text-white">ジェム ${sum.grandTotal}個 <span class="text-base-content/40 font-normal">＝</span> <span class="text-amber-300">${fmt(sum.fullDust)}</span> Dust</div>
+                    <div class="font-mono text-[16px] font-black mt-0.5 text-white">ジェム ${sum.grandTotal}個 <span class="text-base-content/40 font-normal">＝</span> <span class="text-white">${fmt(sum.fullDust)}</span> Dust</div>
                     <div class="font-mono text-[11px] text-base-content/50 mt-0.5">カラー ${sum.coloredFull}個（${fmt(dustFor(sum.coloredFull, 'red'))} Dust）　プリズマ ${sum.prismaticFull}個（${fmt(dustFor(sum.prismaticFull, 'prismatic'))} Dust）</div>
                 </div>
             </div>`;
@@ -793,7 +793,7 @@ const libaeGear = (() => {
                     <div class="flex justify-between items-end mt-1.5"><div><div class="lg-k">残り</div><div class="font-mono text-[24px] font-black leading-none ${done ? 'text-success' : 'text-white'}">${c.remaining}<span class="text-[12px] font-bold"> 個</span></div></div>
                         ${done ? doneBadge : `<span class="font-mono text-[11px] text-base-content/50">${pct(c.spent, c.total)}%</span>`}</div>
                     <div class="mt-2">${gaugeHTML(c.spent, c.total, c.color, c.label, false)}</div>
-                    <div class="flex justify-between mt-1.5 font-mono text-[11px] text-base-content/50"><span>${c.spent} / ${c.total} 個</span><b class="${done ? 'text-base-content/50' : 'text-amber-300'}">${fmt(c.remainingDust)} Dust</b></div>
+                    <div class="flex justify-between mt-1.5 font-mono text-[11px] text-base-content/50"><span>${c.spent} / ${c.total} 個</span><b class="${done ? 'text-base-content/50' : 'text-white'}">${fmt(c.remainingDust)} Dust</b></div>
                 </li>`;
             });
             h += '</ul></section>';
@@ -813,7 +813,7 @@ const libaeGear = (() => {
             groups.forEach((g) => {
                 h += `<li class="card card-sm bg-base-100 border border-base-content/10 px-3 py-2">
                     <div class="flex justify-between items-center gap-2 pb-1"><span class="flex items-center gap-1.5 font-black text-[13px]">${slotIcon(g.slot, 16)}${esc(SLOT_LABEL[g.slot])}<span class="text-base-content/40 font-normal text-[11px]">${SLOT_EN[g.slot]}</span></span>
-                        ${g.remaining === 0 ? doneBadge : `<span class="font-mono text-[12px] font-bold whitespace-nowrap">残り ${g.remaining}個 <span class="text-amber-300">${fmt(g.remainingDust)}</span><span class="text-base-content/50 font-normal"> Dust</span></span>`}</div>`;
+                        ${g.remaining === 0 ? doneBadge : `<span class="font-mono text-[12px] font-bold whitespace-nowrap">残り ${g.remaining}個 <span class="text-white">${fmt(g.remainingDust)}</span><span class="text-base-content/50 font-normal"> Dust</span></span>`}</div>`;
                 g.jewels.forEach((j) => {
                     const done = j.remaining === 0;
                     h += `<div class="lg-jrow"><div class="flex items-center gap-1.5">${dot(j.socket.color)}<span class="font-bold text-[12px] flex-1 min-w-0">${esc(colorLabel(j.socket.color))}</span>
@@ -836,7 +836,7 @@ const libaeGear = (() => {
                     <label class="lg-field"><span>カラージュエル数</span><input type="number" min="0" max="99" value="${dustCalc.colored}" data-dust="colored" class="input input-xs w-full font-mono text-right"></label>
                     <label class="lg-field"><span>プリズマティック数</span><input type="number" min="0" max="99" value="${dustCalc.prismatic}" data-dust="prismatic" class="input input-xs w-full font-mono text-right"></label>
                 </div>
-                <p class="font-mono text-[16px] font-black mt-3">必要 Dust: <span class="text-amber-300" id="lg-dust-total">${fmt(dustCalc.colored * DUST.colored + dustCalc.prismatic * DUST.prismatic)}</span></p>`)}
+                <p class="font-mono text-[16px] font-black mt-3">必要 Dust: <span class="text-white" id="lg-dust-total">${fmt(dustCalc.colored * DUST.colored + dustCalc.prismatic * DUST.prismatic)}</span></p>`)}
             ${fold('tables', 'table-2', 'レベル別ステータスボーナス（クライアントデータ）', `${statBonusTableHTML()}<div class="lg-k mt-3 mb-1">強化コスト（その Lv に上げる素材数）</div>${costTableHTML()}`)}
         </div>`;
         return h + '</div>';
@@ -864,7 +864,7 @@ const libaeGear = (() => {
         </div>`;
         h += `<section>${h3('gem', 'ジュエル仕様')}<ul class="lg-refgrid">`;
         JEWELS.forEach((j) => {
-            h += `<li class="${box} px-3 py-2"><div class="flex items-center gap-2 text-[13px] font-bold text-white">${dot(j.color, 14)}${esc(j.name)}<span class="text-[11px] text-base-content/50 font-normal">${esc(j.archetype)}</span><span class="font-mono text-[11px] ml-auto text-amber-300">${fmt(j.dustPrice)} Dust</span></div>
+            h += `<li class="${box} px-3 py-2"><div class="flex items-center gap-2 text-[13px] font-bold text-white">${dot(j.color, 14)}${esc(j.name)}<span class="text-[11px] text-base-content/50 font-normal">${esc(j.archetype)}</span><span class="font-mono text-[11px] ml-auto text-white">${fmt(j.dustPrice)} Dust</span></div>
                 <p class="text-[12px] mt-1">${esc(j.statPool)}</p>${j.example ? `<p class="text-[11px] text-base-content/50 mt-1">${esc(j.example)}</p>` : ''}</li>`;
         });
         h += '</ul><p class="text-[11px] text-base-content/50 mt-2">強化は同色の素材のみ・成功率100%。上限は両カテゴリとも Lv.5。装着済みジュエルの取り外しは Dust 化のみ（そのまま回収不可）。</p></section>';

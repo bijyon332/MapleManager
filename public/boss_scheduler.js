@@ -27,10 +27,7 @@
     ];
 
     // 難易度アクセント（PTカード・所属PTカードの左端）
-    const DIFF_COLOR = {
-        EASY: "#6b7280", NORMAL: "#22d3ee", HARD: "#f87171",
-        CHAOS: "#facc15", EXTREME: "#ef4444"
-    };
+    const DIFF_COLOR = Object.fromEntries(["EASY", "NORMAL", "HARD", "CHAOS", "EXTREME"].map(d => [d, `var(--mm-diff-${d.toLowerCase()})`]));
 
     // ---- tiny helpers ---------------------------------------------------
     const $  = (sel, root = document) => root.querySelector(sel);
@@ -514,13 +511,13 @@
     const wishOf = (characterId, bossId, difficulty) => state.wishes.find((w) =>
         w.characterId === characterId && w.bossId === bossId && w.difficulty === difficulty);
     const displayName = (m) => (m ? (CS() ? CS().label(m) : (m.displayName || "?")) : "?");
-    const memberColor = (m) => (m ? MEMBER_COLORS[(m.colorIdx || 0) % MEMBER_COLORS.length] : "#475569");
+    const memberColor = (m) => (m ? MEMBER_COLORS[(m.colorIdx || 0) % MEMBER_COLORS.length] : "var(--mm-tx-off)");
 
     const diffLabel   = (d) => (window.DIFFICULTY_LABEL || {})[d] || d || "";
     const diffLabelJa = (d) => (window.DIFFICULTY_LABEL_JA || {})[d] || d || "";
     const diffLabelEn = (d) => (window.DIFFICULTY_LABEL || {})[d] || d || "";
     const diffClass   = (d) => (window.DIFFICULTY_BADGE_CLASS || {})[d] || "badge-easy";
-    const diffColor   = (d) => DIFF_COLOR[d] || "#334155";
+    const diffColor   = (d) => DIFF_COLOR[d] || "var(--mm-line-strong)";
 
     // 難易度の高さはボス内の相対順位。ボスをまたいだ比較はしない。
     const diffRank = (bossId, d) => (bossById(bossId).difficulties || []).indexOf(d);
@@ -598,7 +595,7 @@
     // ============================================================
     function bossIconNode(b, size) {
         const wrap = el("div", { class: "boss-icon" + (size === "sm" ? " sm" : "") });
-        if (b) wrap.style.setProperty("--boss-color", b.color || "#6366f1");
+        if (b) wrap.style.setProperty("--boss-color", b.color || "var(--mm-accent)");
         const url = b && window.bossImageUrl ? window.bossImageUrl(b) : "";
         const fallback = () => icon((b && b.icon) || "flame", size === "sm" ? "w-3 h-3" : "w-4 h-4");
         if (url) {
@@ -1463,7 +1460,7 @@
                     saveState(); render();
                 }
             }, bossIconNode(b, "sm"), b.name, n ? el("span", { class: "chip-count", text: String(n) }) : null);
-            chip.style.setProperty("--boss-color", b.color || "#6366f1");
+            chip.style.setProperty("--boss-color", b.color || "var(--mm-accent)");
             filter.appendChild(chip);
         });
         allBody.appendChild(filter);
@@ -1508,16 +1505,16 @@
         cardHead: 30,
         cardFoot: 22,
         bossHead: 40,
-        bg: "#020617",
-        panel: "#0f172a",
-        card: "#020617",
-        line: "#1e293b",
-        text: "#e2e8f0",
-        muted: "#64748b",
-        cp: "#a5b4fc",
-        vacant: "#fda4af",
-        sub: "#f59e0b",
-        subText: "#fcd34d"
+        bg: mmColor("bg"),
+        panel: mmColor("face"),
+        card: mmColor("bg"),
+        line: mmColor("line"),
+        text: mmColor("tx"),
+        muted: mmColor("tx-faint"),
+        cp: mmColor("accent-soft"),
+        vacant: mmColor("danger-soft"),
+        sub: mmColor("tx-off"),
+        subText: mmColor("tx-sub")
     };
     const DIFF_FILL = { EASY: "#374151", NORMAL: "#0e7490", HARD: "#991b1b", CHAOS: "#7c5e05", EXTREME: "#7f1d1d" };
 
@@ -1672,7 +1669,7 @@
         const legendX = IMG.pad + ctx.measureText("サブキャラは").width + 4;
         ctx.fillStyle = IMG.sub;
         roundRect(ctx, legendX, height - IMG.pad - 11, 22, 13, 3); ctx.fill();
-        ctx.fillStyle = "#0b1220";
+        ctx.fillStyle = IMG.text;
         ctx.font = imageFont(9, "bold");
         ctx.fillText("サブ", legendX + 3, height - IMG.pad - 4);
         ctx.font = imageFont(11);
@@ -1751,7 +1748,7 @@
             if (isSub) {
                 ctx.fillStyle = IMG.sub;
                 roundRect(ctx, x + 36 + nameW, ry - 6, 22, 12, 3); ctx.fill();
-                ctx.fillStyle = "#0b1220";
+                ctx.fillStyle = IMG.text;
                 ctx.font = imageFont(8, "bold");
                 ctx.fillText("サブ", x + 39 + nameW, ry);
             }
@@ -1811,7 +1808,7 @@
 
     function dashBossCard(b, parties, solos, viewer) {
         const card = el("div", { class: "boss-card" + (parties.length || solos.length ? "" : " empty") });
-        card.style.setProperty("--boss-color", b.color || "#6366f1");
+        card.style.setProperty("--boss-color", b.color || "var(--mm-accent)");
 
         const filled = parties.reduce((s, p) => s + p.slots.length, 0);
         const cap = parties.length * b.maxMembers;

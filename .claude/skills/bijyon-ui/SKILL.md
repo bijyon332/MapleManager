@@ -31,6 +31,7 @@ BijyonTools の画面を作る・直すときの手順。考え方と決まり�
 - 入力が多いなら Input／Result のタブに分け、「計算する」で Result へ移して一番上から見せる（`scouter.js` の `cur.jump`）。
 - 一度決めたら触らない設定は `details.mm-sec` で畳み、見出しの横に要約を出す（`gear_priority.js` の `optsSummary`）。
 - タブ名は英語、本文は日本語（固有名は英語）。
+- 色は `docs/ui-guide.md` の 4「色用途表」から選び、`var(--mm-…)`・`text-cat-gold` などのクラス・`mmColor()`（canvas と Chart.js）で使う。`#rrggbb` を直接書かない。
 - アプリは `public/script.js` の `APPS` に1エントリ足す（HTML 断片は `html:`、JS は `scripts:`）。`index.html` はナビのボタンと空の `#view-*` だけ。
 
 ## 3. 文字を減らす
@@ -45,7 +46,7 @@ BijyonTools の画面を作る・直すときの手順。考え方と決まり�
 
 1. `public/` を配信する: `cd public && python3 -m http.server 8787 --bind 127.0.0.1`（バックグラウンドで）。
 2. `node tools/shoot-all.js <出力先> [ファイル名の正規表現]` で全アプリ・全タブを仮のキャラで撮る。CDN（Tailwind・daisyUI・lucide）は curl で取って差し替える。
-3. 撮った画像を自分で見て、`docs/ui-guide.md` の 5 のチェックを全部確かめる。特に:
+3. 撮った画像を自分で見て、`docs/ui-guide.md` の 6 のチェックを全部確かめる。特に:
    - 並んだ面・カードの上端と高さがそろっている。
    - ラベルが2行に折れて入力欄がずれていない（長いラベルは短くする）。
    - 文字の上下中央、ハイライトの中の中央。
@@ -55,5 +56,5 @@ BijyonTools の画面を作る・直すときの手順。考え方と決まり�
 ## 5. 仕上げ
 
 - README のアプリ表と Guide の説明・スクショを直す。
-- 新しく決まったことは `docs/ui-guide.md` の 6 に日付つきで足す。
+- 新しく決まったことは `docs/ui-guide.md` の 7 に日付つきで足す。
 - プレビュー環境（`*.bijyontools.workers.dev`）は本番と同じ D1 につながっている可能性が高いので、Party Builder・Community Members で保存しない。

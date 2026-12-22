@@ -33,20 +33,20 @@ const hexaTracker = {
     ICON_BASE: 'assets/hexa_icons/gms/',
 
     SKILL_TYPE_CONFIG: {
-        mastery: { label: 'M', badge: '#f97316', color: '#fdba74', title: 'Mastery' },
-        origin:  { label: 'O', badge: '#facc15', color: '#fde68a', title: 'Origin' },
-        ascent:  { label: 'A', badge: '#eab308', color: '#fde047', title: 'Ascent' },
-        third:   { label: '3', badge: '#ca8a04', color: '#fde047', title: '3rd Skill' },
-        enhance: { label: 'B', badge: '#38bdf8', color: '#7dd3fc', title: 'Boost' },
-        common:  { label: 'C', badge: '#a78bfa', color: '#c4b5fd', title: 'Common' },
+        mastery: { label: 'M', badge: 'var(--mm-cat-orange)', color: 'var(--mm-cat-orange)', title: 'Mastery' },
+        origin:  { label: 'O', badge: 'var(--mm-cat-gold)', color: 'var(--mm-cat-gold)', title: 'Origin' },
+        ascent:  { label: 'A', badge: 'var(--mm-cat-gold)', color: 'var(--mm-cat-gold)', title: 'Ascent' },
+        third:   { label: '3', badge: 'var(--mm-cat-gold)', color: 'var(--mm-cat-gold)', title: '3rd Skill' },
+        enhance: { label: 'B', badge: 'var(--mm-cat-sky)', color: 'var(--mm-cat-sky)', title: 'Boost' },
+        common:  { label: 'C', badge: 'var(--mm-cat-violet)', color: 'var(--mm-cat-violet)', title: 'Common' },
     },
 
     // Board tiers, in the order GMS shows them.
     TIERS: [
-        { id: 'skillNodes', label: 'Skill Node', color: '#fde68a' },
-        { id: 'mastery',    label: 'Mastery',    color: '#fdba74' },
-        { id: 'boost',      label: 'Boost',      color: '#7dd3fc' },
-        { id: 'common',     label: 'Common',     color: '#c4b5fd' },
+        { id: 'skillNodes', label: 'Skill Node', color: 'var(--mm-cat-gold)' },
+        { id: 'mastery',    label: 'Mastery',    color: 'var(--mm-cat-orange)' },
+        { id: 'boost',      label: 'Boost',      color: 'var(--mm-cat-sky)' },
+        { id: 'common',     label: 'Common',     color: 'var(--mm-cat-violet)' },
     ],
 
     GROUP_LABELS: {
@@ -988,13 +988,13 @@ const hexaTracker = {
         if (!rows.length) return this.buildEmptyState();
 
         const steps = this.RANK_FRAGS.map(f => `<button onclick="hexaTracker.setRankFrag(${f})"
-            class="join-item btn btn-sm ${frag === f ? 'btn-secondary' : 'text-base-content/60'}">${f.toLocaleString()}</button>`).join('');
+            class="join-item btn btn-sm ${frag === f ? 'btn-primary' : 'text-base-content/60'}">${f.toLocaleString()}</button>`).join('');
 
         let list = '';
         rows.forEach((r, i) => {
-            const medal = i === 0 ? '#fcd34d' : i === 1 ? '#cbd5e1' : i === 2 ? '#d97706' : null;
+            const medal = i === 0 ? 'var(--mm-cat-gold)' : i === 1 ? 'var(--mm-tx-body)' : i === 2 ? 'var(--mm-cat-orange)' : null;
             list += `<tr onclick="hexaTracker.openForClass('${r.id}')" class="cursor-pointer hover:bg-base-200/70">
-                <td class="text-right font-bold tabular-nums" style="color:${medal || '#64748b'}">${i + 1}</td>
+                <td class="text-right font-bold tabular-nums" style="color:${medal || 'var(--mm-tx-faint)'}">${i + 1}</td>
                 <td><div class="flex items-center gap-2 min-w-0">
                     <img src="${r.path}" class="w-7 h-7 object-contain shrink-0" loading="lazy" alt="">
                     <span class="font-bold text-white truncate">${this.escHtml(r.name)}</span>
@@ -1002,8 +1002,8 @@ const hexaTracker = {
                 </div></td>
                 <td class="hidden sm:table-cell"><progress class="progress progress-secondary h-1.5 w-full block" value="${r.share.toFixed(1)}" max="100"></progress></td>
                 <td class="text-right font-bold tabular-nums text-violet-300">${r.share.toFixed(1)}%</td>
-                <td class="text-right tabular-nums text-emerald-300" title="この地点の最終ダメージ（全取得時 +${r.fdMax.toFixed(1)}%）">+${r.fd.toFixed(1)}%</td>
-                <td class="text-right tabular-nums text-amber-300">${Math.round(r.erda).toLocaleString()}</td>
+                <td class="text-right tabular-nums text-cat-green" title="この地点の最終ダメージ（全取得時 +${r.fdMax.toFixed(1)}%）">+${r.fd.toFixed(1)}%</td>
+                <td class="text-right tabular-nums text-cat-gold">${Math.round(r.erda).toLocaleString()}</td>
             </tr>`;
         });
 
@@ -1054,13 +1054,13 @@ const hexaTracker = {
         const isBreak = this.rankStep === 'break';
 
         const steps = this.RANK_STEPS.map(s => `<button onclick="hexaTracker.setRankStep('${s.key}')"
-            class="join-item btn btn-sm ${this.rankStep === s.key ? 'btn-secondary' : 'text-base-content/60'}">${s.label}</button>`).join('');
+            class="join-item btn btn-sm ${this.rankStep === s.key ? 'btn-primary' : 'text-base-content/60'}">${s.label}</button>`).join('');
 
         let list = '';
         rows.forEach((r, i) => {
-            const medal = i === 0 ? '#fcd34d' : i === 1 ? '#cbd5e1' : i === 2 ? '#d97706' : null;
+            const medal = i === 0 ? 'var(--mm-cat-gold)' : i === 1 ? 'var(--mm-tx-body)' : i === 2 ? 'var(--mm-cat-orange)' : null;
             list += `<tr onclick="hexaTracker.openForClass('${r.id}')" class="cursor-pointer hover:bg-base-200/70">
-                <td class="text-right font-bold tabular-nums" style="color:${medal || '#64748b'}">${i + 1}</td>
+                <td class="text-right font-bold tabular-nums" style="color:${medal || 'var(--mm-tx-faint)'}">${i + 1}</td>
                 <td><div class="flex items-center gap-2 min-w-0">
                     <img src="${r.path}" class="w-7 h-7 object-contain shrink-0" loading="lazy" alt="">
                     <span class="font-bold text-white truncate">${this.escHtml(r.name)}</span>
@@ -1068,8 +1068,8 @@ const hexaTracker = {
                 </div></td>
                 <td class="hidden sm:table-cell"><progress class="progress progress-secondary h-1.5 w-full block" value="${(r.frag / maxFrag * 100).toFixed(1)}" max="100"></progress></td>
                 <td class="text-right font-bold tabular-nums text-violet-300">${Math.round(r.frag).toLocaleString()}</td>
-                <td class="text-right tabular-nums text-amber-300">${Math.round(r.erda).toLocaleString()}</td>
-                <td class="text-right tabular-nums text-emerald-300" title="この地点の最終ダメージ（全取得時 +${r.fdMax.toFixed(1)}%）">+${r.fd.toFixed(1)}%</td>
+                <td class="text-right tabular-nums text-cat-gold">${Math.round(r.erda).toLocaleString()}</td>
+                <td class="text-right tabular-nums text-cat-green" title="この地点の最終ダメージ（全取得時 +${r.fdMax.toFixed(1)}%）">+${r.fd.toFixed(1)}%</td>
                 ${isBreak ? `<td class="text-right text-[11px] tabular-nums text-base-content/50" title="全取得FDに対する到達率">${r.share.toFixed(0)}%</td>` : ''}
             </tr>`;
         });
@@ -1130,7 +1130,7 @@ const hexaTracker = {
                     <div class="flex-1 min-w-0">
                         <div class="text-[13px] font-bold ${started ? 'text-white' : 'text-base-content/60'} truncate">${this.escHtml(cls.name)}</div>
                         ${started
-                            ? `<div class="text-[10px] text-emerald-300 tabular-nums">${p.noFd ? '<span class="text-base-content/40">FD —</span>' : `+${p.fdNow.toFixed(1)}% <span class="text-base-content/40">/ +${p.fdMax.toFixed(1)}%</span>`}</div>
+                            ? `<div class="text-[10px] text-cat-green tabular-nums">${p.noFd ? '<span class="text-base-content/40">FD —</span>' : `+${p.fdNow.toFixed(1)}% <span class="text-base-content/40">/ +${p.fdMax.toFixed(1)}%</span>`}</div>
                                <progress class="progress progress-secondary h-1 w-full block mt-1" value="${p.pct}" max="100"></progress>`
                             : `<div class="text-[10px] text-base-content/40">未入力</div>`}
                     </div>
@@ -1254,11 +1254,11 @@ const hexaTracker = {
         </div>`;
 
         return `<div class="flex py-1">
-            ${block('フラグメント', '#a78bfa', p.fragSpent.toLocaleString(), p.fragTarget.toLocaleString(), p.fragMax.toLocaleString(), remFrag.toLocaleString(), pctOf(p.fragSpent, p.fragMax))}
-            ${block('ソルエルダ', '#fbbf24', p.erdaSpent.toLocaleString(), p.erdaTarget.toLocaleString(), p.erdaMax.toLocaleString(), remErda.toLocaleString(), pctOf(p.erdaSpent, p.erdaMax))}
+            ${block('フラグメント', 'var(--mm-cat-violet)', p.fragSpent.toLocaleString(), p.fragTarget.toLocaleString(), p.fragMax.toLocaleString(), remFrag.toLocaleString(), pctOf(p.fragSpent, p.fragMax))}
+            ${block('ソルエルダ', 'var(--mm-cat-gold)', p.erdaSpent.toLocaleString(), p.erdaTarget.toLocaleString(), p.erdaMax.toLocaleString(), remErda.toLocaleString(), pctOf(p.erdaSpent, p.erdaMax))}
             ${p.noFd
-                ? block('最終ダメージ', '#34d399', '—', '—', '—', '—', 0)
-                : block('最終ダメージ', '#34d399', `+${p.fdNow.toFixed(1)}%`, `+${p.fdTarget.toFixed(1)}%`, `+${p.fdMax.toFixed(1)}%`, `+${remFd.toFixed(1)}%`, pctOf(p.fdNow, p.fdMax))}
+                ? block('最終ダメージ', 'var(--mm-cat-green)', '—', '—', '—', '—', 0)
+                : block('最終ダメージ', 'var(--mm-cat-green)', `+${p.fdNow.toFixed(1)}%`, `+${p.fdTarget.toFixed(1)}%`, `+${p.fdMax.toFixed(1)}%`, `+${remFd.toFixed(1)}%`, pctOf(p.fdNow, p.fdMax))}
         </div>`;
     },
 
@@ -1383,7 +1383,7 @@ const hexaTracker = {
     // flipping either one keeps all views describing the same chain.
     buildPlanControls() {
         const seg = (active, onclick, label, hint) => `<button onclick="${onclick}" title="${hint}"
-            class="px-2.5 py-1 text-[11px] font-bold transition-colors ${active ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-slate-200'}">${label}</button>`;
+            class="px-2.5 py-1 text-[11px] font-bold transition-colors ${active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}">${label}</button>`;
         const group = (title, buttons) => `<div class="flex items-center gap-2">
             <span class="text-[10px] text-slate-500">${title}</span>
             <div class="inline-flex border border-slate-700 bg-slate-950 divide-x divide-slate-700">${buttons}</div>
@@ -1413,14 +1413,14 @@ const hexaTracker = {
     multTag(m) {
         if (!m || Math.abs(m - 1) < 0.005) return '';
         const up = m > 1;
-        return `<span class="text-[10px] font-bold tabular-nums shrink-0 ${up ? 'text-amber-300' : 'text-sky-300'}" title="討伐時間・AS0 の補正で、順番を決めるときの最終ダメージを ${m.toFixed(2)} 倍にしています（表示の最終ダメージは元の値）">×${m >= 10 ? m.toFixed(0) : m.toFixed(1)}</span>`;
+        return `<span class="text-[10px] font-bold tabular-nums shrink-0 ${up ? 'text-white' : 'text-slate-400'}" title="討伐時間・AS0 の補正で、順番を決めるときの最終ダメージを ${m.toFixed(2)} 倍にしています（表示の最終ダメージは元の値）">×${m >= 10 ? m.toFixed(0) : m.toFixed(1)}</span>`;
     },
 
     // 討伐時間の補正: 戦闘の長さ。ノードごとのCTは上の「CT」タブ。
     buildFightControls() {
         const sec = this.fightOf(this.modalTrackingId);
         const fightBtns = this.FIGHT_OPTIONS.map(o => `<button onclick="hexaTracker.setFight(${o.sec})" title="${o.hint}"
-            class="px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition-colors ${sec === o.sec ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-slate-200'}">${o.label}</button>`).join('');
+            class="px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition-colors ${sec === o.sec ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}">${o.label}</button>`).join('');
         const set = this.ctSummary(this.modalClassId);
         return `<div class="contents">
             <div class="flex items-center gap-2">
@@ -1472,7 +1472,7 @@ const hexaTracker = {
             const pick = s.type === 'ascent'
                 ? `<span class="inline-flex items-center h-7 px-3 text-[11px] font-bold whitespace-nowrap text-slate-300 border border-slate-700 bg-slate-950">ボス1体 3回まで</span>`
                 : `<div class="inline-flex h-7 border border-slate-700 bg-slate-950 divide-x divide-slate-700">${this.CT_OPTIONS.map(v => `<button onclick="hexaTracker.setCt('${s.key}', ${v})"
-                    class="w-12 text-[11px] font-bold whitespace-nowrap transition-colors ${ct === v ? 'bg-violet-600 text-white' : 'text-slate-500 hover:text-slate-200'}">${ctLabel(v)}</button>`).join('')}</div>`;
+                    class="w-12 text-[11px] font-bold whitespace-nowrap transition-colors ${ct === v ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-200'}">${ctLabel(v)}</button>`).join('')}</div>`;
             return `<div class="flex items-center gap-3 py-1.5 px-2.5 ${i % 2 ? 'bg-slate-900/40' : ''}">
                 ${icon}
                 <div class="flex-1 min-w-0 flex items-baseline gap-2">
@@ -1481,7 +1481,7 @@ const hexaTracker = {
                 </div>
                 ${pick}
                 <button onclick="hexaTracker.toggleAs('${s.key}')" title="AS0（攻撃速度0段階）で打つ回数が増えるノード。順番を決めるときの最終ダメージを +${Math.round((this.AS_BONUS - 1) * 100)}% にします"
-                    class="h-7 w-14 text-[11px] font-bold border transition-colors ${as ? 'bg-violet-600 border-violet-600 text-white' : 'border-slate-700 bg-slate-950 text-slate-500 hover:text-slate-200'}">AS0</button>
+                    class="h-7 w-14 text-[11px] font-bold border transition-colors ${as ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-700 bg-slate-950 text-slate-500 hover:text-slate-200'}">AS0</button>
                 <span class="w-10 text-right shrink-0">${this.multTag(m) || '<span class="text-[10px] text-slate-600">×1</span>'}</span>
             </div>`;
         }).join('');
@@ -1519,9 +1519,9 @@ const hexaTracker = {
                     <div><i data-lucide="check-circle-2" class="w-10 h-10 mx-auto mb-3 opacity-30"></i>
                     <p class="text-sm">${this.planCap === 'max' ? '全ノードLv.30に到達済みです' : '目標値に到達済みです'}</p>
                     <p class="text-xs mt-1 ${noFd ? 'hidden' : ''}">
-                        ${fdLabel} <span class="font-bold text-emerald-300">+${fdText(now.fdNow, 1)}%</span>
+                        ${fdLabel} <span class="font-bold text-cat-green">+${fdText(now.fdNow, 1)}%</span>
                         ${now.fdMax - now.fdNow > 0.05
-                            ? ` — 全取得まで残り <span class="font-bold text-amber-300">+${kms ? fdText(now.fdMax - now.fdNow, 1) : (now.fdMax - now.fdNow).toFixed(1)}%</span>`
+                            ? ` — 全取得まで残り <span class="font-bold text-white">+${kms ? fdText(now.fdMax - now.fdNow, 1) : (now.fdMax - now.fdNow).toFixed(1)}%</span>`
                             : '（全取得済み）'}
                     </p>
                     ${this.planCap === 'max' ? '' : '<p class="text-xs mt-1 opacity-70">進捗入力タブで目標値を上げるか、上限を「最大 Lv.30」に切り替えると、ここに次の一手が並びます。</p>'}</div>
@@ -1553,12 +1553,12 @@ const hexaTracker = {
                     <div class="text-[10px] text-slate-500 tabular-nums">
                         Lv.${step.from} → ${step.to}${levels > 1 ? `（${levels}段階）` : ''}
                         · <span class="text-violet-300">${step.frag.toLocaleString()}</span> フラグメント
-                        · <span class="text-amber-300">${step.erda.toLocaleString()}</span> エルダ
+                        · <span class="text-cat-gold">${step.erda.toLocaleString()}</span> エルダ
                         · ここまで計 <span class="text-slate-400">${cumFrag.toLocaleString()}</span> フラグメント
                     </div>
                 </div>
                 ${noFd ? '' : `<div class="text-right shrink-0">
-                    <div class="text-sm font-bold text-emerald-300 tabular-nums" ${kms ? 'title="この一手で、その時点のダメージから何%伸びるか（MapleScouter、KMS）"' : ''}>+${fdText(step.fd, 2)}%</div>
+                    <div class="text-sm font-bold text-cat-green tabular-nums" ${kms ? 'title="この一手で、その時点のダメージから何%伸びるか（MapleScouter、KMS）"' : ''}>+${fdText(step.fd, 2)}%</div>
                     <div class="text-[9px] text-slate-500 tabular-nums" title="${perErda ? 'エルダ1あたりの最終ダメージ' : `フラグメント100あたりの${fdLabel}`}">
                         ${perErda ? (step.erda > 0 ? (step.fd / step.erda).toFixed(3) : '—') + ' /エルダ'
                                   : (step.frag > 0 ? ((kms ? this.kmsPct(step.fd) : step.fd) / step.frag * 100).toFixed(3) : '—') + ' /100frag'}
@@ -1575,13 +1575,13 @@ const hexaTracker = {
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2 px-1">
                 <span>全${steps.length}ステップ</span>
                 <span class="text-violet-300">フラグメント計 <span class="font-bold tabular-nums">${cumFrag.toLocaleString()}</span></span>
-                <span class="text-amber-300">エルダ計 <span class="font-bold tabular-nums">${cumErda.toLocaleString()}</span></span>
-                ${kms ? `<span class="text-emerald-300" title="未強化の盤面からの伸び（MapleScouter、KMS）。この計画をやりきると今のダメージから +${fdText(cumFd, 1)}% です。">
+                <span class="text-cat-gold">エルダ計 <span class="font-bold tabular-nums">${cumErda.toLocaleString()}</span></span>
+                ${kms ? `<span class="text-cat-green" title="未強化の盤面からの伸び（MapleScouter、KMS）。この計画をやりきると今のダメージから +${fdText(cumFd, 1)}% です。">
                     ダメージ <span class="font-bold tabular-nums">+${fdText(now.fdNow, 1)}%</span>
                     <span class="text-slate-500">→</span>
                     <span class="font-bold tabular-nums">+${fdText(now.fdNow + cumFd, 1)}%</span>
                     <span class="text-slate-500">(今から +${fdText(cumFd, 1)}%)</span>
-                </span>` : `<span class="text-emerald-300 ${noFd ? 'hidden' : ''}" title="この計画をやりきったときに増える最終ダメージ。実ダメージでは +${this.damageGain(now.fdNow, now.fdNow + cumFd).toFixed(1)}% です。">
+                </span>` : `<span class="text-cat-green ${noFd ? 'hidden' : ''}" title="この計画をやりきったときに増える最終ダメージ。実ダメージでは +${this.damageGain(now.fdNow, now.fdNow + cumFd).toFixed(1)}% です。">
                     最終ダメージ <span class="font-bold tabular-nums">+${now.fdNow.toFixed(1)}%</span>
                     <span class="text-slate-500">→</span>
                     <span class="font-bold tabular-nums">+${(now.fdNow + cumFd).toFixed(1)}%</span>
@@ -1643,7 +1643,7 @@ const hexaTracker = {
             while (nextMark <= 100 && pctOf(fd) >= nextMark - 1e-9) { crossed = nextMark; nextMark += 10; }
             tiles += `<div onclick="hexaTracker.markStep('${s.key}', ${step.to})" class="hx-mark-tile relative flex flex-col items-center pt-3 pb-1 bg-slate-900 border border-slate-800 cursor-pointer ${crossed !== null ? 'ring-1 ring-inset ring-emerald-500/60' : ''}" style="border-top:2px solid ${sCfg.badge}" title="${this.escHtml(hint)}">
                 <span class="absolute top-0.5 left-1 text-[9px] text-slate-500 tabular-nums">${i + 1}</span>
-                ${crossed !== null ? `<span class="absolute top-0.5 right-1 text-[9px] font-bold text-emerald-300 tabular-nums">${crossed}%</span>` : ''}
+                ${crossed !== null ? `<span class="absolute top-0.5 right-1 text-[9px] font-bold text-cat-green tabular-nums">${crossed}%</span>` : ''}
                 ${icon}
                 <span class="mt-1 text-[10px] tabular-nums text-slate-500 leading-none">${step.from}→<span class="text-[12px] font-bold text-slate-100">${step.to}</span></span>
             </div>`;
@@ -1676,8 +1676,8 @@ const hexaTracker = {
         return `<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2 px-1">
             <span>全${count}ステップ</span>
             <span class="text-violet-300">フラグメント計 <span class="font-bold tabular-nums">${frag.toLocaleString()}</span></span>
-            <span class="text-amber-300">エルダ計 <span class="font-bold tabular-nums">${erda.toLocaleString()}</span></span>
-            ${fdFrom === null ? '' : `<span class="text-emerald-300">${this.mapFdLabel(this.modalClassId)} <span class="font-bold tabular-nums">+${this.mapFdText(this.modalClassId, fdFrom, 1)}%</span> <span class="text-slate-500">→</span> <span class="font-bold tabular-nums">+${this.mapFdText(this.modalClassId, fdTo, 1)}%</span></span>`}
+            <span class="text-cat-gold">エルダ計 <span class="font-bold tabular-nums">${erda.toLocaleString()}</span></span>
+            ${fdFrom === null ? '' : `<span class="text-cat-green">${this.mapFdLabel(this.modalClassId)} <span class="font-bold tabular-nums">+${this.mapFdText(this.modalClassId, fdFrom, 1)}%</span> <span class="text-slate-500">→</span> <span class="font-bold tabular-nums">+${this.mapFdText(this.modalClassId, fdTo, 1)}%</span></span>`}
             <span class="ml-auto flex items-center gap-3 text-[10px] text-slate-500">${legend}</span>
         </div>`;
     },
@@ -1757,8 +1757,8 @@ const hexaTracker = {
         // Lines for every mark, but a label only where it has room.
         let lastLabel = -1;
         const seekMarks = tl.marks.filter(m => { if (pos(m.k) - lastLabel < 0.05) return false; lastLabel = pos(m.k); return true; }).map(m => `<button onclick="hexaTracker.setMapCursor(${m.k})" title="全取得時FDの${m.pct}%に届く位置へ"
-            class="absolute top-0 ${pos(m.k) > 0.97 ? '-translate-x-full' : pos(m.k) < 0.03 ? '' : '-translate-x-1/2'} text-[9px] font-bold text-emerald-300 tabular-nums hover:text-emerald-100" style="left:${x(m.k)}">${m.pct}%</button>`).join('');
-        const markLines = tl.marks.map(m => `<div class="absolute top-0 bottom-0 border-l border-dashed border-emerald-500/40 pointer-events-none" style="left:${x(m.k)}"></div>`).join('');
+            class="absolute top-0 ${pos(m.k) > 0.97 ? '-translate-x-full' : pos(m.k) < 0.03 ? '' : '-translate-x-1/2'} text-[9px] font-bold text-cat-green tabular-nums hover:text-white" style="left:${x(m.k)}">${m.pct}%</button>`).join('');
+        const markLines = tl.marks.map(m => `<div class="absolute top-0 bottom-0 border-l border-dashed border-cat-green/40 pointer-events-none" style="left:${x(m.k)}"></div>`).join('');
 
         const rows = tl.skills.map(s => {
             const c = this.SKILL_TYPE_CONFIG[s.type] || this.SKILL_TYPE_CONFIG.mastery;
@@ -1801,7 +1801,7 @@ const hexaTracker = {
                         <div id="tl-seek" class="absolute inset-x-0 bottom-1 h-4 cursor-pointer" tabindex="0"
                             onpointerdown="hexaTracker.tlPointer(event)" onpointermove="hexaTracker.tlPointer(event)" onkeydown="hexaTracker.tlKey(event)">
                             <div class="absolute inset-x-0 top-1/2 h-px bg-slate-700"></div>
-                            <div id="tl-seek-fill" class="absolute left-0 top-1/2 -mt-px h-[3px] bg-violet-500"></div>
+                            <div id="tl-seek-fill" class="absolute left-0 top-1/2 -mt-px h-[3px] bg-indigo-500"></div>
                             <button onpointerdown="event.stopPropagation()" onclick="hexaTracker.setMapCursor(${tl.nowK})" title="今の進捗に戻す"
                                 class="absolute -top-0.5 -bottom-0.5 w-[3px] -ml-px bg-slate-300 hover:bg-white" style="left:${x(tl.nowK)}"></button>
                             <div id="tl-seek-knob" class="absolute top-0 bottom-0 w-2.5 -ml-[5px] bg-slate-100 border border-violet-500"></div>
@@ -1812,7 +1812,7 @@ const hexaTracker = {
                     <div class="absolute inset-y-0 right-0 pointer-events-none" style="left:${LABEL_W}px">
                         ${markLines}
                         <div class="absolute top-0 bottom-0 border-l border-dotted border-slate-400/60" style="left:${x(tl.nowK)}"></div>
-                        <div id="tl-line" class="absolute top-0 bottom-0 w-px bg-violet-400"></div>
+                        <div id="tl-line" class="absolute top-0 bottom-0 w-px bg-indigo-400"></div>
                     </div>
                     <div class="cursor-col-resize" onpointerdown="hexaTracker.tlPointer(event)" onpointermove="hexaTracker.tlPointer(event)">${rows}</div>
                 </div>
@@ -1934,10 +1934,10 @@ const hexaTracker = {
         const stat = (label, value, sub, color) => `<span class="whitespace-nowrap">${label} <b class="tabular-nums" style="color:${color}">${value}</b>${sub ? ` <span class="text-slate-600 tabular-nums">${sub}</span>` : ''}</span>`;
         document.getElementById('tl-readout').innerHTML = `<div class="border border-slate-800 bg-slate-900">
             <div class="flex flex-wrap gap-x-4 gap-y-0.5 px-2 py-1 border-b border-slate-800 text-[10px] text-slate-500">
-                ${stat('フラグメント', fragAll.toLocaleString(), `(${diff(fragAll - now.fragSpent)} / ${now.fragMax.toLocaleString()})`, '#c4b5fd')}
-                ${stat('ソルエルダ', erdaAll.toLocaleString(), `(${diff(erdaAll - now.erdaSpent)} / ${now.erdaMax.toLocaleString()})`, '#fcd34d')}
-                ${now.noFd ? '' : stat(this.mapFdLabel(this.modalClassId), `+${this.mapFdText(this.modalClassId, fd, 1)}%`, `(全取得時の${now.kms ? '伸びの' : ''} ${fdPct.toFixed(1)}%)`, '#6ee7b7')}
-                ${stat('進捗', `${pct.toFixed(1)}%`, '(フラグメント換算)', '#a5b4fc')}
+                ${stat('フラグメント', fragAll.toLocaleString(), `(${diff(fragAll - now.fragSpent)} / ${now.fragMax.toLocaleString()})`, 'var(--mm-cat-violet)')}
+                ${stat('ソルエルダ', erdaAll.toLocaleString(), `(${diff(erdaAll - now.erdaSpent)} / ${now.erdaMax.toLocaleString()})`, 'var(--mm-cat-gold)')}
+                ${now.noFd ? '' : stat(this.mapFdLabel(this.modalClassId), `+${this.mapFdText(this.modalClassId, fd, 1)}%`, `(全取得時の${now.kms ? '伸びの' : ''} ${fdPct.toFixed(1)}%)`, 'var(--mm-cat-green)')}
+                ${stat('進捗', `${pct.toFixed(1)}%`, '(フラグメント換算)', 'var(--mm-accent-soft)')}
             </div>
             <div class="grid border-l border-slate-800 -ml-px" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${nodes}</div>
         </div>`;
@@ -1948,9 +1948,8 @@ const hexaTracker = {
     // Chart geometry, in viewBox units. Kept on the object so the hover handler
     // can invert a mouse position back to a point without re-deriving it.
     CHART: { W: 760, H: 290, padL: 54, padR: 14, padT: 12, padB: 42 },
-    // Validated against the slate-900 card surface: lightness band, chroma floor,
-    // CVD separation (worst adjacent ΔE 9.7) and 3:1 contrast all pass.
-    CHART_INK: { curve: '#0ea570', breakEven: '#d97706', you: '#7c5cf0', surface: '#0f172a' },
+    // SVG の fill / stroke と style に入れるだけなので、CSS 変数のまま渡せる。
+    CHART_INK: { curve: 'var(--mm-cat-green)', breakEven: 'var(--mm-cat-gold)', you: 'var(--mm-accent-mid)', surface: 'var(--mm-face)' },
 
     buildCurveTab(classId, trackingId) {
         const cls = this.getClassSkills(classId);
@@ -1982,11 +1981,11 @@ const hexaTracker = {
 
         const summary = `<div class="px-1 py-3">
             <div class="flex flex-wrap items-stretch divide-x divide-slate-800">
-                ${tile('全体の平均効率', per1k(curve.avg), '欠片1,000あたりのFD', '#94a3b8',
+                ${tile('全体の平均効率', per1k(curve.avg), '欠片1,000あたりのFD', 'var(--mm-tx-sub)',
                     '未強化の盤面を全ノードLv.30まで持っていったときの、欠片あたり最終ダメージの平均。下のグラフの破線の傾きです。')}
                 ${tile('コスパの分岐点', `FD ${brkPct.toFixed(0)}%`, `欠片 ${brk.frag.toLocaleString()}（全体の ${brkFragPct.toFixed(0)}%）`, this.CHART_INK.breakEven,
                     '1レベルあたりの効率が全体平均と並ぶ地点。ここまでは平均より割がよく、ここから先は平均を下回ります。')}
-                ${tile('分岐点までの効率', per1k(curve.avg > 0 && brk.frag > 0 ? (brk.fd - curve.fdFloor) / brk.frag : 0), `ここから先は ${per1k(after.ratio)}`, '#34d399',
+                ${tile('分岐点までの効率', per1k(curve.avg > 0 && brk.frag > 0 ? (brk.fd - curve.fdFloor) / brk.frag : 0), `ここから先は ${per1k(after.ratio)}`, 'var(--mm-ok)',
                     '分岐点までの平均効率と、その直後の1レベルの効率。落ち込み幅がそのまま「伸ばしにくさ」です。')}
                 ${tile('あなたの現在地', `FD ${now.fdMax > 0 ? (now.fdNow / now.fdMax * 100).toFixed(0) : 0}%`, `欠片 ${now.fragSpent.toLocaleString()} 投入済み`, this.CHART_INK.you,
                     'いまの最終ダメージが、全取得時に対して何%かです。')}
@@ -2023,14 +2022,14 @@ const hexaTracker = {
         for (let k = 0; k <= 5; k++) {
             const fd = curve.fdMax * k / 5;
             const gy = y(fd);
-            grid += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${padL + plotW}" y2="${gy.toFixed(1)}" stroke="#1e293b" stroke-width="1"/>
-                <text x="${padL - 8}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10">${k * 20}%</text>`;
+            grid += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${padL + plotW}" y2="${gy.toFixed(1)}" stroke="var(--mm-line)" stroke-width="1"/>
+                <text x="${padL - 8}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" fill="var(--mm-tx-faint)" font-size="10">${k * 20}%</text>`;
         }
         let ticks = '';
         for (let k = 0; k <= 4; k++) {
             const frag = curve.totalFrag * k / 4;
             const tx = x(frag);
-            ticks += `<text x="${tx.toFixed(1)}" y="${(padT + plotH + 16).toFixed(1)}" text-anchor="middle" fill="#64748b" font-size="10">${Math.round(frag / 1000)}k</text>`;
+            ticks += `<text x="${tx.toFixed(1)}" y="${(padT + plotH + 16).toFixed(1)}" text-anchor="middle" fill="var(--mm-tx-faint)" font-size="10">${Math.round(frag / 1000)}k</text>`;
         }
 
         const brk = curve.points[curve.breakIdx];
@@ -2057,22 +2056,22 @@ const hexaTracker = {
                     <stop offset="100%" stop-color="${ink.curve}" stop-opacity="0.02"/>
                 </linearGradient></defs>
                 ${grid}${ticks}
-                <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"/>
-                <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"/>
+                <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--mm-line-strong)" stroke-width="1"/>
+                <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="var(--mm-line-strong)" stroke-width="1"/>
                 <polygon points="${area}" fill="url(#hexaCurveFill)"/>
                 <line x1="${x(0)}" y1="${y(curve.fdFloor).toFixed(1)}" x2="${x(curve.totalFrag)}" y2="${y(curve.fdMax).toFixed(1)}"
-                    stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+                    stroke="var(--mm-tx-faint)" stroke-width="1.5" stroke-dasharray="5 4"/>
                 <polyline points="${line}" fill="none" stroke="${ink.curve}" stroke-width="2" stroke-linejoin="round"/>
 
-                <line id="hexa-curve-cross" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" style="display:none"/>
-                <circle id="hexa-curve-dot" r="4.5" fill="#e2e8f0" stroke="${ink.surface}" stroke-width="2" style="display:none"/>
+                <line id="hexa-curve-cross" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--mm-tx-sub)" stroke-width="1" stroke-dasharray="3 3" style="display:none"/>
+                <circle id="hexa-curve-dot" r="4.5" fill="var(--mm-tx)" stroke="${ink.surface}" stroke-width="2" style="display:none"/>
 
                 <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${padT + plotH}" stroke="${ink.breakEven}" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
                 <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="${ink.breakEven}" stroke="${ink.surface}" stroke-width="2"/>
-                <text x="${(labelLeft ? bx - 10 : bx + 10).toFixed(1)}" y="${(by - 10).toFixed(1)}" text-anchor="${labelLeft ? 'end' : 'start'}" fill="#fbbf24" font-size="11" font-weight="bold">分岐点</text>
-                <text x="${(labelLeft ? bx - 10 : bx + 10).toFixed(1)}" y="${(by + 2).toFixed(1)}" text-anchor="${labelLeft ? 'end' : 'start'}" fill="#94a3b8" font-size="10">欠片 ${brk.frag.toLocaleString()} / FD +${brk.fd.toFixed(1)}%</text>
+                <text x="${(labelLeft ? bx - 10 : bx + 10).toFixed(1)}" y="${(by - 10).toFixed(1)}" text-anchor="${labelLeft ? 'end' : 'start'}" fill="var(--mm-cat-gold)" font-size="11" font-weight="bold">分岐点</text>
+                <text x="${(labelLeft ? bx - 10 : bx + 10).toFixed(1)}" y="${(by + 2).toFixed(1)}" text-anchor="${labelLeft ? 'end' : 'start'}" fill="var(--mm-tx-sub)" font-size="10">欠片 ${brk.frag.toLocaleString()} / FD +${brk.fd.toFixed(1)}%</text>
                 ${showYou ? `<circle cx="${yx.toFixed(1)}" cy="${yy.toFixed(1)}" r="5" fill="${ink.you}" stroke="${ink.surface}" stroke-width="2"/>
-                <text x="${(yx + 9).toFixed(1)}" y="${(yy + 14).toFixed(1)}" fill="#c4b5fd" font-size="11" font-weight="bold">現在地</text>` : ''}
+                <text x="${(yx + 9).toFixed(1)}" y="${(yy + 14).toFixed(1)}" fill="var(--mm-accent-mid)" font-size="11" font-weight="bold">現在地</text>` : ''}
 
                 <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"
                     onmousemove="hexaTracker.curveHover(event)" onmouseleave="hexaTracker.curveHover(null)"/>
@@ -2118,7 +2117,7 @@ const hexaTracker = {
         const rate = Number.isFinite(best.ratio) ? (best.ratio * 1000).toFixed(1) : '—';
         tip.innerHTML = `<div class="font-bold text-slate-100">FD +${best.fd.toFixed(1)}% <span class="text-slate-500 font-normal">(${pct.toFixed(0)}%)</span></div>
             <div class="text-violet-300 tabular-nums">欠片 ${Math.round(best.frag).toLocaleString()}</div>
-            <div class="text-amber-300 tabular-nums">エルダ ${Math.round(best.erda).toLocaleString()}</div>
+            <div class="text-cat-gold tabular-nums">エルダ ${Math.round(best.erda).toLocaleString()}</div>
             <div class="text-slate-400 tabular-nums">この地点の効率 ${rate} / 欠片1,000</div>
             ${best.skill ? `<div class="text-slate-500 mt-0.5">直前: ${this.escHtml(best.skill.name)} Lv.${best.to}</div>` : ''}`;
         tip.classList.remove('hidden');
@@ -2147,15 +2146,15 @@ const hexaTracker = {
         let body = '';
         for (const r of rows) {
             const reached = now.fdNow >= r.p.fd - 1e-9;
-            body += `<tr class="${r.mark ? 'bg-amber-500/10' : ''} ${reached ? 'text-slate-500' : 'text-slate-300'}">
+            body += `<tr class="${r.mark ? 'bg-cat-gold/10' : ''} ${reached ? 'text-slate-500' : 'text-slate-300'}">
                 <td class="py-1 px-2 whitespace-nowrap">
                     ${r.mark ? `<span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" style="background:${this.CHART_INK.breakEven}"></span>` : ''}
-                    <span class="${r.mark ? 'font-bold text-amber-300' : 'font-bold'}">${r.label}</span>
-                    ${reached ? '<span class="text-[9px] text-emerald-500 ml-1">到達済</span>' : ''}
+                    <span class="${r.mark ? 'font-bold text-cat-gold' : 'font-bold'}">${r.label}</span>
+                    ${reached ? '<span class="text-[9px] text-ok ml-1">到達済</span>' : ''}
                 </td>
-                <td class="py-1 px-2 text-right tabular-nums text-emerald-300">+${r.p.fd.toFixed(1)}%</td>
+                <td class="py-1 px-2 text-right tabular-nums text-cat-green">+${r.p.fd.toFixed(1)}%</td>
                 <td class="py-1 px-2 text-right tabular-nums text-violet-300">${Math.round(r.p.frag).toLocaleString()}</td>
-                <td class="py-1 px-2 text-right tabular-nums text-amber-300">${Math.round(r.p.erda).toLocaleString()}</td>
+                <td class="py-1 px-2 text-right tabular-nums text-cat-gold">${Math.round(r.p.erda).toLocaleString()}</td>
                 <td class="py-1 px-2 text-right tabular-nums">${Number.isFinite(r.p.ratio) ? per1k(r.p.ratio) : '—'}</td>
             </tr>`;
         }
@@ -2351,7 +2350,7 @@ const hexaTracker = {
                     <span class="text-[12px]">${summary}</span>
                     <div class="ml-auto flex gap-1.5">
                         <button onclick="hexaTracker.discardScan()" class="btn btn-xs btn-ghost">破棄</button>
-                        <button id="hexa-scan-apply" onclick="hexaTracker.applyScan()" class="btn btn-xs btn-secondary" ${changed ? '' : 'disabled'}>反映して保存</button>
+                        <button id="hexa-scan-apply" onclick="hexaTracker.applyScan()" class="btn btn-xs btn-primary" ${changed ? '' : 'disabled'}>反映して保存</button>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-x-6">${cols}</div>
@@ -2627,7 +2626,7 @@ const hexaTracker = {
 
     buildModalHeaderStat() {
         const p = this.getProgress(this.modalTrackingId, this.modalClassId);
-        return `<span title="いま出ている最終ダメージ / 全取得時">FD ${p.noFd ? '—' : `<b class="font-['Saira_Condensed'] text-base text-emerald-300">+${p.fdNow.toFixed(1)}%</b> / +${p.fdMax.toFixed(1)}%`}</span>
+        return `<span title="いま出ている最終ダメージ / 全取得時">FD ${p.noFd ? '—' : `<b class="font-['Saira_Condensed'] text-base text-cat-green">+${p.fdNow.toFixed(1)}%</b> / +${p.fdMax.toFixed(1)}%`}</span>
             <span title="投入済みフラグメント / 全取得に必要なフラグメント">欠片 <b class="font-['Saira_Condensed'] text-base text-violet-300">${p.fragSpent.toLocaleString()}</b> / ${p.fragMax.toLocaleString()}</span>
             <b class="font-['Saira_Condensed'] text-lg text-slate-100 w-11 text-right">${p.pct}%</b>`;
     },

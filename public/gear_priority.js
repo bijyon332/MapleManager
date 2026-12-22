@@ -215,7 +215,7 @@
     // grade; lines 2-3 can be the same grade or one below.
     const GRADES = ['L', 'U', 'E', 'R'];
     const GRADE_EN = { L: 'Legendary', U: 'Unique', E: 'Epic', R: 'Rare' };
-    const GRADE_COLOR = { L: '#a3e635', U: '#f4b942', E: '#b18cf7', R: '#48d6c8' };
+    const GRADE_COLOR = { L: 'var(--mm-cat-lime)', U: 'var(--mm-cat-gold)', E: 'var(--mm-cat-violet)', R: 'var(--mm-cat-teal)' };
     const lineGrades = (grade, i) => {
         const g = GRADES.indexOf(grade);
         if (g < 0) return [];
@@ -782,15 +782,15 @@
 .gp{--gp-stick:calc(100dvh - 48px - 48px)}
 #gp-char-overlay .gp{--gp-stick:calc(94vh - 76px)}
 @media (min-width:1280px){.gp .gp-in{position:sticky;top:0;max-height:var(--gp-stick);overflow-y:auto;overscroll-behavior:contain}}
-.gp,.gp-veil{--bg:#020617;--sf:#0f172a;--sf2:#0b1324;--ln:#1e293b;--tx:#e2e8f0;--mu:#8b98ad;--acc:#6366f1;
---gold:#f4b942;--cyan:#48d6c8;--red:#e8615f;--violet:#b18cf7;
+.gp,.gp-veil{--bg:var(--mm-bg);--sf:var(--mm-face);--sf2:var(--mm-inset);--ln:var(--mm-line);--tx:var(--mm-tx);--mu:var(--mm-tx-sub);--acc:var(--mm-accent);
+--gold:var(--mm-cat-gold);--cyan:var(--mm-cat-teal);--red:var(--mm-danger);--violet:var(--mm-cat-violet);
 color:var(--tx);
 font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;font-size:13px;line-height:1.5;}
 .gp{padding:0 0 24px}
 .gp *,.gp-veil *{box-sizing:border-box}
 .gp-veil label{display:block;font-size:10.5px;color:var(--mu);margin-bottom:2px}
 .gp .read select,.gp-veil input,.gp-veil select{width:100%;background:var(--bg);color:var(--tx);
-border:1px solid #334155;border-radius:0;padding:3px 6px;font-size:13px;
+border:1px solid var(--mm-line-strong);border-radius:0;padding:3px 6px;font-size:13px;
 font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
 .gp-veil select option{background:var(--sf);color:var(--tx)}
 .gp .read select:focus,.gp-veil input:focus,.gp-veil select:focus{outline:1px solid var(--acc);
@@ -799,13 +799,13 @@ outline-offset:0;border-color:var(--acc)}
 .gp-veil .chk{display:flex;align-items:center;gap:7px;color:var(--tx);font-size:12.5px;cursor:pointer;
 letter-spacing:normal;text-transform:none}
 .gp-veil .chk.mb{margin-bottom:14px}
-.gp .gp-btn,.gp-veil .gp-btn{background:transparent;color:var(--mu);border:1px solid #334155;border-radius:0;
+.gp .gp-btn,.gp-veil .gp-btn{background:transparent;color:var(--mu);border:1px solid var(--mm-line-strong);border-radius:0;
 padding:2px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
-.gp .gp-btn:hover,.gp-veil .gp-btn:hover{border-color:var(--acc);color:#c7d2fe}
+.gp .gp-btn:hover,.gp-veil .gp-btn:hover{border-color:var(--acc);color:var(--mm-accent-pale)}
 .gp .cube{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
 .gp .cube img{width:16px;height:16px;image-rendering:pixelated}
-.gp .cube.red{color:#7dd3fc}
-.gp .cube.black{color:#c4b5fd}
+.gp .cube.red{color:var(--mm-cat-sky)}
+.gp .cube.black{color:var(--mm-cat-violet)}
 .gp .tgt{font-size:12px;line-height:1.4;margin-top:2px}
 .gp .tgt b{font-weight:600}
 .gp .tgt summary{list-style:none;cursor:pointer}
@@ -817,28 +817,28 @@ padding:2px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
 .gp .tgt .alt{font-size:11px;color:var(--mu)}
 .gp-veil{position:fixed;inset:0;background:rgba(8,9,16,.72);display:flex;align-items:center;
 justify-content:center;padding:20px;z-index:50}
-.gp-veil .gp-dlg{background:var(--sf);border:1px solid #334155;border-top:2px solid var(--acc);border-radius:0;width:100%;
+.gp-veil .gp-dlg{background:var(--sf);border:1px solid var(--mm-line-strong);border-top:2px solid var(--acc);border-radius:0;width:100%;
 max-width:420px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .gp-veil .gp-dlg h2{font-size:15px;margin:0 0 10px;font-weight:700}
 .gp-veil .fld{margin-bottom:12px}
 .gp-veil .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gp-veil .foot{display:flex;gap:8px;margin-top:18px}
 .gp-veil .foot .grow{flex:1}
-.gp .primary,.gp-veil .primary{background:#4f46e5;color:#fff;border-color:#6366f1;font-weight:700}
-.gp .primary:hover,.gp-veil .primary:hover{background:#6366f1;color:#fff;border-color:#818cf8}
+.gp .primary,.gp-veil .primary{background:var(--mm-accent-fill);color:var(--mm-tx-strong);border-color:var(--mm-accent);font-weight:700}
+.gp .primary:hover,.gp-veil .primary:hover{background:var(--mm-accent);color:var(--mm-tx-strong);border-color:var(--mm-accent-mid)}
 .gp .danger:hover,.gp-veil .danger:hover{border-color:var(--red);color:var(--red)}
 .gp-veil input:disabled,.gp-veil select:disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:no-preference){.gp-veil .gp-dlg{animation:gp-pop .16s ease-out}}
 @keyframes gp-pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
-.gp .note,.gp-veil .note{color:#64748b;font-size:11px;margin-top:6px}
+.gp .note,.gp-veil .note{color:var(--mm-tx-faint);font-size:11px;margin-top:6px}
 .gp .ico,.gp-veil .ico{image-rendering:pixelated;object-fit:contain;display:block}
-.gp .ico.none,.gp-veil .ico.none{display:block;border:1px dashed #334155;background:transparent}
+.gp .ico.none,.gp-veil .ico.none{display:block;border:1px dashed var(--mm-line-strong);background:transparent}
 .gp-veil .gp-dlg.eq{max-width:440px;padding:12px 14px;max-height:calc(100vh - 40px);overflow:auto}
 .gp-veil .eq-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .gp-veil .eq-head h2{margin:0;font-size:15px}
 .gp-veil .eq-head > h2{flex:1}
 .gp-veil .eq-ico{flex:0 0 52px;height:52px;display:flex;align-items:center;justify-content:center;
-background:var(--bg);border:1px solid #334155;cursor:pointer;padding:0}
+background:var(--bg);border:1px solid var(--mm-line-strong);cursor:pointer;padding:0}
 .gp-veil .eq-ico:hover{border-color:var(--acc)}
 .gp-veil .eq-name{flex:1;min-width:0}
 .gp-veil .eq-name p{margin:2px 0 0;color:var(--mu);font-size:11.5px}
@@ -847,28 +847,28 @@ background:var(--bg);border:1px solid #334155;cursor:pointer;padding:0}
 .gp-veil .srun{display:flex;flex-wrap:wrap;align-items:center;flex:1}
 .gp-veil .srun .brk{flex-basis:100%;height:0}
 .gp-veil .sside{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.gp-veil .stars .st{background:none;border:0;padding:0 1px;font-size:15px;line-height:1.1;color:#334155;cursor:pointer}
+.gp-veil .stars .st{background:none;border:0;padding:0 1px;font-size:15px;line-height:1.1;color:var(--mm-line-strong);cursor:pointer}
 .gp-veil .stars .st.on{color:var(--gold)}
-.gp-veil .stars .st:hover{color:#fde68a}
+.gp-veil .stars .st:hover{color:var(--mm-cat-gold)}
 .gp-veil .stars .gap{width:6px}
-.gp-veil .stars .st0{background:none;border:1px solid #334155;color:var(--mu);font-size:10.5px;
+.gp-veil .stars .st0{background:none;border:1px solid var(--mm-line-strong);color:var(--mu);font-size:10.5px;
 padding:0 5px;cursor:pointer;font-family:"IBM Plex Mono",monospace}
 .gp-veil .stars .snum{font-family:"IBM Plex Mono",monospace;color:var(--gold);font-size:12px;
 width:40px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
 .gp-veil .eq-sec{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:11.5px;color:var(--mu)}
 .gp-veil .eq-sec b{color:var(--gold);font-size:12.5px}
-.gp-veil .eq-sec em{font-style:normal;color:#4ade80}
+.gp-veil .eq-sec em{font-style:normal;color:var(--mm-cat-green)}
 .gp-veil .eq-sec select.grade{width:auto;padding:1px 6px;font-size:12px}
 .gp-veil .srows{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:12.5px}
 .gp-veil .srow{display:grid;grid-template-columns:92px 56px 10px 48px 12px 64px 10px;align-items:center;
 column-gap:2px;padding:1px 0}
 .gp-veil .srow.hd{font-size:10px;color:var(--mu);font-family:inherit}
 .gp-veil .srow .sk{font-family:"IBM Plex Sans JP",sans-serif;color:var(--tx);font-size:12px}
-.gp-veil .srow .stot{text-align:right;color:#fff;font-weight:600}
+.gp-veil .srow .stot{text-align:right;color:var(--mm-tx-strong);font-weight:600}
 .gp-veil .srow .sp{color:var(--mu);text-align:center}
 .gp-veil .srow .ssf{text-align:right;color:var(--gold)}
-.gp-veil .srow .sflh{text-align:right;color:#4ade80}
-.gp-veil .srow input.sfl{padding:1px 4px;text-align:right;color:#4ade80;border-color:#166534;font-size:12.5px}
+.gp-veil .srow .sflh{text-align:right;color:var(--mm-cat-green)}
+.gp-veil .srow input.sfl{padding:1px 4px;text-align:right;color:var(--mm-cat-green);border-color:color-mix(in srgb,var(--mm-cat-green) 45%,transparent);font-size:12.5px}
 .gp-veil .srow.base{grid-template-columns:92px 88px 1fr;column-gap:8px;margin-top:4px}
 .gp-veil .srow.base input{padding:1px 4px;text-align:right;font-size:12.5px}
 .gp-veil .srow.wjob{grid-template-columns:92px 1fr}
@@ -877,7 +877,7 @@ column-gap:2px;padding:1px 0}
 .gp-veil .srow .sbase.ro{white-space:nowrap;text-align:right;font-size:12.5px;padding:1px 4px}
 .gp-veil .srow .bnote{font-family:"IBM Plex Sans JP",sans-serif;font-size:10.5px;color:var(--mu);line-height:1.35}
 .gp-veil .eq-score{margin:4px 0 0;font-size:11px;color:var(--mu);text-align:right}
-.gp-veil .eq-score b{font-family:"IBM Plex Mono",monospace;color:#fff;font-variant-numeric:tabular-nums;display:inline-block;min-width:48px}
+.gp-veil .eq-score b{font-family:"IBM Plex Mono",monospace;color:var(--mm-tx-strong);font-variant-numeric:tabular-nums;display:inline-block;min-width:48px}
 .gp-veil .plines{display:flex;flex-direction:column;gap:3px}
 .gp-veil .pline{display:grid;grid-template-columns:8px 1fr 112px;gap:6px;align-items:center}
 .gp-veil .gdot{width:8px;height:8px;display:block}
@@ -890,12 +890,12 @@ column-gap:2px;padding:1px 0}
 text-align:left;background:var(--sf2);border:1px solid var(--ln);padding:3px 6px;cursor:pointer;color:var(--tx);font-family:inherit}
 .gp-veil .pick .ico{grid-row:1/3}
 .gp-veil .pick:hover{border-color:var(--acc)}
-.gp-veil .pick.on{border-color:var(--acc);background:#1e1b4b}
+.gp-veil .pick.on{border-color:var(--acc);background:var(--mm-accent-bg)}
 .gp-veil .pick .pn{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-veil .pick .pl{font-size:10.5px;color:var(--mu);font-family:"IBM Plex Mono",monospace}
 .gp .rdmsg{margin:4px 0 0;font-size:11px;color:var(--mu)}
 .gp .rdmsg.err{color:var(--red)}
-.gp .rdmsg.ok{color:#4ade80}
+.gp .rdmsg.ok{color:var(--mm-ok)}
 .gp .reads{margin-top:6px;border:1px solid var(--ln)}
 .gp .read{display:grid;grid-template-columns:104px 26px minmax(0,1fr) 22px;gap:6px;align-items:center;
 padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
@@ -905,7 +905,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
 .gp .read .rv{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:11px;color:var(--mu);line-height:1.4}
 .gp .read .rv em{font-style:normal;color:var(--gold)}
 .gp .read .rv i{font-style:normal;color:var(--cyan)}
-.gp .read .rv u{text-decoration:none;color:#4ade80}
+.gp .read .rv u{text-decoration:none;color:var(--mm-cat-green)}
 .gp .read .rx{background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px;padding:0}
 .gp .read .rx:hover{color:var(--red)}
 .gp .readfoot{display:flex;gap:6px;justify-content:flex-end;padding:5px 6px}
@@ -1146,7 +1146,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             const chk = (key, label) => `<label class="label text-xs text-base-content"><input type="checkbox" class="checkbox checkbox-xs" data-gp="opt" data-key="${key}" ${o[key] ? 'checked' : ''}>${label}</label>`;
             const weights = WEIGHT_FIELDS.map(([k, lb]) => field(`<label for="gp-w-${k}">${esc(lb)}</label>`,
                 `<input id="gp-w-${k}" class="input input-xs font-mono w-full" type="number" min="0" step="any" value="${w[k]}" data-gp="weight" data-key="${k}">`)).join('');
-            const legend = (st, label) => `<span class="badge badge-sm badge-ghost"><span class="status status-${st}"></span>${label}</span>`;
+            const legend = (st, label) => `<span class="badge badge-sm badge-ghost"><span class="status bg-${st}"></span>${label}</span>`;
 
             return `<style>${CSS}</style>
 <div class="gp">
@@ -1199,7 +1199,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
         <section class="mm-sec">
             <div class="mm-sec-h">
                 <h3>この順で伸ばす</h3>
-                ${legend('warning', 'スターフォース')}${legend('info', '潜在')}${legend('success', '転生')}${legend('secondary', '武器・補助武器・エンブレムの潜在')}
+                ${legend('cat-gold', 'スターフォース')}${legend('cat-sky', '潜在')}${legend('cat-green', '転生')}${legend('cat-violet', '武器・補助武器・エンブレムの潜在')}
                 <span id="gp-picked" class="mm-sec-r"></span>
             </div>
             <p class="mm-note">バーは1スコアあたりの単価（対数）で、長いほど割高です。左のチェックで行を選ぶと、合計の期待メルが見出しの右に出ます。</p>
@@ -1631,8 +1631,8 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                     ? `<i class="not-italic" style="color:${GRADE_COLOR[v.grade]}" title="${GRADE_EN[v.grade]} ${scored}行">潜在${v.grade}</i>`
                     : '<i class="not-italic text-info">潜在なし</i>';
                 const lit = flameScore(v.flame, this.state.w) > 0;
-                const flame = hasPot(id) ? (lit ? ' <u class="no-underline text-success">転生</u>' : '') : (lit ? '<u class="no-underline text-success">転生</u>' : '<i class="not-italic text-info">転生なし</i>');
-                const line1 = `Lv${L}` + (hasStar(id) ? ` · <em class="not-italic text-warning">${v.star}★</em>` : '');
+                const flame = hasPot(id) ? (lit ? ' <u class="no-underline text-cat-green">転生</u>' : '') : (lit ? '<u class="no-underline text-cat-green">転生</u>' : '<i class="not-italic text-info">転生なし</i>');
+                const line1 = `Lv${L}` + (hasStar(id) ? ` · <em class="not-italic text-cat-gold">${v.star}★</em>` : '');
                 const line2 = (hasPot(id) ? pot : '') + flame + (hasStar(id) && v.mode ? ` <b class="font-normal text-base-100 bg-base-content/60 px-0.5">${esc(v.mode)}</b>` : '');
                 const name = it ? it.name : s.label;
                 const st = 'font-mono text-[10.5px] leading-snug text-base-content/55 whitespace-nowrap';
@@ -1715,14 +1715,14 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 else groups.push({ sig, steps: [{ ...s, rank: i + 1 }] });
             });
 
-            // 種類ごとの色（daisyUI のテーマ色）。大物（武器・補助武器・エンブレムの潜在）は紫。
-            const tone = (s) => s.big ? 'secondary' : s.kind === 'star' ? 'warning' : s.kind === 'flame' ? 'success' : 'info';
+            // 種類ごとのカテゴリ色（低彩度）。大物（武器・補助武器・エンブレムの潜在）は紫。
+            const tone = (s) => s.big ? 'cat-violet' : s.kind === 'star' ? 'cat-gold' : s.kind === 'flame' ? 'cat-green' : 'cat-sky';
             // 1位だけ大きく、藍の地と左線で「次はこれ」を示す。
             const row = (s, cls, rank, cost, cum, extra, pick) => {
                 const k = tone(s), top = rank === 1 && cls !== 'child', child = cls === 'child';
-                const box = `<input type="checkbox" class="checkbox checkbox-xs checkbox-success" data-gp="pick" data-g="${pick.g}" data-c="${pick.c}"
+                const box = `<input type="checkbox" class="checkbox checkbox-xs checkbox-primary" data-gp="pick" data-g="${pick.g}" data-c="${pick.c}"
                     aria-label="${esc(s.name)} ${esc(s.label)} を選ぶ" ${pick.on ? 'checked' : ''} ${pick.some ? 'data-some="1"' : ''}>`;
-                return `<li class="grid grid-cols-[18px_34px_32px_minmax(0,1fr)_84px_62px] gap-2.5 items-center px-2 py-1.5 border-b border-base-content/5 last:border-b-0 ${top ? 'bg-primary/10 border-l-2 border-l-primary' : child ? 'bg-base-300/40 border-dashed pl-6' : ''} ${pick.on ? 'outline outline-1 -outline-offset-1 outline-success/40' : ''}">
+                return `<li class="grid grid-cols-[18px_34px_32px_minmax(0,1fr)_84px_62px] gap-2.5 items-center px-2 py-1.5 border-b border-base-content/5 last:border-b-0 ${top ? 'bg-primary/10 border-l-2 border-l-primary' : child ? 'bg-base-300/40 border-dashed pl-6' : ''} ${pick.on ? 'outline outline-1 -outline-offset-1 outline-primary/60' : ''}">
                 ${box}
                 <span class="font-mono text-right tabular-nums ${top ? 'text-primary font-bold text-base' : child ? 'text-base-content/40 text-[11.5px]' : 'text-base-content/45 text-[13px]'}">${rank}</span>
                 ${s.icon ? `<span class="w-8 h-8 grid place-items-center bg-base-300/60 border border-base-content/10">${iconImg(s.icon, child ? 24 : 28)}</span>`

@@ -91,7 +91,7 @@ const backup = {
         const gc = group(cur), gf = group(fi);
         const empty = !Object.keys(cur).length && !Object.keys(fi).length;
         const VERB = {
-            add: ['追加', 'text-emerald-400'], over: ['上書き', 'text-amber-400'],
+            add: ['追加', 'text-emerald-400'], over: ['上書き', 'text-warning'],
             del: ['消える', 'text-rose-400'], same: ['同じ', 'text-slate-500'],
         };
         const rows = names.map(n => {
@@ -116,6 +116,8 @@ const backup = {
         const fileInfo = f ? `${this.esc(f.name)}${when && !isNaN(when) ? '・' + when.toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' }) + ' 書き出し' : ''}` : '';
 
         document.getElementById('backup-body').innerHTML = `
+            <!-- 書き出したファイルを人に渡すと編集権限も渡るので、この注意だけは一番上に置く -->
+            <section class="mm-sec"><p class="mm-warn">ファイルには Party Builder の編集キーも入ります。人には渡さないでください。</p></section>
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>保存データ</h3><em>${this.fmt(total)}</em></div>
                 <table class="mm-table w-full">
@@ -125,15 +127,15 @@ const backup = {
             </section>
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>ファイル</h3><span>${fileInfo}</span></div>
+                ${f ? '<p class="mm-warn">このブラウザの保存データを、ファイルの中身に置き換えます。元には戻せません。</p>' : ''}
                 <div class="flex items-center gap-2">${f ? `
-                    <button type="button" onclick="backup.apply()" class="btn btn-sm btn-warning gap-1"><i data-lucide="upload" class="w-3.5 h-3.5"></i>上書きする</button>
-                    <button type="button" onclick="backup.cancel()" class="btn btn-sm btn-ghost">やめる</button>
-                    <span class="text-xs text-amber-400 ml-1">ファイルの中身に置き換えます。元には戻せません。</span>` : `
+                    <button type="button" onclick="backup.apply()" class="btn btn-sm btn-primary gap-1"><i data-lucide="upload" class="w-3.5 h-3.5"></i>上書きする</button>
+                    <button type="button" onclick="backup.cancel()" class="btn btn-sm btn-ghost">やめる</button>` : `
                     <button type="button" onclick="backup.download()" class="btn btn-sm btn-primary gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i>書き出す</button>
                     <button type="button" onclick="document.getElementById('backup-file').click()" class="btn btn-sm gap-1"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i>ファイルを読み込む</button>`}
                 </div>
                 ${this.msg ? `<p class="text-xs ${this.msg.ok ? 'text-emerald-400' : 'text-rose-400'}">${this.esc(this.msg.text)}</p>` : ''}
-                <p class="mm-note">Party Builder の編成と Community Members の名簿はサーバーから読み直すので入りません。ファイルには Party Builder の編集キーも入るので、人には渡さないでください。</p>
+                <p class="mm-note">Party Builder の編成と Community Members の名簿はサーバーから読み直すので入りません。</p>
             </section>`;
         if (window.lucide) lucide.createIcons();
     },

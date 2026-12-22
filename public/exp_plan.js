@@ -49,14 +49,14 @@ function expEsc(s) {
 const expBuffs = {
     KEY: 'mm-exp-buffs',
     TARGETS: [
-        { id: 'monpa', label: 'モンパ', color: '#818cf8' },
-        { id: 'mpe', label: 'モンパエクストリーム', color: '#c084fc' },
-        { id: 'epic', label: 'エピックダンジョン', color: '#fbbf24' },
-        { id: 'daily', label: 'デイリー（全地域）', color: '#34d399' },
-        { id: 'darc', label: 'デイリー（アーケイン）', color: '#6ee7b7' },
-        { id: 'dgrand', label: 'デイリー（グランディス）', color: '#10b981' },
-        { id: 'weekly', label: '週課（アーケイン）', color: '#22d3ee' },
-        { id: 'th', label: 'トレジャーハンター', color: '#e879f9' },
+        { id: 'monpa', label: 'モンパ', color: 'var(--mm-cat-indigo)' },
+        { id: 'mpe', label: 'モンパエクストリーム', color: 'var(--mm-cat-purple)' },
+        { id: 'epic', label: 'エピックダンジョン', color: 'var(--mm-cat-gold)' },
+        { id: 'daily', label: 'デイリー（全地域）', color: 'var(--mm-cat-green)' },
+        { id: 'darc', label: 'デイリー（アーケイン）', color: 'var(--mm-cat-teal)' },
+        { id: 'dgrand', label: 'デイリー（グランディス）', color: 'var(--mm-cat-green)' },
+        { id: 'weekly', label: '週課（アーケイン）', color: 'var(--mm-cat-cyan)' },
+        { id: 'th', label: 'トレジャーハンター', color: 'var(--mm-cat-magenta)' },
     ],
     list: [],
     loaded: false,
@@ -246,7 +246,7 @@ const expBuffs = {
         <div class="space-y-4 max-w-[1400px]">
             <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
                 <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                    <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
                     <span class="text-sm font-bold text-white">イベントバフ</span>
                     <span class="text-[11px] text-slate-500 flex-1">${lo === hi ? '' : `${expDate.short(lo)} 〜 ${expDate.short(hi)}`}</span>
                     <span id="expb-msg" class="text-[11px] text-emerald-400">${expEsc(this.msg)}</span>
@@ -345,17 +345,17 @@ const expPlan = {
         { id: 'both280', label: 'Hyper + Beyond（〜280）' },
     ],
     SRC: [
-        { id: 'daily', label: 'デイリー', color: '#34d399' },
-        { id: 'weekly', label: '週課', color: '#22d3ee' },
-        { id: 'monpa', label: 'モンパ', color: '#818cf8' },
-        { id: 'mpe', label: 'MPE', color: '#c084fc' },
-        { id: 'epic', label: 'エピダン', color: '#fbbf24' },
-        { id: 'farm', label: '農場', color: '#f472b6' },
-        { id: 'potion', label: '秘薬', color: '#f87171' },
-        { id: 'hunt', label: '狩り', color: '#fb923c' },
-        { id: 'th', label: 'トレハン', color: '#e879f9' },
-        { id: 'sauna', label: 'サウナ', color: '#a3e635' },
-        { id: 'coupon', label: 'EXP交換券', color: '#e2e8f0' },
+        { id: 'daily', label: 'デイリー', color: 'var(--mm-cat-green)' },
+        { id: 'weekly', label: '週課', color: 'var(--mm-cat-cyan)' },
+        { id: 'monpa', label: 'モンパ', color: 'var(--mm-cat-indigo)' },
+        { id: 'mpe', label: 'MPE', color: 'var(--mm-cat-purple)' },
+        { id: 'epic', label: 'エピダン', color: 'var(--mm-cat-gold)' },
+        { id: 'farm', label: '農場', color: 'var(--mm-cat-pink)' },
+        { id: 'potion', label: '秘薬', color: 'var(--mm-cat-red)' },
+        { id: 'hunt', label: '狩り', color: 'var(--mm-cat-orange)' },
+        { id: 'th', label: 'トレハン', color: 'var(--mm-cat-magenta)' },
+        { id: 'sauna', label: 'サウナ', color: 'var(--mm-cat-lime)' },
+        { id: 'coupon', label: 'EXP交換券', color: 'var(--mm-cat-gray)' },
     ],
     TH_PER_DAY: 10, // トレジャーハンターの箱は1キャラ1日10箱まで
     SAUNA_PER_DAY: 8, // 放置マップは1日8時間まで（bi 指定）。実際に1日何時間使うかは state.saunaDay（アカウント共有、既定は上限）
@@ -373,7 +373,7 @@ const expPlan = {
         r11: 'assets/scouter/symbol/cernium.png', r12: 'assets/scouter/symbol/arcus.png', r13: 'assets/scouter/symbol/odium.png', r14: 'assets/scouter/symbol/shangrila.png',
         r15: 'assets/scouter/symbol/arteria.png', r16: 'assets/scouter/symbol/carcion.png', r17: 'assets/scouter/symbol/tallahart.png', r18: 'assets/scouter/symbol/geardock.png',
     },
-    srcColor(id) { const s = this.SRC.find(x => x.id === id); return s ? s.color : '#818cf8'; },
+    srcColor(id) { const s = this.SRC.find(x => x.id === id); return s ? s.color : 'var(--mm-cat-indigo)'; },
     iconHTML(key, cls = 'expp-ico') {
         const ic = this.ICON[key];
         if (!ic) return '';
@@ -381,7 +381,7 @@ const expPlan = {
     },
     // 行の見出し（内訳と同じ色＋アイコン）
     rowLbl(key, text, extra = '') {
-        const col = this.SRC.some(x => x.id === key) ? this.srcColor(key) : '#94a3b8';
+        const col = this.SRC.some(x => x.id === key) ? this.srcColor(key) : 'var(--mm-tx-sub)';
         return `<span class="expp-lbl expp-row ${extra}" style="--c:${col}">${this.iconHTML(key)}<span>${text}</span></span>`;
     },
     // 太字にしても幅が変わらないラベル（太字の幅を先に取っておく）
@@ -517,7 +517,7 @@ const expPlan = {
         return `
         <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden pb-2">
             <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                <i data-lucide="timer-reset" class="w-4 h-4 text-emerald-400"></i>
+                <i data-lucide="timer-reset" class="w-4 h-4 text-indigo-400"></i>
                 <span class="text-sm font-bold text-white">${(this.PASSES || []).length ? 'パスと狩りの時間' : '狩りの時間'}で変わる到達日</span>
             </div>
             ${blocks}
@@ -1059,7 +1059,7 @@ const expPlan = {
                     <label class="flex flex-col gap-1"><span class="expp-lbl">開始日</span>
                         <input type="date" class="input input-sm font-mono w-40" value="${st.start}" onchange="${this.NS}.setDate('start',this.value)"></label>
                     <label class="flex flex-col gap-1"><span class="expp-lbl">期日</span>
-                        <input type="date" class="input input-sm font-mono w-40 border-amber-500/40" value="${st.end}" onchange="${this.NS}.setDate('end',this.value)"></label>
+                        <input type="date" class="input input-sm font-mono w-40" value="${st.end}" onchange="${this.NS}.setDate('end',this.value)"></label>
                     <span class="text-xs text-slate-500 pb-2">${expDate.diff(st.start, st.end) + 1}日間</span>
                     <div class="flex-1"></div>
                     <div class="flex flex-wrap gap-1.5 pb-1">
@@ -1068,7 +1068,7 @@ const expPlan = {
                     <div class="expp-pool ${saunaHave ? 'has' : ''} w-full" title="VIP サウナの時間はアカウントで共有。1日に使う時間（最大8時間）をアカウントで分け合います">
                         <span class="truncate flex items-center gap-1.5">${this.iconHTML('sauna', 'expp-ico-s')}アカウント VIP サウナ <span class="text-slate-500">時間</span></span>
                         <input type="number" min="0" step="0.5" class="input input-xs font-mono w-16 text-right" value="${saunaHave}" onchange="${this.NS}.setPoolSauna(this.value)">
-                        <span class="font-mono text-[10px] ${saunaHave && saunaU >= saunaHave ? 'text-amber-400' : 'text-slate-500'} w-12 text-right">${saunaHave ? `${saunaU}/${saunaHave}` : ''}</span>
+                        <span class="font-mono text-[10px] ${saunaHave && saunaU >= saunaHave ? 'text-warning' : 'text-slate-500'} w-12 text-right">${saunaHave ? `${saunaU}/${saunaHave}` : ''}</span>
                         <span class="text-slate-500 ml-2">1日</span>
                         <select class="select select-xs font-mono w-16" onchange="${this.NS}.setSaunaDay(this.value)">${saunaDayOpts}</select>
                         <span class="text-slate-500">時間</span>
@@ -1135,13 +1135,13 @@ const expPlan = {
             return `<label class="expp-pool ${have ? 'has' : ''}">
                 <span class="truncate flex items-center gap-1.5">${icon ? `<img src="${icon}" class="expp-ico-t" alt="">` : this.iconHTML(kind === 'tix' ? 'farm' : 'potion', 'expp-ico-s')}${label}</span>
                 <input type="number" min="0" class="input input-xs font-mono w-14 text-right" value="${have}" onchange="${this.NS}.setPool('${world}','${kind}','${id}',this.value)">
-                <span class="font-mono text-[10px] ${have && u >= have ? 'text-amber-400' : 'text-slate-500'} w-9 text-right">${have ? `${u}/${have}` : ''}</span>
+                <span class="font-mono text-[10px] ${have && u >= have ? 'text-warning' : 'text-slate-500'} w-9 text-right">${have ? `${u}/${have}` : ''}</span>
             </label>`;
         };
         return `
         <details class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden" ${this.poolOpen ? 'open' : ''} ontoggle="${this.NS}.poolOpen=this.open">
             <summary class="flex items-center gap-2 px-3 py-2 bg-base-200 cursor-pointer select-none">
-                <i data-lucide="backpack" class="w-4 h-4 text-pink-400"></i>
+                <i data-lucide="backpack" class="w-4 h-4 text-indigo-400"></i>
                 <span class="text-sm font-bold text-white">持ち物</span>
             </summary>
             <div class="p-3 space-y-3">
@@ -1160,7 +1160,7 @@ const expPlan = {
                         return `<label class="expp-pool ${have ? 'has' : ''}">
                             <span class="truncate flex items-center gap-1.5">${this.iconHTML('coupon', 'expp-ico-s')}Lv260+</span>
                             <input type="number" min="0" step="100" class="input input-xs font-mono w-20 text-right" value="${have}" onchange="${this.NS}.setPoolCoupon('${world}',this.value)">
-                            <span class="font-mono text-[10px] ${have && u >= have ? 'text-amber-400' : 'text-slate-500'} w-14 text-right">${have ? `${u.toLocaleString()}/${have.toLocaleString()}` : ''}</span>
+                            <span class="font-mono text-[10px] ${have && u >= have ? 'text-warning' : 'text-slate-500'} w-14 text-right">${have ? `${u.toLocaleString()}/${have.toLocaleString()}` : ''}</span>
                         </label>`;
                     })()}</div>
                 </div>
@@ -1185,7 +1185,7 @@ const expPlan = {
                 </div>
                 ${c.on && res ? `<div class="text-right leading-tight">
                     <div class="text-[10px] text-slate-500">期日</div>
-                    <div class="font-bold text-amber-300 font-mono">Lv ${res.endLv ?? '-'} <span class="text-xs text-slate-400">${res.endPct != null ? res.endPct.toFixed(1) + '%' : ''}</span></div>
+                    <div class="font-bold text-white font-mono">Lv ${res.endLv ?? '-'} <span class="text-xs text-slate-400">${res.endPct != null ? res.endPct.toFixed(1) + '%' : ''}</span></div>
                 </div>` : ''}
                 <button class="btn btn-ghost btn-xs btn-square text-slate-500 hover:text-white" title="計画から外す" onclick="${this.NS}.toggleChar('${ch.id}')"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
             </div>`;
@@ -1194,17 +1194,17 @@ const expPlan = {
         const lvOpts = Array.from({ length: 100 }, (_, i) => 200 + i).map(l => `<option value="${l}"${l === lvNow ? ' selected' : ''}>${l}</option>`).join('');
         const tgOpts = Array.from({ length: 300 - Math.max(200, lvNow) }, (_, i) => Math.max(200, lvNow) + 1 + i)
             .map(l => `<option value="${l}"${l === c.target ? ' selected' : ''}>${l}</option>`).join('');
-        // src: 内訳の色（SRC の id）、icon: 左に出す画像
-        const chip = (on, label, onclick, disabled, title, src = 'daily', icon = '') =>
-            `<button type="button" class="expp-chip ${on ? 'on' : ''}" style="--c:${this.srcColor(src)}" ${disabled ? 'disabled' : ''} title="${title || ''}" onclick="${onclick}">${icon ? `<img src="${icon}" class="expp-ico-s" alt="">` : ''}${this.stableText(label)}</button>`;
+        // icon: 左に出す画像。選択中の色は種類に関係なく藍（.expp-chip.on）
+        const chip = (on, label, onclick, disabled, title, icon = '') =>
+            `<button type="button" class="expp-chip ${on ? 'on' : ''}" ${disabled ? 'disabled' : ''} title="${title || ''}" onclick="${onclick}">${icon ? `<img src="${icon}" class="expp-ico-s" alt="">` : ''}${this.stableText(label)}</button>`;
 
         const monpaMax = Math.min(L.monpaPerChar, L.monpaPerWorld - this.monpaUsed(ch.server, ch.id));
         const monpaOpts = Array.from({ length: L.monpaPerChar + 1 }, (_, i) => `<option value="${i}"${i === c.monpa ? ' selected' : ''}${i > monpaMax ? ' disabled' : ''}>${i}</option>`).join('');
         const mpeFull = !c.mpe && this.mpeUsed(ch.server, ch.id) >= L.mpePerWorld;
         // エピダンはボタンで選ぶ。ほかのキャラが選んだダンジョンは押せない（名前を添える）。
-        const epicChips = chip(c.epic === 'none', 'なし', `${this.NS}.set('${ch.id}','epic','none')`, false, '', 'epic') + this.epicDungeons().map(d => {
+        const epicChips = chip(c.epic === 'none', 'なし', `${this.NS}.set('${ch.id}','epic','none')`, false, '') + this.epicDungeons().map(d => {
             const owner = this.epicOwner(d.id, ch.id);
-            return chip(c.epic === d.id, `${d.name}${owner ? ` <span class="font-normal">（${expEsc(owner.name)}）</span>` : ''}`, `${this.NS}.set('${ch.id}','epic','${d.id}')`, !!owner, owner ? `${owner.name} が選んでいます` : `Lv${d.lv}+`, 'epic');
+            return chip(c.epic === d.id, `${d.name}${owner ? ` <span class="font-normal">（${expEsc(owner.name)}）</span>` : ''}`, `${this.NS}.set('${ch.id}','epic','${d.id}')`, !!owner, owner ? `${owner.name} が選んでいます` : `Lv${d.lv}+`);
         }).join('');
         const burnOpts = this.BURNS.map(b => `<option value="${b.id}"${b.id === c.burn ? ' selected' : ''}>${b.label}</option>`).join('');
 
@@ -1214,7 +1214,7 @@ const expPlan = {
             if (!have) return '';
             const max = have - (kind === 'tix' ? this.tixUsed(ch.server, id, ch.id) : this.potUsed(ch.server, id, ch.id));
             const opts = Array.from({ length: have + 1 }, (_, i) => `<option value="${i}"${i === cur ? ' selected' : ''}${i > max ? ' disabled' : ''}>${i}</option>`).join('');
-            return `<label class="expp-cnt ${cur ? 'on' : ''}" style="--c:${this.srcColor(kind === 'tix' ? 'farm' : 'potion')}">${icon ? `<img src="${icon}" class="expp-ico-t" alt="">` : ''}${this.stableText(label)}<select class="select select-xs font-mono w-14" onchange="${this.NS}.${kind === 'tix' ? 'setTix' : 'setPot'}('${ch.id}','${id}',this.value)">${opts}</select></label>`;
+            return `<label class="expp-cnt ${cur ? 'on' : ''}">${icon ? `<img src="${icon}" class="expp-ico-t" alt="">` : ''}${this.stableText(label)}<select class="select select-xs font-mono w-14" onchange="${this.NS}.${kind === 'tix' ? 'setTix' : 'setPot'}('${ch.id}','${id}',this.value)">${opts}</select></label>`;
         };
         const tixItems = this.TIX.map(t => cntSel('tix', t.id, t.label, Number(c.tix[t.id]) || 0, t.icon)).join('');
         const potItems = EXP_POTION_TYPES.map(p => cntSel('pot', p.id, this.potName(p), Number(c.pot[p.id]) || 0)).join('');
@@ -1229,7 +1229,7 @@ const expPlan = {
             vals.push(have);
             if (!vals.includes(cur)) vals.push(cur), vals.sort((a, b) => a - b);
             const opts = vals.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}${v > max ? ' disabled' : ''}>${v.toLocaleString()}</option>`).join('');
-            return `<label class="expp-cnt ${cur ? 'on' : ''}" style="--c:${this.srcColor('coupon')}">${this.stableText('上級EXP交換券')}<select class="select select-xs font-mono w-20" onchange="${this.NS}.setCoupon('${ch.id}',this.value)">${opts}</select></label>`;
+            return `<label class="expp-cnt ${cur ? 'on' : ''}">${this.stableText('上級EXP交換券')}<select class="select select-xs font-mono w-20" onchange="${this.NS}.setCoupon('${ch.id}',this.value)">${opts}</select></label>`;
         })();
         // 放置マップ: 持ち物の時間から 0.5 時間単位で割り当てる（ほかのキャラに割り当てた分は選べない）
         const saunaHave = Number(this.state.sauna) || 0;
@@ -1241,7 +1241,7 @@ const expPlan = {
             const sch = (this._saunaSched && this._saunaSched[ch.id]) || [];
             const first = sch.findIndex(h => h > 0), last = sch.length - 1;
             const when = cur && first >= 0 ? `${expDate.short(expDate.add(this.state.start, first))}${last > first ? `〜${expDate.short(expDate.add(this.state.start, last))}` : ''}` : '';
-            return `<label class="expp-cnt ${cur ? 'on' : ''}" style="--c:${this.srcColor('sauna')}">${this.stableText('VIP サウナ')}<select class="select select-xs font-mono w-16" onchange="${this.NS}.setSauna('${ch.id}',this.value)">${opts}</select></label>
+            return `<label class="expp-cnt ${cur ? 'on' : ''}">${this.stableText('VIP サウナ')}<select class="select select-xs font-mono w-16" onchange="${this.NS}.setSauna('${ch.id}',this.value)">${opts}</select></label>
                 <span class="text-[11px] text-slate-500">時間${when ? `（${when}）` : ''}</span>`;
         })() : '';
         const hunt = this.huntCfg(c);
@@ -1258,8 +1258,8 @@ const expPlan = {
             const regs = expRegionData.filter(r => r.daily > 0 && g.test(r) && !takenDaily.has(r.id));
             const allOn = regs.length && regs.every(r => c.dailyOn.includes(r.id));
             return `<div class="expp-dgrp">
-                <button type="button" class="expp-grp ${allOn ? 'on' : ''}" style="--c:${this.srcColor('daily')}" ${regs.length ? '' : 'disabled'} onclick="${this.NS}.toggleDailyGroup('${ch.id}','${g.id}')">${g.label}</button>
-                <div class="flex flex-wrap items-center gap-1">                ${regs.map(r => chip(c.dailyOn.includes(r.id), this.REGION_SHORT[r.id] || r.name, `${this.NS}.toggleDaily('${ch.id}','${r.id}')`, false, `${r.name} Lv${r.lv}+`, 'daily', this.REGION_ICON[r.id] || '')).join('') || '<span class="text-[11px] text-slate-600">—</span>'}</div>
+                <button type="button" class="expp-grp ${allOn ? 'on' : ''}" ${regs.length ? '' : 'disabled'} onclick="${this.NS}.toggleDailyGroup('${ch.id}','${g.id}')">${g.label}</button>
+                <div class="flex flex-wrap items-center gap-1">                ${regs.map(r => chip(c.dailyOn.includes(r.id), this.REGION_SHORT[r.id] || r.name, `${this.NS}.toggleDaily('${ch.id}','${r.id}')`, false, `${r.name} Lv${r.lv}+`, this.REGION_ICON[r.id] || '')).join('') || '<span class="text-[11px] text-slate-600">—</span>'}</div>
             </div>`;
         }).join('');
 
@@ -1292,8 +1292,8 @@ const expPlan = {
                 </div>
                 ${this.rowLbl('weekly', '毎週')}
                 <div class="flex flex-wrap items-center gap-1.5">
-                    ${chip(c.weekly, 'アーケイン週課', `${this.NS}.toggle('${ch.id}','weekly')`, false, '', 'weekly', this.ICON.weekly.img)}
-                    ${chip(c.mpe, 'モンパエクストリーム', `${this.NS}.toggle('${ch.id}','mpe')`, mpeFull, mpeFull ? `このワールドは週${L.mpePerWorld}キャラまで` : 'Lv260+', 'mpe', this.ICON.mpe.img)}
+                    ${chip(c.weekly, 'アーケイン週課', `${this.NS}.toggle('${ch.id}','weekly')`, false, '', this.ICON.weekly.img)}
+                    ${chip(c.mpe, 'モンパエクストリーム', `${this.NS}.toggle('${ch.id}','mpe')`, mpeFull, mpeFull ? `このワールドは週${L.mpePerWorld}キャラまで` : 'Lv260+', this.ICON.mpe.img)}
                 </div>
                 ${this.rowLbl('epic', 'エピダン')}
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -1334,7 +1334,7 @@ const expPlan = {
                 <td><span class="font-bold" style="color:${this.srcColor(e.kind)}">${expEsc(e.label)}</span> <span class="text-slate-400">×${e.n.toLocaleString()}</span></td>
                 <td class="text-right">${expFmt(e.exp)}</td>
                 <td class="whitespace-nowrap">${this.lvText(e.from)} → ${this.lvText(e.to)}</td>
-                <td class="text-right ${dl >= 1 ? 'text-amber-300 font-bold' : 'text-emerald-400'}">+${dl.toFixed(2)}</td>
+                <td class="text-right ${dl >= 1 ? 'text-white font-bold' : 'text-emerald-400'}">+${dl.toFixed(2)}</td>
             </tr>`;
         }).join('');
         return rows ? `<table class="expp-log"><thead><tr><th>日付</th><th>使ったもの</th><th class="text-right">EXP</th><th>Lv</th><th class="text-right">Lv の増え</th></tr></thead><tbody>${rows}</tbody></table>`
@@ -1347,7 +1347,7 @@ const expPlan = {
             // 計算する前も表の形を見せる
             return `<div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
                 <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                    <i data-lucide="flag" class="w-4 h-4 text-amber-400"></i>
+                    <i data-lucide="flag" class="w-4 h-4 text-indigo-400"></i>
                     <span class="text-sm font-bold text-white">${expDate.short(st.end)} 時点</span>
                 </div>
                 <div class="overflow-x-auto">
@@ -1374,7 +1374,7 @@ const expPlan = {
                 <td class="border-l-[3px] border-l-${col}-400"><div class="font-bold text-white">${expEsc(ch.name)}</div><div class="text-[10px] text-slate-500">${ch.server === 'CHALLENGER' ? 'Challenger' : 'Kronos'}</div>${this.rowNote(ch, r)}
                     ${(r.log || []).length ? `<button class="expp-logbtn ${open ? 'on' : ''}" onclick="${this.NS}.toggleLog('${ch.id}')"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>持ち物 ${used}回</button>` : ''}</td>
                 <td class="font-mono text-slate-300">Lv ${r.startLv}<div class="text-[10px] text-slate-500">${pct(r.startPct)}</div></td>
-                <td class="font-mono"><span class="text-amber-300 font-bold text-base">Lv ${r.endLv ?? '-'}</span><div class="text-[10px] text-slate-400">${pct(r.endPct)}${gained != null ? ` <span class="text-emerald-400">+${gained.toFixed(2)}</span>` : ''}</div></td>
+                <td class="font-mono"><span class="text-white font-bold text-base">Lv ${r.endLv ?? '-'}</span><div class="text-[10px] text-slate-400">${pct(r.endPct)}${gained != null ? ` <span class="text-emerald-400">+${gained.toFixed(2)}</span>` : ''}</div></td>
                 <td class="font-mono">${r.target ? `Lv ${r.target}<div class="text-[10px] ${r.reach && r.reach <= st.end ? 'text-emerald-400' : 'text-slate-400'}">${r.reach ? expDate.short(r.reach) : '10年以上'}</div>` : '<span class="text-slate-600">-</span>'}</td>
                 <td class="w-[34%]"><div class="expp-src">${bar}</div><div class="text-[10px] text-slate-500 mt-0.5 font-mono">${expFmt(total)} EXP</div></td>
             </tr>${open ? `<tr class="expp-logrow"><td colspan="5" class="border-l-[3px] border-l-${col}-400">${this.logHTML(r.log)}</td></tr>` : ''}`;
@@ -1383,7 +1383,7 @@ const expPlan = {
         return `
         <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
             <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                <i data-lucide="flag" class="w-4 h-4 text-amber-400"></i>
+                <i data-lucide="flag" class="w-4 h-4 text-indigo-400"></i>
                 <span class="text-sm font-bold text-white">${expDate.short(st.end)} 時点</span>
                 <div class="flex-1"></div>
                 <div class="flex flex-wrap gap-2 text-[10px] text-slate-400">${legend}</div>
@@ -1408,7 +1408,8 @@ const expPlan = {
         const cv = document.getElementById(`${this.ID}-chart`);
         if (this.chart) { this.chart.destroy(); this.chart = null; }
         if (!cv || typeof Chart === 'undefined') return;
-        const palette = ['#818cf8', '#34d399', '#fbbf24', '#f472b6', '#22d3ee', '#c084fc', '#f87171', '#a3e635', '#fb923c', '#94a3b8'];
+        // キャラの線はカテゴリ色。canvas は CSS 変数を直接読めないので mmColor で値にする
+        const palette = ['indigo', 'green', 'gold', 'pink', 'cyan', 'purple', 'red', 'lime', 'orange', 'gray'].map(n => mmColor(`cat-${n}`));
         const list = this.planChars().filter(ch => results.get(ch.id));
         // 横軸は開始日〜期日。途中から始まる（後を継ぐ）・途中で止まる（クアナに移す）キャラは、その日だけ線を引く
         const labels = [];
@@ -1429,7 +1430,7 @@ const expPlan = {
                 responsive: true, maintainAspectRatio: false, animation: false,
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
-                    legend: { labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } },
+                    legend: { labels: { color: mmColor('tx-body'), boxWidth: 10, font: { size: 11 } } },
                     tooltip: { callbacks: {
                         label: ctx => `${ctx.dataset.label}: Lv ${Math.floor(ctx.parsed.y)} ${((ctx.parsed.y % 1) * 100).toFixed(1)}%`,
                         // その日に使った持ち物
@@ -1441,8 +1442,8 @@ const expPlan = {
                     } },
                 },
                 scales: {
-                    x: { ticks: { color: '#64748b', maxTicksLimit: 10, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
-                    y: { ticks: { color: '#94a3b8', precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                    x: { ticks: { color: mmColor('tx-faint'), maxTicksLimit: 10, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                    y: { ticks: { color: mmColor('tx-sub'), precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
                 },
             },
         });

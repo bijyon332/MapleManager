@@ -101,46 +101,46 @@ function createLiberationCalc(cfg) {
             <style>
                 .lc-wrapper { max-width: 1280px; }
                 .lc-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-                .lc-header h1 { font-size: 18px; font-weight: 700; color: #fff; margin: 0; white-space: nowrap; }
-                .lc-header p { color: #8b98ad; font-size: 11.5px; margin: 0; }
+                .lc-header h1 { font-size: 18px; font-weight: 700; color: var(--mm-tx-strong); margin: 0; white-space: nowrap; }
+                .lc-header p { color: var(--mm-tx-sub); font-size: 11.5px; margin: 0; }
                 .lc-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; align-items: start; }
                 @media (max-width: 1000px) { .lc-cols { grid-template-columns: 1fr; } }
                 .lc-card { background: var(--color-base-100); border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); border-radius: var(--radius-box); padding: 8px 10px; margin-bottom: 8px; }
                                 .lc-sec-label {
-                    font-size: 11px; font-weight: 600; color: #8b98ad; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
+                    font-size: 11px; font-weight: 600; color: var(--mm-tx-sub); margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
                 }
                 .lc-sec-label::after { content: ''; flex: 1; height: 1px; background: color-mix(in oklab, var(--color-base-content) 10%, transparent); }
                 .lc-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px 10px; }
                 .lc-field { display: flex; flex-direction: column; gap: 2px; }
-                .lc-field label { font-size: 10.5px; color: #8b98ad; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .lc-field label { font-size: 10.5px; color: var(--mm-tx-sub); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
                 .lc-field.lc-wide { grid-column: span 2; }
                 .lc-input { width: 100%; }
                 .lc-input::-webkit-calendar-picker-indicator { filter: invert(0.8); }
-                .lc-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #e2e8f0; cursor: pointer; margin-bottom: 2px; }
+                .lc-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mm-tx); cursor: pointer; margin-bottom: 2px; }
                                 .lc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
                 .lc-table th {
-                    color: #64748b; font-weight: 600; font-size: 11px;
+                    color: var(--mm-tx-faint); font-weight: 600; font-size: 11px;
                     padding: 4px 8px; text-align: left; border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent); white-space: nowrap;
                 }
                 .lc-table td { padding: 2px 8px; height: 32px; border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); vertical-align: middle; }
-                                .lc-boss-name { font-weight: 700; color: #f5a623; white-space: nowrap; }
-                .lc-monthly-tag { margin-left: 5px; font-size: 9px; background: #3a2d5c; color: #c9a8ff; padding: 0 4px; border-radius: var(--radius-selector); }
+                                .lc-boss-name { font-weight: 700; color: var(--mm-tx-strong); white-space: nowrap; }
+                .lc-monthly-tag { margin-left: 5px; font-size: 9px; background: color-mix(in srgb, var(--mm-month) 16%, transparent); color: var(--mm-month); padding: 0 4px; border-radius: var(--radius-selector); }
                 .lc-diff-sel { width: 100%; min-width: 90px; }
                 .lc-party-inp { width: 48px; text-align: center; font-family: "IBM Plex Mono", ui-monospace, monospace; }
                 .lc-center { text-align: center; }
-                                .lc-num { text-align: right; font-weight: 700; color: #f5a623; font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+                                .lc-num { text-align: right; font-weight: 700; color: var(--mm-tx-strong); font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
                 .lc-result-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13px; align-items: baseline; }
-                .lc-result-label { color: #8b98ad; font-size: 11px; }
-                .lc-result-val { font-weight: 700; color: #e2e8f0; font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-                .lc-result-val.big { font-size: 20px; line-height: 1.2; color: #a5b4fc; }
-                .lc-note { font-size: 10.5px; color: #64748b; margin-top: 6px; line-height: 1.5; }
+                .lc-result-label { color: var(--mm-tx-sub); font-size: 11px; }
+                .lc-result-val { font-weight: 700; color: var(--mm-tx); font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+                .lc-result-val.big { font-size: 20px; line-height: 1.2; color: var(--mm-accent-soft); }
+                .lc-note { font-size: 10.5px; color: var(--mm-tx-faint); margin-top: 6px; line-height: 1.5; }
                 .lc-table th.lc-num-h { text-align: right; }
                 .lc-stage-table { margin-top: 10px; }
                 .lc-stage-table td { height: 28px; }
-                .lc-num.lc-plain { color: #cbd5e1; font-weight: 500; }
+                .lc-num.lc-plain { color: var(--mm-tx-body); font-weight: 500; }
                 .lc-stage-date { white-space: nowrap; }
-                .lc-stage-table tr.done td { color: #64748b; }
-                .lc-stage-table tr.cur td:first-child { color: #a5b4fc; font-weight: 700; }
+                .lc-stage-table tr.done td { color: var(--mm-tx-faint); }
+                .lc-stage-table tr.cur td:first-child { color: var(--mm-accent-soft); font-weight: 700; }
             </style>
             <div class="lc-wrapper">
                 <div class="lc-header">

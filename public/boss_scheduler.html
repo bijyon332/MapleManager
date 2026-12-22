@@ -6,19 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Boss Scheduler - BijyonTools</title>
     <!-- 本体（index.html）と同じ Tailwind 4 + daisyUI 5。版も揃える。
-         テーマ maple の値は boss_scheduler.css の先頭にある（style.css と同じ値）。
+         テーマ maple と色のトークンは本体の style.css をそのまま読む（legacy レイヤーなので、レイヤーの外の boss_scheduler.css が勝つ）。
          boss_scheduler.css はレイヤーの外なので daisyUI の部品より強い。
          btn は daisyUI のものをそのまま使い、ここ独自の部品（PTカードなど）は boss_scheduler.css で描く。 -->
-    <style>@layer theme, base, daisyui, components, utilities;</style>
+    <style>@layer theme, base, daisyui, components, legacy, utilities;</style>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5.7.47/daisyui.css" rel="stylesheet" type="text/css">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style type="text/tailwindcss">
         @theme {
-            --color-base-100: #0f172a; --color-base-200: #0b1222; --color-base-300: #020617; --color-base-content: #e2e8f0;
-            --color-primary: #6366f1; --color-primary-content: #ffffff; --color-secondary: #a78bfa; --color-secondary-content: #1e1b4b;
-            --color-error: #f87171; --color-error-content: #450a0a;
-            --color-slate-950: #020617;
+            /* 値は style.css のトークンを参照（ここに色を書かない） */
+            --color-base-100: var(--mm-face); --color-base-200: var(--mm-inset); --color-base-300: var(--mm-bg); --color-base-content: var(--mm-tx);
+            --color-primary: var(--mm-accent); --color-primary-content: var(--mm-tx-strong); --color-secondary: var(--mm-cat-violet); --color-secondary-content: var(--mm-accent-bg);
+            --color-error: var(--mm-danger); --color-error-content: #450a0a;
+            --color-slate-950: var(--mm-bg);
             --font-sans: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
             --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
         }
@@ -27,7 +28,9 @@
         }
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="boss_scheduler.css">
+    <script src="colors.js" defer></script>
     <script src="class_data.js" defer></script>
     <script src="boss_master.js" defer></script>
     <script src="boss_data.js" defer></script>

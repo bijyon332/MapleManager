@@ -58,11 +58,10 @@ const ranks = {
     pickedRegion: 'na',  // for the import form
     chart: null,
 
-    PALETTE: [
-        '#6366f1', '#22d3ee', '#f59e0b', '#10b981', '#f43f5e',
-        '#a855f7', '#84cc16', '#fb923c', '#0ea5e9', '#ec4899',
-        '#14b8a6', '#eab308'
-    ],
+    // キャラの線の色。カテゴリ色（低彩度）から取る。canvas でも使うので mmColor で値にする
+    get PALETTE() {
+        return ['indigo', 'cyan', 'gold', 'green', 'red', 'purple', 'lime', 'orange', 'sky', 'pink', 'teal', 'magenta'].map(n => mmColor(`cat-${n}`));
+    },
 
     init() {
         if (this.initialized) return;
@@ -912,7 +911,7 @@ const ranks = {
     // group: buckets columns that share a meaning so each gets its own tint.
     //   avg   = 実績(昨日/n日平均)  · sky
     //   pred  = +nLv 予測           · violet
-    //   reach = 到達予想ランキング   · amber
+    //   reach = 到達予想ランキング   · gold
     BOARD_COLUMNS: [
         { key: 'char',      label: 'キャラ',        align: 'left',   group: null },
         { key: 'yesterday', label: '昨日の獲得EXP', align: 'right',  group: 'avg' },
@@ -930,9 +929,9 @@ const ranks = {
     ],
 
     GROUP_BG: {
-        avg:   { head: 'bg-sky-500/10',    cell: 'bg-sky-500/5' },
-        pred:  { head: 'bg-violet-500/10', cell: 'bg-violet-500/5' },
-        reach: { head: 'bg-amber-500/10',  cell: 'bg-amber-500/5' }
+        avg:   { head: 'bg-cat-sky/10',    cell: 'bg-cat-sky/5' },
+        pred:  { head: 'bg-cat-violet/10', cell: 'bg-cat-violet/5' },
+        reach: { head: 'bg-cat-gold/10',  cell: 'bg-cat-gold/5' }
     },
     ACTIVE_BG: { head: 'bg-indigo-500/25', cell: 'bg-indigo-500/10' },
 
@@ -1106,7 +1105,7 @@ const ranks = {
         const pct = (s.expPct != null) ? Math.max(0, Math.min(100, s.expPct)) : null;
         const lvTxt = s.level != null
             ? `<span class="font-bold text-white font-mono">Lv.${s.level}</span>${s.expPct != null ? ` <span class="font-bold text-indigo-300 font-mono">${s.expPct.toFixed(2)}%</span>` : ''}`
-            : '<span class="font-bold text-amber-400">データなし</span>';
+            : '<span class="font-bold text-warning">データなし</span>';
         const sub = [info.job, info.world].filter(Boolean).join(' · ');
         const bar = pct != null ? `<progress class="progress progress-primary h-1 w-full block mt-1" value="${pct.toFixed(2)}" max="100"></progress>` : '';
 
@@ -1142,7 +1141,7 @@ const ranks = {
     _reachInner(eta, rank) {
         if (!eta) return '<span class="text-base-content/30">—</span>';
         if (eta.reached) return '<span class="text-xs font-bold text-base-content/40">到達済</span>';
-        return `<div class="text-base font-black text-amber-300 whitespace-nowrap leading-tight">${rank != null ? rank + '位' : '—'}</div>
+        return `<div class="text-base font-black text-white whitespace-nowrap leading-tight">${rank != null ? rank + '位' : '—'}</div>
                 <div class="text-[11px] text-base-content/50 whitespace-nowrap">${this._fmtDate(eta.date)} · ${eta.days}日後</div>`;
     },
 
@@ -1253,8 +1252,8 @@ const ranks = {
                 datasets: [{
                     label: (c.charInfo && c.charInfo.name) || '',
                     data,
-                    borderColor: '#6366f1',
-                    backgroundColor: isExp ? '#3b82f6' : '#6366f122',
+                    borderColor: mmColor('accent'),
+                    backgroundColor: isExp ? mmColor('accent') : mmColor('accent') + '22',
                     borderWidth: 2,
                     pointRadius: 2,
                     pointHoverRadius: 4,
@@ -1281,11 +1280,11 @@ const ranks = {
                     }
                 },
                 scales: {
-                    x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                    x: { ticks: { color: mmColor('tx-sub'), font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
                     y: {
                         beginAtZero: isExp,
                         ticks: {
-                            color: '#94a3b8', font: { size: 10 },
+                            color: mmColor('tx-sub'), font: { size: 10 },
                             callback: v => {
                                 if (isExp) return fmtExp(v);
                                 const lv = Math.floor(v);
@@ -1347,7 +1346,7 @@ const ranks = {
             return `
                 <button type="button" data-key="${this._escape(key)}"
                         class="ranks-trend-item w-full flex items-center gap-2 border px-2 py-1 transition-colors text-left ${selected ? 'bg-indigo-500/10 border-indigo-500/50' : 'bg-base-200 border-base-content/10 hover:border-base-content/30 opacity-60 hover:opacity-100'}">
-                    <span class="w-1 self-stretch shrink-0" style="background:${selected ? color : '#475569'}"></span>
+                    <span class="w-1 self-stretch shrink-0" style="background:${selected ? color : 'var(--mm-tx-off)'}"></span>
                     ${img}
                     <div class="flex-1 min-w-0">
                         <div class="text-xs font-bold text-white truncate">${this._escape(r.name)}
@@ -1370,7 +1369,7 @@ const ranks = {
         if (!el) return;
         if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
         el.classList.remove('hidden');
-        const palette = { warn: 'text-amber-400', err: 'text-rose-400', ok: 'text-emerald-400', info: 'text-slate-400' };
+        const palette = { warn: 'text-warning', err: 'text-rose-400', ok: 'text-emerald-400', info: 'text-slate-400' };
         el.className = `text-[11px] font-medium ${palette[kind] || palette.info}`;
         el.textContent = text;
     },
@@ -1501,7 +1500,7 @@ const ranks = {
                 maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
-                    legend: { position: 'top', labels: { color: '#cbd5e1', font: { size: 11, weight: 'bold' } } },
+                    legend: { position: 'top', labels: { color: mmColor('tx-body'), font: { size: 11, weight: 'bold' } } },
                     tooltip: {
                         callbacks: {
                             label: (ctx) => {
@@ -1518,11 +1517,11 @@ const ranks = {
                     }
                 },
                 scales: {
-                    x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                    x: { ticks: { color: mmColor('tx-sub'), font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
                     y: {
                         beginAtZero: isExp,
                         ticks: {
-                            color: '#94a3b8', font: { size: 10 },
+                            color: mmColor('tx-sub'), font: { size: 10 },
                             callback: (v) => {
                                 if (isExp) return fmtExp(v);
                                 if (this.yMode === 'delta') return `+${Number(v).toFixed(2)}`;

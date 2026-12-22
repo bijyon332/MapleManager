@@ -32,7 +32,7 @@ const partyScouter = (() => {
     // 並びは Scouter のボスカット表と同じ（ユピテル〜セレン→スウ→暗黒の魔法使い、ほかは編集画面の順）。
     const ORDER = ['Jupiter', 'Baldrix', 'Bellona', 'Malefic Star', 'Limbo', 'First Adversary', 'Kaling', 'Kalos the Guardian',
         'Chosen Seren', 'Lotus', 'Black Mage'];
-    const DIFF_COLOR = { easy: '#9ca3af', normal: '#22d3ee', hard: '#f87171', chaos: '#ca8a04', extreme: '#ef4444' };
+    const DIFF_COLOR = Object.fromEntries(['easy', 'normal', 'hard', 'chaos', 'extreme'].map((d) => [d, `var(--mm-diff-${d})`]));
 
     let rootEl = null;
     let state = { boss: 'seren', diff: 'Hard', sec: '', level: '', arcane: '', sacred: '' };
@@ -188,7 +188,7 @@ const partyScouter = (() => {
             const tip = `${c.d}: 3人で約 ${fmtTime(c.t)}${c.ref ? '（入力したボス）' : ''}${c.party ? `（パーティ前提のボス。最大${c.limitN}人）` : ''}${c.est ? '（GMS の値が無いので推測値）' : ''}`;
             return `<td class="sc-bc ${k} ${c.ref ? 'ps-ref' : ''}" data-ps="pick" data-boss="${esc(c.n)}" data-diff="${esc(c.d)}" title="${esc(c.lv ? `${c.d}: Lv が足りません` : tip)}">
                 <div class="sc-bc-in">
-                    <span class="sc-bc-ic"><img src="${ICON}${esc(c.d.toLowerCase())}_${esc(c.n)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${c.party ? '<i>PT</i>' : ''}${c.est ? '<i class="sc-bc-est">推測</i>' : ''}<small style="color:${DIFF_COLOR[c.d.toLowerCase()] || '#cbd5e1'}">${esc(c.d)}</small></span>
+                    <span class="sc-bc-ic"><img src="${ICON}${esc(c.d.toLowerCase())}_${esc(c.n)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${c.party ? '<i>PT</i>' : ''}${c.est ? '<i class="sc-bc-est">推測</i>' : ''}<small style="color:${DIFF_COLOR[c.d.toLowerCase()] || 'var(--mm-tx-body)'}">${esc(c.d)}</small></span>
                     <span class="sc-bc-t"><b>${c.lv ? '—' : fmtTime(c.t)}</b>${c.lv ? '<em>Lv不足</em>' : over ? '<em>時間切れ</em>' : c.ref ? '<em>入力</em>' : ''}</span>
                 </div>
                 <span class="sc-bc-bar"><span style="width:${bar.toFixed(1)}%"></span></span>

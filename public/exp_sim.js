@@ -414,7 +414,7 @@ const expSim = {
         const endCard = endD && endDateLv ? `
         <div class="exp-stat-card">
             <div class="exp-stat-lbl">期日の Lv</div>
-            <div class="exp-stat-val text-amber-400">Lv.${endDateLv}</div>
+            <div class="exp-stat-val text-white">Lv.${endDateLv}</div>
             <div class="exp-stat-sub">${endDatePct}% | ${fmt(endD)}</div>
         </div>` : '';
 
