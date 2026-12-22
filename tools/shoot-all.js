@@ -30,6 +30,21 @@ const planner = { config: { activeServer: 'KRONOS' }, memo: '', resetCheckedAt: 
   ch('c5', 'BijyonCorsair', 'Corsair', 276, 'KRONOS', 'EXPLORER_Corsair', 'SUB', 7),
   ch('c6', 'BijyonBM', 'Bowmaster', 245, 'KRONOS', 'EXPLORER_BowMaster', 'SUB', 2),
 ] };
+// 値の入った画面を作る式。Party Builder と Community Members は共有データなので、保存を止めてから入れる（/api も 403 にしてある）。
+const FILL_RANKS = `(() => { const mk = (n, l, b) => { const labels = [], values = [], expDaily = [];
+  for (let i = 39; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); labels.push((d.getUTCMonth() + 1) + '/' + d.getUTCDate()); values.push(l + (39 - i) * b); expDaily.push(1e12 * (1 + (i % 5) / 3)); }
+  return { labels, values, expDaily, charInfo: { name: n, level: Math.floor(l + 39 * b), expPct: 42.1, job: 'Hero', world: 'Kronos' }, importedAt: Date.now() }; };
+  if (!ranks.roster.length) [['Alpha', 280, .05], ['Beta', 270, .1], ['Gamma', 285, .02]].forEach(([n, l, b]) => { ranks.roster.push({ name: n, region: 'na' }); ranks.cache['na:' + n.toLowerCase()] = mk(n, l, b); });
+  ranks.renderAll(); })();`;
+const FILL_COMMUNITY = `(() => { const ch = (name, level, job, guild, isMain) => ({ id: 'c' + name, name, level, job, guild, imgURL: '', isMain, updatedAt: '2026-12-20T00:00:00Z' });
+  community.save = () => {};
+  community.state.members = [
+    { id: 'm1', discordName: 'd1', displayName: 'テスト1', colorIdx: 0, isActive: true, characters: [ch('Alpha', 287, 'Hero', 'Yoglet', true), ch('Beta', 265, 'Bishop', '', false)] },
+    { id: 'm2', discordName: 'd2', displayName: 'テスト2', colorIdx: 2, isActive: true, characters: [ch('Gamma', 0, '', 'Yoglet', true)] }];
+  community.render(); })();`;
+// Party Builder は自前の「テストデータ」ボタンで入れる（iframe の中）
+const FILL_SCHEDULER = `var pb = [...document.querySelectorAll('iframe')].find((f) => /boss_scheduler/.test(f.src)).contentDocument;
+  if (!pb.querySelector('.member-card')) { pb.querySelector('#btn-data').click(); pb.querySelector('#btn-sample').click(); pb.querySelector('#confirm-ok').click(); pb.querySelector('[data-close-data]').click(); }`;
 // [ファイル名, アプリ, 開いたあとに実行する式]
 const SHOTS = [
   ['01-updates', 'updates', ''],
@@ -76,6 +91,21 @@ const SHOTS = [
   ['16-community-list', 'community', "community.setTab('list')"],
   ['16-community-guild', 'community', "community.setTab('guild')"],
   ['16-community-todo', 'community', "community.setTab('todo')"],
+  // DEV
+  ['17-cost', 'cost', ''],
+  ['17-liberation', 'liberation', ''],
+  ['17-jobart', 'jobart', ''],
+  // ここから下は、値の入った画面と小窓（仮のデータ。保存は止めてある）
+  ['20-ranks-filled', 'ranks', FILL_RANKS],
+  ['20-ranks-trend-filled', 'ranks', `${FILL_RANKS} document.querySelector('.ranks-tab-btn[data-tab=trend]').click(); ranks.toggleSelect('na:beta');`],
+  ['20-ranks-detail', 'ranks', `${FILL_RANKS} ranks.openDetail('na:alpha');`],
+  ['21-community-filled', 'community', `${FILL_COMMUNITY} community.setTab('roster');`],
+  ['21-community-list-filled', 'community', `${FILL_COMMUNITY} community.setTab('list');`],
+  ['21-community-confirm', 'community', `${FILL_COMMUNITY} community.setTab('roster'); document.querySelector('[data-cm=del-char]').click();`],
+  ['22-scheduler-members-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('members');`],
+  ['22-scheduler-builder-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('builder');`],
+  ['22-scheduler-dashboard-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('dashboard');`],
+  ['22-scheduler-member-detail', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('members'); pb.querySelector('.member-card').click();`],
 ];
 (async () => {
   const browser = await chromium.launch();
@@ -92,6 +122,7 @@ const SHOTS = [
   for (const [file, appName, js] of SHOTS) {
     if (only && !only.test(file)) continue;
     try {
+      await page.evaluate(() => document.querySelectorAll('.mm-toast').forEach(t => t.remove()));  // 前の画面の知らせを写さない
       await page.evaluate(a => app.switchApp(a), appName); await page.waitForTimeout(1500);
       if (js) { await page.evaluate(js); await page.waitForTimeout(1000); }
       await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('main, [id^=view-], .overflow-auto, .overflow-y-auto').forEach(e => e.scrollTop = 0); });
