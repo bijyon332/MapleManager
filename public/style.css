@@ -1281,6 +1281,10 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 .mm-chip.is-tile > .input { margin-left: auto; height: 24px; padding: 0 4px; flex-shrink: 0; }
 /* Scouter の読み取り手順: 済んだ段階は緑のチェック（完了の緑） */
 .mm-seg > button svg.sc-done { color: var(--mm-ok); }
+/* 絵や2行の文字が入った札・行から1つ選ぶとき。形は各アプリで決め、選択中の色だけ同じにする */
+.mm-pick { border: 1px solid var(--mm-line-strong); border-radius: var(--radius-field); color: var(--mm-tx-sub); cursor: pointer; transition: background .12s, border-color .12s; }
+.mm-pick:hover { background: color-mix(in srgb, var(--mm-tx) 5%, transparent); color: var(--mm-tx-strong); }
+.mm-pick[aria-pressed="true"] { background: var(--mm-sel-bg); border-color: var(--mm-sel-line); color: var(--mm-tx-strong); font-weight: 700; }
 .mm-dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 2px; background: var(--c); }
 
 /* EXP Simulator: キャラを選ぶ札（2行）と、デイリーの区分をまとめて入れるボタン（枠なし。チェックだけ） */
