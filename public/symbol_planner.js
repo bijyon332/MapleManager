@@ -327,7 +327,7 @@ const symbolPlanner = (() => {
         const lvField = isChar
             ? `<span class="sp-stat-v"><b class="text-white">Lv ${p.charLv || '?'}</b></span>`
             : `<span class="sp-stat-v"><label class="input input-sm w-24 font-mono"><span class="text-base-content/40">Lv</span><input type="number" min="0" max="300" value="${int(e.charLv, 0, 300)}" onchange="symbolPlanner.setEntry('charLv', this.value)"></label></span>`;
-        const toggle = (key, on, label, title) => `<label class="sp-check ${on ? 'on' : ''}" title="${esc(title)}"><input type="checkbox" class="checkbox checkbox-xs checkbox-primary" ${on ? 'checked' : ''} onchange="symbolPlanner.setDone('${key}', this.checked)"><span>${label}</span></label>`;
+        const toggle = (key, on, label, title) => `<button type="button" class="mm-chip" aria-pressed="${on}" title="${esc(title)}" onclick="symbolPlanner.setDone('${key}', ${!on})">${label}</button>`;
         const dayDone = e.doneDay === e.asOf;
         const weekDone = e.doneWeek === D.week(e.asOf);
 
@@ -372,7 +372,7 @@ const symbolPlanner = (() => {
                 const daysTo = r.maxOn ? D.diff(today, r.maxOn) : null;
                 const lock = !r.reach;
                 const amt = (key, on, val, title) => `<span class="sp-amt">
-                    <input type="checkbox" class="toggle toggle-xs" style="--c:${g.color}" ${on ? 'checked' : ''} ${lock ? 'disabled' : ''} onchange="symbolPlanner.setSym('${s.id}','${key}',this.checked)" title="${title}">
+                    <input type="checkbox" class="checkbox checkbox-xs" ${on ? 'checked' : ''} ${lock ? 'disabled' : ''} onchange="symbolPlanner.setSym('${s.id}','${key}',this.checked)" title="${title}">
                     <label class="input input-xs w-[4.5rem] font-mono ${on && !lock ? '' : 'opacity-40'}"><input type="number" min="0" value="${num(val)}" ${lock ? 'disabled' : ''} onchange="symbolPlanner.setSym('${s.id}','${key}Amt',this.value)"></label></span>`;
                 return `
                 <tr class="${lock ? 'sp-lock' : ''} ${maxed ? 'sp-max' : ''}">
@@ -551,7 +551,13 @@ const symbolPlanner = (() => {
         events.push({ id: 'e' + Date.now(), target: 'arc', amount: 20, mode: 'day', start: t, end: D.add(t, 6), memo: '' });
         saveEvents(); changedEvents();
     }
-    function removeEvent(eid) { events = events.filter((x) => x.id !== eid); saveEvents(); changedEvents(); }
+    function removeEvent(eid) {
+        const at = events.findIndex((x) => x.id === eid);
+        if (at < 0) return;
+        const [gone] = events.splice(at, 1);
+        saveEvents(); changedEvents();
+        mmUI.toast(`${gone.memo || 'イベント'} を消しました`, { undo: () => { events.splice(Math.min(at, events.length), 0, gone); saveEvents(); changedEvents(); } });
+    }
     function setEvent(eid, field, value) {
         const ev = events.find((x) => x.id === eid);
         if (!ev) return;
@@ -616,7 +622,7 @@ const symbolPlanner = (() => {
         const got = parseImport(src);
         if (!got) { flash('読み込めませんでした。書き出した文字をそのまま貼ってください'); return; }
         if (!got.length) { flash('読み込めるイベントがありませんでした'); return; }
-        if (replace && events.length && !confirm(`今の一覧（${events.length}件）を消して、${got.length}件に入れ替えます。よろしいですか？`)) return;
+        const prev = [...events];
         const sig = (x) => [x.target, num(x.amount), x.mode, x.start, x.end || ''].join('|');
         const have = new Set(replace ? [] : events.map(sig));
         const base = replace ? [] : events;
@@ -631,7 +637,9 @@ const symbolPlanner = (() => {
         saveEvents();
         importOpen = false;
         const skipped = got.length - added;
-        flash(replace ? `${added}件に入れ替えました` : `${added}件を追加しました${skipped ? `（同じもの${skipped}件は飛ばしました）` : ''}`);
+        // 入れ替えは前の一覧が消えるので、数秒のあいだ戻せるようにする
+        if (replace) { flash(''); mmUI.toast(`${added}件に入れ替えました`, { undo: () => { events = prev; saveEvents(); changedEvents(); } }); }
+        else flash(`${added}件を追加しました${skipped ? `（同じもの${skipped}件は飛ばしました）` : ''}`);
     }
     function flash(m, keepText) {
         msg = m;
@@ -667,9 +675,9 @@ const symbolPlanner = (() => {
             <tr class="${live ? 'spe-live' : ''}">
                 <td><select class="select select-sm w-48" onchange="symbolPlanner.setEvent('${ev.id}','target',this.value)">${groupOpt(ev.target)}</select></td>
                 <td><label class="input input-sm w-28 font-mono"><span class="text-base-content/40">+</span><input type="number" min="0" value="${num(ev.amount)}" onchange="symbolPlanner.setEvent('${ev.id}','amount',this.value)"><span class="text-base-content/40">個</span></label></td>
-                <td class="min-w-[160px] whitespace-nowrap"><div class="join">
-                    <button class="btn btn-sm join-item w-[4.5rem] ${!once ? 'btn-primary' : ''}" onclick="symbolPlanner.setEvent('${ev.id}','mode','day')">1日ごと</button>
-                    <button class="btn btn-sm join-item w-[4.5rem] ${once ? 'btn-primary' : ''}" onclick="symbolPlanner.setEvent('${ev.id}','mode','once')">1回</button>
+                <td class="min-w-[160px] whitespace-nowrap"><div class="mm-seg">
+                    <button aria-pressed="${!once}" onclick="symbolPlanner.setEvent('${ev.id}','mode','day')">1日ごと</button>
+                    <button aria-pressed="${once}" onclick="symbolPlanner.setEvent('${ev.id}','mode','once')">1回</button>
                 </div></td>
                 <td><input type="date" class="input input-sm w-36 font-mono" value="${esc(ev.start || '')}" onchange="symbolPlanner.setEvent('${ev.id}','start',this.value)"></td>
                 <td>${once ? '<span class="text-base-content/30 text-xs px-2">開始日に1回</span>' : `<input type="date" class="input input-sm w-36 font-mono" value="${esc(ev.end || '')}" onchange="symbolPlanner.setEvent('${ev.id}','end',this.value)">`}</td>
@@ -691,7 +699,7 @@ const symbolPlanner = (() => {
                     <span id="spe-msg" class="text-[11px] text-emerald-400">${esc(msg)}</span>
                     <button class="btn btn-xs gap-1" onclick="symbolPlanner.copyExport()" title="一覧を文字にしてコピーします。Discord などに貼って共有できます"><i data-lucide="copy" class="w-3 h-3"></i>共有用にコピー</button>
                     <button class="btn btn-xs btn-square" onclick="symbolPlanner.downloadExport()" title="JSON ファイルで保存"><i data-lucide="download" class="w-3 h-3"></i></button>
-                    <button class="btn btn-xs gap-1 ${importOpen ? 'btn-primary' : ''}" onclick="symbolPlanner.toggleImport()"><i data-lucide="clipboard-paste" class="w-3 h-3"></i>読み込み</button>
+                    <button class="btn btn-xs gap-1" aria-expanded="${importOpen}" onclick="symbolPlanner.toggleImport()"><i data-lucide="clipboard-paste" class="w-3 h-3"></i>読み込み</button>
                 </div>
                 ${importOpen ? `
                 <div class="p-3 border-b border-base-content/10 bg-base-200/50 space-y-2">
@@ -707,7 +715,7 @@ const symbolPlanner = (() => {
                 <div class="overflow-x-auto">
                     <table class="table table-sm expb-table">
                         <thead><tr><th>対象</th><th>量</th><th>受け取り方</th><th>開始</th><th>終了</th><th>メモ</th><th>期間</th><th class="text-right">合計</th><th></th></tr></thead>
-                        <tbody>${rows.map(rowHTML).join('') || '<tr><td colspan="9" class="text-center text-base-content/40 py-6">まだありません</td></tr>'}</tbody>
+                        <tbody>${rows.map(rowHTML).join('') || `<tr class="mm-ghost-row">${'<td>—</td>'.repeat(9)}</tr>`.repeat(3)}</tbody>
                     </table>
                 </div>
                 <div class="p-2 border-t border-base-content/10">

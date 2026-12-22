@@ -1085,8 +1085,6 @@ i.expp-ico, svg.expp-ico { width: 15px; height: 15px; margin: 0 1.5px; }
 .sp-stat-l { font-size: var(--mm-fs-xs); font-weight: 700; color: var(--mm-tx-faint); white-space: nowrap; }
 .sp-stat-v { display: flex; align-items: center; gap: 6px; min-height: 32px; font-size: var(--mm-fs-lg); font-family: "IBM Plex Mono", monospace; }
 .sp-stat-v .text-xs { font-family: inherit; }
-.sp-check { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--radius-field); border: 1px solid color-mix(in srgb, var(--mm-tx-strong) 10%, transparent); font: 500 12px system-ui, sans-serif; color: var(--mm-tx-sub); cursor: pointer; white-space: nowrap; }
-.sp-check.on { color: var(--mm-tx); border-color: color-mix(in srgb, var(--mm-accent) 60%, transparent); background: color-mix(in srgb, var(--mm-accent) 12%, transparent); }
 .sp-table td { vertical-align: middle; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .sp-table th { padding-left: 8px; padding-right: 8px; }
 .sp-table tr > :first-child { padding-left: 12px; }
@@ -1101,8 +1099,6 @@ i.expp-ico, svg.expp-ico { width: 15px; height: 15px; margin: 0 1.5px; }
 .sp-name em { font-style: normal; color: var(--mm-danger); margin-left: 6px; font-family: system-ui, sans-serif; }
 .sp-ico { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
 .sp-amt { display: inline-flex; align-items: center; gap: 6px; }
-/* オンは種類に関係なく藍（種類の色は見出しの四角とバーが持つ） */
-.sp-amt .toggle:checked { --input-color: var(--mm-accent); color: var(--mm-accent); border-color: var(--mm-accent); }
 .sp-bar { display: inline-block; vertical-align: middle; width: 64px; height: 6px; border-radius: 3px; background: var(--color-base-300); overflow: hidden; }
 .sp-bar > span { display: block; height: 100%; border-radius: 3px; }
 .sp-pct { display: inline-block; width: 36px; margin-left: 4px; text-align: right; font: 600 12px "IBM Plex Mono", monospace; color: var(--mm-tx-body); vertical-align: middle; }
