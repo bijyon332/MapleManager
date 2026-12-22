@@ -1242,9 +1242,9 @@ const app = {
                     <div class="mx-mo ${isMonthlyDone ? 'is-done' : ''}" onclick="app.toggleCharDone('${char.id}','monthly')" title="${isMonthlyDone ? 'クリックで消し込みを解除' : 'クリックで月ボスを消し込む'}">
                         <div class="mx-grid mx-grid-mo">${tiles(mB, 2)}</div>
                         ${isMonthlyDone ? completeMark : ''}
-                    </div>` : '<div class="mx-mo mx-mo-none"><span>月ボスなし</span></div>'}
+                    </div>` : `<div class="mx-mo mx-mo-none"><div class="mx-grid mx-grid-mo"><span>月ボスなし</span></div></div>`}
                     <div class="mx-wk ${isWeeklyDone ? 'is-done' : ''}" ${wkSorted.length ? `onclick="app.toggleCharDone('${char.id}','weekly')" title="${isWeeklyDone ? 'クリックで消し込みを解除' : 'クリックで週ボスをまとめて消し込む'}"` : ''}>
-                        ${wkSorted.length ? `<div class="mx-grid">${tiles(wkSorted, 14)}</div>${isWeeklyDone ? completeMark : ''}` : '<div class="mx-none mx-none-wk">週ボスなし</div>'}
+                        <div class="mx-grid">${tiles(wkSorted, 14)}</div>${wkSorted.length ? (isWeeklyDone ? completeMark : '') : '<div class="mx-none mx-none-wk">週ボスなし</div>'}
                     </div>
                 </div>
                 <!-- カード下の帯は横幅いっぱい。HEXA は立ち絵の列と同じ幅、残りの3つで右の幅を3等分 -->
