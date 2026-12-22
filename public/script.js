@@ -51,11 +51,11 @@ const app = {
         // 縁を薄くするマスクの大きさ（幅は絵と同じ%、高さは幅×縦横比）。KMS イラストは 960x540、立ち絵は 395x400
         const illust = pos.kind === 'illust';
         const edge = `;--wm-mw:${pos.z}%;--wm-zr:${+(pos.z / 100 * (illust ? 540 / 960 : 400 / 395)).toFixed(4)};--wm-ef:${illust ? '18%' : '0%'}`;
-        // 位置は Job Art Position のカード（ボス欄の幅 304px）で合わせた px。カードが列に合わせて伸びても
-        // 同じ構図に見えるよう、欄の幅に対する割合に直す（100cqw は padding を除いた幅なので 20px を足す）
-        const at = (px) => `calc((100cqw + 20px) * ${+(px / this.JOB_ART_BASE_W).toFixed(4)})`;
+        // 位置は Job Art Position のカード（ボス欄の幅 304px）で合わせた px。カードの幅が変わっても
+        // 同じ構図に見えるよう、欄の幅に対する割合に直す（100cqw は padding を除いた幅なので、左右の --mx-pad を足す）
+        const at = (px) => `calc((100cqw + var(--mx-pad) * 2) * ${+(px / this.JOB_ART_BASE_W).toFixed(4)})`;
         // 上にメルの帯（36px）を敷いたので、顔が帯に隠れない分だけ絵を下げる
-        const top = `calc((100cqw + 20px) * ${+(pos.y / this.JOB_ART_BASE_W).toFixed(4)} + 28px)`;
+        const top = `calc((100cqw + var(--mx-pad) * 2) * ${+(pos.y / this.JOB_ART_BASE_W).toFixed(4)} + 28px)`;
         return (pos.f
             ? `;--wm-pos:left ${at(pos.x)} top ${top};--wm-size:${pos.z}% auto;--wm-flip:-1;--wm-mask:to left;--wm-face:20%`
             : `;--wm-pos:right ${at(pos.x)} top ${top};--wm-size:${pos.z}% auto;--wm-flip:1;--wm-mask:to right;--wm-face:80%`) + edge;
@@ -1259,15 +1259,22 @@ const app = {
         this.fitCardNames();
         lucide.createIcons();
     },
-    // カードの名前は「…」で切らない。入りきらない長い名前だけ、収まるまで字を小さくする（下限 11px）。
-    // 列の幅はどのカードも同じなので、描いた直後とフォントが届いたときに測れば足りる。
+    // カードの名前と職業は「…」で切らない。入りきらないときだけ幅の狭い書体に替え、
+    // それでも足りなければ字を小さくし（下限 11px）、最後に字間を詰める。
+    // 列の幅はどのカードも同じなので、描いた直後・フォントが届いたとき・窓の幅が変わったときに測る。
     fitCardNames() {
-        const fit = () => document.querySelectorAll('#dashboard-list .mx-name').forEach(n => {
-            n.style.fontSize = '';
-            for (let px = 15; px >= 11 && n.scrollWidth > n.clientWidth; px--) n.style.fontSize = px + 'px';
+        const over = (n) => n.scrollWidth > n.clientWidth;
+        const fit = () => document.querySelectorAll('#dashboard-list .mx-name, #dashboard-list .mx-job').forEach(n => {
+            n.style.fontSize = n.style.letterSpacing = '';
+            n.classList.remove('is-tight');
+            if (!over(n)) return;
+            n.classList.add('is-tight');
+            for (let px = parseFloat(getComputedStyle(n).fontSize) - 1; px >= 11 && over(n); px--) n.style.fontSize = px + 'px';
+            for (let sp = 1; sp <= 8 && over(n); sp++) n.style.letterSpacing = -sp / 10 + 'px';
         });
+        if (!this._fitBound) { this._fitBound = true; window.addEventListener('resize', fit); }
         fit();
-        if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(fit);
+        if (document.fonts) document.fonts.load('700 16px "Saira Extra Condensed"').then(() => document.fonts.ready).then(fit).catch(() => {});
     },
     // カードの UPGRADE から、そのキャラの Upgrade Priority をモーダルで開く（HEXA と同じ形）。
     // Upgrade Priority のJSは遅延読み込みなので、先に読み込む。

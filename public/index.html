@@ -76,7 +76,7 @@
             ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field { display: revert; padding: revert; min-height: revert; text-align: revert; }
         }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Orbitron:wght@700;900&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Orbitron:wght@700;900&family=Saira+Condensed:wght@600;700;800&family=Saira+Extra+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <!-- ここで読むのは、どのアプリを開いても要るものだけ。
          各アプリのHTML断片とJS（exp_sim / ranks / cost_calc / gear_priority /
@@ -461,10 +461,10 @@
                 <div id="view-dashboard" class="fade-in">
                     <!-- カードの並び: 獲得メル順／自分の並び順（キャラクタータブで並べた順）。renderDashboard で描く。 -->
                     <div id="dashboard-sortbar" class="flex items-center gap-2 mb-2"></div>
-                    <div id="dashboard-list" class="grid grid-cols-[repeat(auto-fill,minmax(430px,1fr))] gap-2"></div>
+                    <div id="dashboard-list" class="mx-list"></div>
                     <!-- キャラがいないとき: カードの形だけ出して、下に案内と導線を1つ -->
                     <div id="empty-state" class="hidden">
-                        <div class="grid grid-cols-[repeat(auto-fill,minmax(430px,1fr))] gap-2" aria-hidden="true">
+                        <div class="mx-list" aria-hidden="true">
                             <div class="mm-ghost-card">—</div><div class="mm-ghost-card">—</div><div class="mm-ghost-card">—</div>
                         </div>
                         <div class="mm-empty px-0"><span><span class="server-label">Kronos</span> にキャラがいません。</span>
