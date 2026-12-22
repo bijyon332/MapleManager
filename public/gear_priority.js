@@ -789,8 +789,8 @@ font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-ser
 .gp{padding:0 0 24px}
 .gp *,.gp-veil *{box-sizing:border-box}
 .gp-veil label{display:block;font-size:10.5px;color:var(--mu);margin-bottom:2px}
-.gp .read select,.gp-veil input,.gp-veil select{width:100%;background:var(--bg);color:var(--tx);
-border:1px solid var(--mm-line-strong);border-radius:0;padding:3px 6px;font-size:13px;
+.gp .read select,.gp-veil input,.gp-veil select{width:100%;background:var(--mm-inset);color:var(--tx);
+border:1px solid var(--mm-line-strong);border-radius:var(--radius-field);padding:3px 6px;font-size:13px;
 font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",ui-monospace,monospace;color-scheme:dark}
 .gp-veil select option{background:var(--sf);color:var(--tx)}
 .gp .read select:focus,.gp-veil input:focus,.gp-veil select:focus{outline:1px solid var(--acc);
@@ -799,9 +799,6 @@ outline-offset:0;border-color:var(--acc)}
 .gp-veil .chk{display:flex;align-items:center;gap:7px;color:var(--tx);font-size:12.5px;cursor:pointer;
 letter-spacing:normal;text-transform:none}
 .gp-veil .chk.mb{margin-bottom:14px}
-.gp .gp-btn,.gp-veil .gp-btn{background:transparent;color:var(--mu);border:1px solid var(--mm-line-strong);border-radius:0;
-padding:2px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
-.gp .gp-btn:hover,.gp-veil .gp-btn:hover{border-color:var(--acc);color:var(--mm-accent-pale)}
 .gp .cube{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
 .gp .cube img{width:16px;height:16px;image-rendering:pixelated}
 .gp .cube.red{color:var(--mm-cat-sky)}
@@ -824,9 +821,6 @@ max-width:420px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .gp-veil .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gp-veil .foot{display:flex;gap:8px;margin-top:18px}
 .gp-veil .foot .grow{flex:1}
-.gp .primary,.gp-veil .primary{background:var(--mm-accent-fill);color:var(--mm-tx-strong);border-color:var(--mm-accent);font-weight:700}
-.gp .primary:hover,.gp-veil .primary:hover{background:var(--mm-accent);color:var(--mm-tx-strong);border-color:var(--mm-accent-mid)}
-.gp .danger:hover,.gp-veil .danger:hover{border-color:var(--red);color:var(--red)}
 .gp-veil input:disabled,.gp-veil select:disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:no-preference){.gp-veil .gp-dlg{animation:gp-pop .16s ease-out}}
 @keyframes gp-pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
@@ -887,10 +881,8 @@ column-gap:2px;padding:1px 0}
 .gp-veil .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
 .gp-veil .pset{grid-column:1/-1;margin:8px 0 0;font-size:11px;color:var(--mu);border-bottom:1px solid var(--ln)}
 .gp-veil .pick{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;
-text-align:left;background:var(--sf2);border:1px solid var(--ln);padding:3px 6px;cursor:pointer;color:var(--tx);font-family:inherit}
+text-align:left;padding:3px 6px;font-family:inherit}
 .gp-veil .pick .ico{grid-row:1/3}
-.gp-veil .pick:hover{border-color:var(--acc)}
-.gp-veil .pick.on{border-color:var(--acc);background:var(--mm-accent-bg)}
 .gp-veil .pick .pn{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-veil .pick .pl{font-size:10.5px;color:var(--mu);font-family:"IBM Plex Mono",monospace}
 .gp .rdmsg{margin:4px 0 0;font-size:11px;color:var(--mu)}
@@ -1155,9 +1147,9 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
         <section class="mm-sec">
             <div class="mm-sec-h">
                 <h3>装備</h3><span>チェックを外した部位は計算に入れません</span>
-                <div class="mm-sec-r join">
-                    <button type="button" class="btn btn-xs join-item" data-gp="all-on">すべて有効</button>
-                    <button type="button" class="btn btn-xs join-item" data-gp="all-off">すべて無効</button>
+                <div class="mm-sec-r">
+                    <button type="button" class="btn btn-xs" data-gp="all-on">すべて有効</button>
+                    <button type="button" class="btn btn-xs" data-gp="all-off">すべて無効</button>
                 </div>
             </div>
             <div class="overflow-x-auto"><div id="gp-rack" class="grid grid-cols-5 gap-1 min-w-[440px]"></div></div>
@@ -1414,8 +1406,8 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 </div>`;
             }).join('');
             el.innerHTML = `<div class="reads">${rows}
-                <div class="readfoot"><button type="button" class="gp-btn danger" data-gp="rd-clear">すべて捨てる</button>
-                <button type="button" class="gp-btn primary" data-gp="rd-apply">${this.reads.length}件を反映して保存</button></div></div>`;
+                <div class="readfoot"><button type="button" class="btn btn-sm btn-error btn-outline" data-gp="rd-clear">すべて捨てる</button>
+                <button type="button" class="btn btn-sm btn-primary" data-gp="rd-apply">${this.reads.length}件を反映して保存</button></div></div>`;
         },
         applyReads() {
             for (const r of this.reads) {
@@ -1485,7 +1477,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             const b = this.root.querySelector('[data-gp="rd-live"]');
             if (!b) return;
             b.textContent = this.live ? 'ライブ読み取りを止める' : 'ライブ読み取り';
-            b.classList.toggle('btn-error', !!this.live);
+            b.setAttribute('aria-pressed', !!this.live);
         },
         async liveTick() {
             const L = this.live;
@@ -1717,14 +1709,14 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
 
             // 種類ごとのカテゴリ色（低彩度）。大物（武器・補助武器・エンブレムの潜在）は紫。
             const tone = (s) => s.big ? 'cat-violet' : s.kind === 'star' ? 'cat-gold' : s.kind === 'flame' ? 'cat-green' : 'cat-sky';
-            // 1位だけ大きく、藍の地と左線で「次はこれ」を示す。
+            // 1位だけ大きく、明るい地と白い左線で「次はこれ」を示す（藍の地と枠は、チェックを付けた行に使う）。
             const row = (s, cls, rank, cost, cum, extra, pick) => {
                 const k = tone(s), top = rank === 1 && cls !== 'child', child = cls === 'child';
                 const box = `<input type="checkbox" class="checkbox checkbox-xs checkbox-primary" data-gp="pick" data-g="${pick.g}" data-c="${pick.c}"
                     aria-label="${esc(s.name)} ${esc(s.label)} を選ぶ" ${pick.on ? 'checked' : ''} ${pick.some ? 'data-some="1"' : ''}>`;
-                return `<li class="grid grid-cols-[18px_34px_32px_minmax(0,1fr)_84px_62px] gap-2.5 items-center px-2 py-1.5 border-b border-base-content/5 last:border-b-0 ${top ? 'bg-primary/10 border-l-2 border-l-primary' : child ? 'bg-base-300/40 border-dashed pl-6' : ''} ${pick.on ? 'outline outline-1 -outline-offset-1 outline-primary/60' : ''}">
+                return `<li class="grid grid-cols-[18px_34px_32px_minmax(0,1fr)_84px_62px] gap-2.5 items-center px-2 py-1.5 border-b border-base-content/5 last:border-b-0 ${top ? 'border-l-2 border-l-base-content/70' : child && !pick.on ? 'bg-base-300/40 border-dashed pl-6' : child ? 'border-dashed pl-6' : ''} ${pick.on ? 'bg-[var(--mm-sel-bg)] outline outline-1 -outline-offset-1 outline-[var(--mm-sel-line)]' : top ? 'bg-base-content/5' : ''}">
                 ${box}
-                <span class="font-mono text-right tabular-nums ${top ? 'text-primary font-bold text-base' : child ? 'text-base-content/40 text-[11.5px]' : 'text-base-content/45 text-[13px]'}">${rank}</span>
+                <span class="font-mono text-right tabular-nums ${top ? 'text-white font-bold text-base' : child ? 'text-base-content/40 text-[11.5px]' : 'text-base-content/45 text-[13px]'}">${rank}</span>
                 ${s.icon ? `<span class="w-8 h-8 grid place-items-center bg-base-300/60 border border-base-content/10">${iconImg(s.icon, child ? 24 : 28)}</span>`
                     : `<span class="w-8 h-8 grid place-items-center bg-base-300/60 border border-base-content/10 text-xs text-base-content/60">${esc(s.name.slice(0, 1))}</span>`}
                 <div class="min-w-0">
@@ -1819,12 +1811,12 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                 if (!bySet.has(k)) bySet.set(k, []);
                 bySet.get(k).push(it);
             });
-            const cell = (it) => `<button type="button" class="pick ${d.item === it.id ? 'on' : ''}" data-gp="m-pick" data-item="${it.id}" title="${esc(it.name)}">
+            const cell = (it) => `<button type="button" class="pick mm-pick" aria-pressed="${d.item === it.id}" data-gp="m-pick" data-item="${it.id}" title="${esc(it.name)}">
                 ${iconImg(it.id, 32)}<span class="pn">${esc(it.name)}</span><span class="pl">Lv${it.level}</span></button>`;
             return `<div class="eq-head"><h2>${esc(SLOTS[d.id].label)}の装備を選ぶ</h2>
-                    <button type="button" class="gp-btn" data-gp="m-unpick">戻る</button></div>
+                    <button type="button" class="btn btn-sm" data-gp="m-unpick">戻る</button></div>
                 <div class="picks">
-                    <button type="button" class="pick ${d.item ? '' : 'on'}" data-gp="m-pick" data-item="">
+                    <button type="button" class="pick mm-pick" aria-pressed="${!d.item}" data-gp="m-pick" data-item="">
                         ${iconImg(null, 32)}<span class="pn">指定なし</span><span class="pl">Lvは手で選ぶ</span></button>
                     ${[...bySet.entries()].map(([set, items]) => `<p class="pset">${esc(SET_JP[set] || set)}</p>${items.map(cell).join('')}`).join('')}
                 </div>
@@ -1916,7 +1908,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                         <h2>${esc(it ? it.name : s.label)}</h2>
                         <p>${esc(s.label)} · ${lvFixed ? `Lv${L}` : `<select class="lv" data-gp="m-level" aria-label="装備Lv">${levels}</select>`}${star ? '' : ' · スタフォ不可'}</p>
                     </div>
-                    ${pickable ? '<button type="button" class="gp-btn" data-gp="m-picker">装備を選ぶ</button>' : ''}
+                    ${pickable ? '<button type="button" class="btn btn-sm" data-gp="m-picker">装備を選ぶ</button>' : ''}
                 </div>
                 ${star ? `<div class="stars"><div class="srun">${stars}</div><div class="sside"><span class="snum">${d.star}★</span><button type="button" class="st0" data-gp="m-star" data-star="0" title="0★に戻す">0★に戻す</button></div></div>` : ''}
 
@@ -1941,8 +1933,8 @@ ${grades}
                 </div>
                 <div class="foot">
                     <span class="grow"></span>
-                    <button type="button" class="gp-btn" data-gp="m-cancel">キャンセル</button>
-                    <button type="button" class="gp-btn primary" data-gp="m-save">保存</button>
+                    <button type="button" class="btn btn-sm" data-gp="m-cancel">キャンセル</button>
+                    <button type="button" class="btn btn-sm btn-primary" data-gp="m-save">保存</button>
                 </div>`;
         },
 
