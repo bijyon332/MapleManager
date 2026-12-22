@@ -79,7 +79,7 @@ const jobArtTool = {
                     ${Object.entries(groups).map(([g, list]) => `
                     <div class="ja-grp">${g}</div>
                     ${list.map(j => `
-                    <button class="ja-job ${j.id === this.sel ? 'is-sel' : ''}" onclick="jobArtTool.pick('${j.id}')">
+                    <button class="ja-job" aria-pressed="${j.id === this.sel}" onclick="jobArtTool.pick('${j.id}')">
                         <img src="${j.path}" alt="" loading="lazy"><span>${j.name}</span>${this.pos(j.id).kind === 'illust' ? '<em class="ja-ill">ILLUST</em>' : ''}
                         <i class="ja-dot ja-dot-${this.state(j.id) || 'none'}" title="${{ draft: '下書きあり', code: 'コードに設定済み' }[this.state(j.id)] || '既定の位置'}"></i>
                     </button>`).join('')}`).join('')}
@@ -96,7 +96,7 @@ const jobArtTool = {
 
     pick(id) {
         this.sel = id;
-        this.root.querySelectorAll('.ja-job').forEach(b => b.classList.toggle('is-sel', b.getAttribute('onclick').includes(`'${id}'`)));
+        this.root.querySelectorAll('.ja-job').forEach(b => b.setAttribute('aria-pressed', b.getAttribute('onclick').includes(`'${id}'`)));
         this.renderEdit();
     },
 
@@ -134,14 +134,14 @@ const jobArtTool = {
                 <span class="ja-state">${{ draft: '下書き（未書き出し）', code: 'コードに設定済み' }[st] || '既定の位置'}</span>
             </div>
             <div class="ja-ctrl">
-                <span class="ja-kind join">
-                    <button class="btn btn-sm join-item ${p.kind === 'stand' ? 'is-on' : ''}" onclick="jobArtTool.setKind('stand')">立ち絵</button>
-                    <button class="btn btn-sm join-item ${p.kind === 'illust' ? 'is-on' : ''}" ${j.illust ? '' : 'disabled title="この職のイラストはまだありません"'} onclick="jobArtTool.setKind('illust')">イラスト</button>
+                <span class="mm-seg">
+                    <button aria-pressed="${p.kind === 'stand'}" onclick="jobArtTool.setKind('stand')">立ち絵</button>
+                    <button aria-pressed="${p.kind === 'illust'}" ${j.illust ? '' : 'disabled title="この職のイラストはまだありません"'} onclick="jobArtTool.setKind('illust')">イラスト</button>
                 </span>
                 <label>大きさ <input type="range" class="range range-xs range-primary w-[180px]" min="20" max="200" value="${p.z}" oninput="jobArtTool.set('z', this.value)"><input type="number" class="input input-sm w-[72px]" value="${p.z}" onchange="jobArtTool.set('z', this.value)"><em>%</em></label>
                 <label>右端から <input type="number" class="input input-sm w-[72px]" value="${p.x}" onchange="jobArtTool.set('x', this.value)"><em>px</em></label>
                 <label>上端から <input type="number" class="input input-sm w-[72px]" value="${p.y}" onchange="jobArtTool.set('y', this.value)"><em>px</em></label>
-                <button class="btn btn-sm ja-flip ${p.f ? 'is-on' : ''}" onclick="jobArtTool.toggleFlip()">左右反転</button>
+                <button class="mm-chip" aria-pressed="${!!p.f}" onclick="jobArtTool.toggleFlip()">左右反転</button>
                 <button class="btn btn-sm" onclick="jobArtTool.reset()">この職を戻す</button>
             </div>
             <div class="ja-previews">
@@ -241,9 +241,10 @@ const jobArtTool = {
     },
 
     clearDrafts() {
-        if (!confirm('この端末の下書きを全部消します。コード（job_art.js）の値は残ります。')) return;
+        const prev = this.draft();
         this.saveDraft({});
         this.render();
+        mmUI.toast('下書きを全部消しました。コード（job_art.js）の値は残っています', { undo: () => { this.saveDraft(prev); this.render(); } });
     },
 
     // コードの値と下書きを合わせ、既定と違う職だけを CLASS_DATA の並びで書き出す（job_art.js の中身を丸ごと）

@@ -104,9 +104,6 @@ const costCalc = {
             .cc-tool { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-left: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); }
             .cc-tool:first-child { border-left: 0; }
             .cc-global-bar-label, .cc-bulk-label { font-size: 11px; color: var(--mm-tx-sub); font-weight: 600; white-space: nowrap; }
-            .cc-event-checks { display: flex; gap: 0; }
-            .cc-ev-btn.active { background: var(--mm-accent-fill); border-color: var(--mm-accent-fill); color: var(--mm-tx-strong); }
-            .cc-ev-dot { display: none; }
             .cc-live-total { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 3px 12px; border-left: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); background: var(--color-base-200); }
             .cc-live-total .lt-label { font-size: 11px; color: var(--mm-tx-sub); font-weight: 600; }
             .cc-live-total .lt-val {
@@ -166,11 +163,11 @@ const costCalc = {
             <div class="cc-toolbar">
                 <div class="cc-tool">
                     <span class="cc-global-bar-label">Event</span>
-                    <div class="cc-event-checks join" id="cc-event-checks">
-                        <button type="button" class="btn btn-sm join-item cc-ev-btn active" data-val="none">None</button>
-                        <button type="button" class="btn btn-sm join-item cc-ev-btn" data-val="meso30">meso -30%</button>
-                        <button type="button" class="btn btn-sm join-item cc-ev-btn" data-val="boom30">boom -30%</button>
-                        <button type="button" class="btn btn-sm join-item cc-ev-btn" data-val="both">both</button>
+                    <div class="mm-seg" id="cc-event-checks">
+                        <button type="button" class="cc-ev-btn" aria-pressed="true" data-val="none">None</button>
+                        <button type="button" class="cc-ev-btn" aria-pressed="false" data-val="meso30">meso -30%</button>
+                        <button type="button" class="cc-ev-btn" aria-pressed="false" data-val="boom30">boom -30%</button>
+                        <button type="button" class="cc-ev-btn" aria-pressed="false" data-val="both">both</button>
                     </div>
                 </div>
                 <div class="cc-tool">
@@ -203,8 +200,7 @@ const costCalc = {
         const self = this;
         document.querySelectorAll('#cc-event-checks .cc-ev-btn').forEach(btn => {
             btn.addEventListener('click', function() {
-                document.querySelectorAll('#cc-event-checks .cc-ev-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
+                document.querySelectorAll('#cc-event-checks .cc-ev-btn').forEach(b => b.setAttribute('aria-pressed', b === this));
                 self.currentEvent = this.dataset.val;
                 self.recalc();
             });
