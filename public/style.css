@@ -532,35 +532,48 @@ body {
 .sc-go { background: var(--mm-accent-deep) !important; border-color: var(--mm-accent) !important; color: var(--mm-tx-strong) !important; font-weight: 700; }
 .sc-go:disabled { opacity: .5; }
 .sc-msg { padding: 0 2px; font-size: var(--mm-fs-sm); color: var(--mm-tx-sub); }
-.sc-msg:empty, #sc-reads:empty { display: none; }
+.sc-msg:empty { display: none; }
 .sc-msg.ok { color: var(--mm-ok-soft); }
 .sc-msg.err { color: var(--mm-danger-soft); }
-.sc-reads { border: 1px solid var(--mm-line); background: var(--mm-inset); padding: 6px 12px; }
-.sc-reads-h { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.sc-reads-h { display: flex; align-items: center; gap: 8px; }
 .sc-reads-h b { color: var(--mm-tx-strong); }
 .sc-reads-h span { flex: 1; font-size: var(--mm-fs-xs); color: var(--mm-warn); }
 .sc-reads-v { display: flex; flex-wrap: wrap; gap: 3px; }
 .sc-reads-v span { padding: 1px 6px; border: 1px solid var(--mm-line); background: var(--mm-bg); font: 500 11.5px "IBM Plex Mono", monospace; color: var(--mm-tx); }
 .sc-reads-v em { font: 400 11px sans-serif; font-style: normal; color: var(--mm-tx-faint); margin-right: 5px; }
 .sc-reads-v .sc-skip { opacity: .4; }
-.sc-body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
-.sc-side { padding: 10px 12px; }
-.sc-side h3 { display: flex; align-items: center; gap: 8px; font-size: var(--mm-fs-base); font-weight: 700; color: var(--mm-tx-strong); margin-bottom: 6px; }
-.sc-side h3 small { font-weight: 400; font-size: 10.5px; color: var(--mm-tx-faint); }
-.sc-big { padding: 10px 12px; border: 1px solid var(--mm-line-strong); background: var(--mm-inset); margin-bottom: 8px; }
-.sc-big span { display: block; font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); }
-.sc-big b { display: block; font: 800 38px/1.05 "Saira Condensed", sans-serif; color: var(--mm-tx-strong); font-variant-numeric: tabular-nums; }
-.sc-big small { font: 500 12px "IBM Plex Mono", monospace; color: var(--mm-tx-sub); }
-.sc-kv { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-.sc-kv th, .sc-kv td { border: 1px solid var(--mm-line); padding: 3px 6px; }
-.sc-kv th { text-align: left; font-weight: 400; color: var(--mm-tx-sub); }
+/* 左に数字・入力（320px）、右に大きな表の2列（Scouter の Result・Quick、Party Scouter） */
+.sc-split { display: grid; grid-template-columns: 320px minmax(0, 1fr); }
+.mm-face.sc-split > * + * { border-top: none; border-left: 1px solid var(--mm-line); }
+.sc-split > .mm-sec { container-type: inline-size; }
+.sc-tiles2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+@media (max-width: 90rem) { .sc-split { grid-template-columns: 272px minmax(0, 1fr); } }
+/* 表のマスが読めない幅になったら上下に積み、左の区切りは横に並べる */
+@media (max-width: 75rem) {
+    .sc-split { grid-template-columns: minmax(0, 1fr); }
+    .sc-split > .mm-col { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .sc-split > .mm-col > * + * { border-top: none; border-left: 1px solid var(--mm-line); }
+    .sc-split > .mm-col > .mm-sec > .mm-sec-h { min-height: 24px; align-items: center; }
+    .mm-face.sc-split > * + * { border-left: none; border-top: 1px solid var(--mm-line); }
+}
+/* 左右の最初の見出しは、片方にだけボタンがあっても同じ高さにそろえる */
+.sc-split > .mm-sec > .mm-sec-h, .sc-split > .mm-col > .mm-sec:first-child > .mm-sec-h { min-height: 24px; align-items: center; }
+.mm-face > .sc-cols:first-child > .mm-col > .mm-sec:first-child > .mm-sec-h { min-height: 28px; align-items: center; }
+/* 面の中の大きな数字（HEXA換算・最終ダメージ）。箱で囲わず大きさで見せる */
+.sc-num b { display: block; font: 800 38px/1.05 "Saira Condensed", sans-serif; color: var(--mm-tx-strong); font-variant-numeric: tabular-nums; }
+.sc-num span { display: block; margin-top: 2px; font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); }
+.sc-num.is-none b { color: var(--mm-tx-off); }
+.sc-kv { width: 100%; border-collapse: collapse; }
+.sc-kv th, .sc-kv td { padding: 4px 0; }
+.sc-kv tr + tr > * { border-top: 1px solid var(--mm-line); }
+.sc-kv th { text-align: left; font-size: var(--mm-fs-md); font-weight: 400; color: var(--mm-tx-sub); }
 .sc-kv td { text-align: right; font: 700 12.5px "IBM Plex Mono", monospace; color: var(--mm-tx); }
 .sc-eff td { color: var(--mm-tx-faint); font-weight: 500; }
 .sc-eff td b { color: var(--mm-accent-soft); font-weight: 700; }
 .sc-res-empty { padding: 20px 8px; text-align: center; color: var(--mm-tx-faint); border: 1px dashed var(--mm-line); }
 .sc-err { color: var(--mm-danger-soft); }
 .sc-hytbl th, .sc-hytbl td { padding: 3px 8px; }
-.sc-hytbl td small { display: inline-block; min-width: 46px; margin-left: 6px; font-weight: 400; font-size: 10.5px; color: var(--mm-tx-faint); text-align: left; }
+.sc-hytbl td small { display: inline-block; min-width: 46px; margin-left: 6px; font-weight: 400; font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); text-align: left; }
 .sc-hytbl tr.sc-hy-chg th { box-shadow: inset 3px 0 0 var(--mm-accent-mid); }
 .sc-hxtbl td small { min-width: 54px; }
 .sc-hxtbl tr.sc-hy-chg th { box-shadow: none; }
@@ -569,21 +582,13 @@ body {
 .sc-hxtbl tr.sc-hx-lock > * { color: color-mix(in oklab, var(--color-base-content) 25%, transparent); }
 .sc-hxtbl tr.sc-hx-lock select { opacity: .45; }
 .sc-hxtbl tr.sc-hx-end td, .sc-hxtbl tr.sc-hx-end th { border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 18%, transparent); }
-.sc-side h3 svg { width: 14px; height: 14px; color: var(--mm-accent-mid); }
- { margin-left: auto; }
-.sc-cutpage { padding: 10px 12px; min-width: 0; }
-.sc-resbody { grid-template-columns: 300px minmax(0, 1fr); }
-.sc-resbody .sc-side { border-right: 1px solid var(--mm-line); }
-.sc-big-empty { border-color: var(--mm-line); background: transparent; }
-.sc-big-empty b { color: var(--mm-line-strong); }
 .sc-bc-skel td, .sc-bc-skel tbody th { height: 30px; }
-/* Scouter ステータス換算: 入力は1枚の面。中は見出しと区切り線で分け、箱の中に箱を作らない */
-.sc-sec, .mm-sec { padding: var(--mm-sp-3) var(--mm-sp-4); display: grid; gap: var(--mm-sp-2); align-content: start; }
-.sc-sec-h, .mm-sec-h { display: flex; align-items: baseline; gap: var(--mm-sp-2); flex-wrap: wrap; }
-.sc-sec-h h3, .mm-sec-h h3 { font-size: var(--mm-fs-base); font-weight: 700; color: var(--mm-tx-strong); }
-.sc-sec-h > span, .mm-sec-h > span { font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); }
-.sc-sec-h em, .mm-sec-h em { margin-left: auto; font: 500 11px "IBM Plex Mono", monospace; font-style: normal; color: var(--mm-tx-sub); }
-.sc-steps { border-bottom: 1px solid var(--mm-line); }
+.mm-sec { padding: var(--mm-sp-3) var(--mm-sp-4); display: grid; gap: var(--mm-sp-2); align-content: start; }
+.mm-sec-h { display: flex; align-items: baseline; gap: var(--mm-sp-2); flex-wrap: wrap; }
+.mm-sec-h h3 { font-size: var(--mm-fs-base); font-weight: 700; color: var(--mm-tx-strong); }
+.mm-sec-h > span { font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); }
+.mm-sec-h em { margin-left: auto; font: 500 11px "IBM Plex Mono", monospace; font-style: normal; color: var(--mm-tx-sub); }
+.sc-steps-h { align-items: center; }
 /* 共通: 1列＝1面。面（.mm-face）の中を見出しつきの区切り（.mm-sec）で分ける。区切りの間は線1本 */
 .mm-face { background: var(--color-base-100); border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); border-radius: var(--radius-box, .5rem); min-width: 0; }
 .mm-face > * + * { border-top: 1px solid var(--mm-line); }
@@ -605,17 +610,33 @@ details.mm-sec > summary { list-style: none; cursor: pointer; }
 details.mm-sec > summary::-webkit-details-marker { display: none; }
 details.mm-sec > summary .mm-caret { align-self: center; width: 0; height: 0; border-left: 5px solid var(--mm-tx-faint); border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform .15s; }
 details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
+/* Scouter の入力・表の2列。左右の幅の割合は Input・Hyper Stat・HEXA Stat で同じにして、タブを切り替えても仕切りが動かないようにする */
 .sc-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
-.sc-col > .sc-sec + .sc-sec { border-top: 1px solid var(--mm-line); }
-.sc-cols > .sc-col + .sc-col { border-top: 1px solid var(--mm-line); }
+.sc-cols > .mm-col + .mm-col { border-top: 1px solid var(--mm-line); }
 @media (min-width: 80rem) {
     .sc-cols { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-    .sc-cols > .sc-col + .sc-col { border-top: none; border-left: 1px solid var(--mm-line); }
+    .sc-cols > .mm-col + .mm-col { border-top: none; border-left: 1px solid var(--mm-line); }
 }
-.sc-bc-h { display: flex; align-items: center; gap: 8px; font-size: var(--mm-fs-base); font-weight: 700; color: var(--mm-tx-strong); margin-bottom: 8px; }
-.sc-bc-h svg { width: 14px; height: 14px; color: var(--mm-accent-mid); }
-.sc-calib { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; margin-bottom: 8px; border: 1px solid var(--mm-line); background: var(--mm-inset); font-size: 11.5px; color: var(--mm-tx-body); }
-.sc-calib.on { border-color: var(--mm-accent); }
+/* 狭い画面では表が入りきらないので、表の側を広くする */
+@media (min-width: 80rem) and (max-width: 95.99rem) { .sc-cols.is-tbl { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+/* 名前つきのマスの並び。名前は「…」で切らず、入らなければ列を減らすか2行にする */
+.sc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 4px; }
+.mm-col:first-child > .mm-sec > .sc-tiles { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.sc-nm { min-width: 0; line-height: 1.2; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+/* 数値を入れるだけのマス（詳細ステータス）。オンオフではないので藍に点けず、入れたものは文字を明るくする */
+.sc-field { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px 0 8px; border: 1px solid var(--mm-line); border-radius: var(--radius-field); font-size: var(--mm-fs-sm); font-weight: 500; color: var(--mm-tx-faint); }
+.sc-field.is-in { color: var(--mm-tx); }
+.sc-field .input { margin-left: auto; flex: none; }
+.sc-field small { width: 12px; flex: none; font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); }
+/* 主ステータスの内訳 */
+.sc-main { width: 100%; border-collapse: collapse; font-size: var(--mm-fs-sm); }
+.sc-main th, .sc-main td { padding: 4px 6px; }
+.sc-main thead th { font-size: var(--mm-fs-xs); font-weight: 600; color: var(--mm-tx-faint); white-space: nowrap; }
+.sc-main tbody tr > * { border-top: 1px solid var(--mm-line); }
+.sc-main tbody th { text-align: left; font-weight: 700; color: var(--mm-tx-strong); }
+.sc-main tr > :first-child { padding-left: 0; }
+.sc-main tr > :last-child { padding-right: 0; }
+.sc-calib { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; font-size: var(--mm-fs-sm); color: var(--mm-tx-body); }
 .sc-calib-l { font-weight: 700; }
 .sc-calib-p { color: var(--mm-tx-faint); }
 .sc-calib-p b { font: 700 12px "IBM Plex Mono", monospace; color: var(--mm-tx-body); }
@@ -624,18 +645,18 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .sc-calib.on .sc-calib-tag { color: var(--mm-accent-soft); }
 .sc-calib-x { font: 700 12px "IBM Plex Mono", monospace; color: var(--mm-tx-faint); }
 .sc-calib.on .sc-calib-x { color: var(--mm-accent-soft); }
-.sc-bc-head { display: grid; gap: 6px; margin-bottom: 8px; }
+.sc-bc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 /* 簡易換算タブ（EXスウのソロタイムから） */
 .sc-q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
 .sc-q-f { display: grid; gap: 2px; font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); }
-.sc-q-sum { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--mm-line); background: var(--mm-inset); }
+.sc-q-sum { display: grid; grid-template-columns: auto 1fr; gap: 8px; padding-top: 8px; border-top: 1px solid var(--mm-line); }
 .sc-q-sum > div { display: grid; gap: 2px; align-content: end; }
 .sc-q-sum > div + div { text-align: right; }
-.sc-q-sum span { font-size: 10.5px; color: var(--mm-tx-faint); }
+.sc-q-sum span { font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); }
 .sc-q-sum b { font: 700 14px "IBM Plex Mono", monospace; color: var(--mm-tx); font-variant-numeric: tabular-nums; }
 .sc-q-sum b.sc-q-big { font-size: var(--mm-fs-xl); color: var(--mm-tx-strong); }
-.sc-bc-legend { display: flex; flex-wrap: wrap; gap: 4px; }
-.sc-bc-legend span { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border: 1px solid var(--mm-line); background: var(--mm-inset); font-size: 11.5px; color: var(--mm-tx-body); }
+.sc-bc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.sc-bc-legend span { display: inline-flex; align-items: center; gap: 6px; height: 20px; font-size: var(--mm-fs-sm); color: var(--mm-tx-body); }
 .sc-bc-legend i { width: 10px; height: 10px; background: var(--cc); }
 .sc-bc-legend b { font: 700 12px "IBM Plex Mono", monospace; color: var(--cc); }
 .sc-bc-head p { font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); line-height: 1.5; }
@@ -648,7 +669,7 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .sc-bctbl tbody th img { width: 44px; height: 44px; object-fit: cover; vertical-align: middle; margin-right: 8px; }
 .sc-bctbl tbody th b { font-size: var(--mm-fs-md); color: var(--mm-tx-strong); vertical-align: middle; }
 .sc-bctbl tbody th img.sc-bc-sym { display: inline-block; width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin: 0 0 0 4px; }
-.sc-bc-none { border: 1px solid var(--mm-line); background: repeating-linear-gradient(135deg, var(--mm-bg) 0 6px, var(--mm-inset) 6px 7px); }
+.sc-bc-none { border: 1px solid var(--mm-line); text-align: center; font-size: var(--mm-fs-xs); color: var(--mm-tx-off); }
 .sc-bc { position: relative; border: 1px solid var(--mm-line); border-left: 3px solid var(--cc); padding: 4px 6px 6px 5px; background: var(--mm-bg); }
 .sc-bc-in { display: flex; align-items: center; gap: 6px; }
 .sc-bc-ic { position: relative; flex: none; width: 40px; height: 40px; overflow: hidden; }
@@ -658,7 +679,22 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .sc-bc-ic small { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 0 2px; text-align: center; font: 700 11px/1 "Saira Condensed", sans-serif; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(transparent, color-mix(in srgb, var(--mm-bg) 90%, transparent) 55%); }
 .sc-bc-t { min-width: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; }
 .sc-bc-t b { display: block; font: 700 15px "IBM Plex Mono", monospace; letter-spacing: -.02em; color: var(--cc); }
-.sc-bc-t em { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: -.03em; color: var(--cc); }
+.sc-bc-t em { display: block; font-style: normal; font-size: var(--mm-fs-xs); font-weight: 700; letter-spacing: -.03em; color: var(--cc); }
+.sc-short { display: none; }
+/* 表の幅が足りないとき: 「パーティー」は「PT」に（凡例は正式名のまま）、さらに狭いときは絵と字を小さくする。％は切らない */
+@container (max-width: 920px) { .sc-long { display: none; } .sc-short { display: inline; } }
+@container (max-width: 780px) {
+    .sc-bctbl:not(.ps-tbl) thead th:first-child { width: 100px; }
+    .sc-bctbl:not(.ps-tbl) tbody th { padding: 0 6px; }
+    .sc-bctbl:not(.ps-tbl) tbody th b { font-size: var(--mm-fs-sm); }
+    .sc-bctbl:not(.ps-tbl) tbody th img.sc-bc-sym { width: 18px; height: 18px; margin-left: 2px; }
+    .sc-bctbl:not(.ps-tbl) .sc-bc { padding: 4px 2px 6px 3px; }
+    .sc-bctbl:not(.ps-tbl) .sc-bc-in { gap: 4px; }
+    .sc-bctbl:not(.ps-tbl) .sc-bc-ic { width: 34px; height: 40px; }
+    .sc-bctbl:not(.ps-tbl) .sc-bc-ic img { width: 34px; }
+    .sc-bctbl:not(.ps-tbl) .sc-bc-ic small { font-family: "Saira Extra Condensed", "Saira Condensed", sans-serif; }
+    .sc-bctbl:not(.ps-tbl) .sc-bc-t b { font-size: 13px; letter-spacing: -.04em; }
+}
 .sc-bc.c-no .sc-bc-t b, .sc-bc.c-no .sc-bc-t em { font-weight: 400; color: var(--mm-tx-faint); }
 .sc-bc.c-no .sc-bc-ic img { filter: grayscale(1); opacity: .45; }
 .sc-bc.c-solo2, .sc-bc.c-solo1 { background: color-mix(in srgb, var(--mm-ok) 5%, transparent); }
@@ -927,8 +963,6 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 #char-modal .ed-ps > button[aria-pressed="true"] { font-weight: 700; }
 
 .sc-bc-head p i.sc-bc-est { color: var(--mm-warn); border: 1px dashed var(--mm-warn-line); }
-.sc-bc-out { margin-left: auto; display: flex; gap: 4px; }
-.sc-bc-h .sc-bc-out svg { width: 12px; height: 12px; color: currentColor; }
 
 /* GMS Updates: 和訳の本文（public/updates/<id>/content.html）。見出しへ飛んだときは少し上を空け、藍の枠で一瞬示す。 */
 .gms-update #toc, .gms-update [id^="d-"] { scroll-margin-top: 1rem; }
@@ -1355,6 +1389,11 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 .mm-onoff { margin-left: auto; font: 700 11px/1 "IBM Plex Mono", monospace; color: var(--mm-tx-off); }
 [aria-pressed="true"] > .mm-onoff { color: var(--mm-accent-soft); }
 .mm-chip.is-tile > .input { margin-left: auto; height: 24px; padding: 0 4px; flex-shrink: 0; }
+/* Scouter の Quick: 左が狭いとき、地域名（Tallahart・Geardock）が単語の途中で折れないように絵と間を詰める */
+@media (min-width: 75.01rem) and (max-width: 90rem) {
+    .sc-tiles2 > .mm-chip.is-tile { gap: 4px; padding: 0 4px; }
+    .sc-tiles2 > .mm-chip.is-tile img { width: 20px; height: 20px; }
+}
 /* Scouter の読み取り手順: 済んだ段階は緑のチェック（完了の緑） */
 .mm-seg > button svg.sc-done { color: var(--mm-ok); }
 /* 絵や2行の文字が入った札・行から1つ選ぶとき。形は各アプリで決め、選択中の色だけ同じにする */
