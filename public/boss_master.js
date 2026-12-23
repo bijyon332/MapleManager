@@ -7,7 +7,7 @@
  *  1体1エントリ:
  *    en / ja / ko : 英語名（GMS）・日本語名・韓国語名（KMS）。パッチノートや資料との突き合わせ用。
  *                   ko の空欄は未確認。
- *    short        : 日本語の短い表記（Party Builder のカード）。無ければ ja。
+ *    short        : 日本語の短い表記。無ければ ja。
  *    shortEn      : 英語の短い表記（Character Manager のボスのマスで画像が無いとき）。無ければ en。
  *    aliases      : 資料や過去のデータで使われていた別の表記。
  *    maxMembers   : 最大人数。
@@ -17,6 +17,7 @@
  *    entry        : 入場Lv。forceNote: Cheat Sheet でボス名の横に出す補足。
  *    party        : Party Builder に出すボスだけ。id は保存データのキーなので変えないこと。
  *                   difficulties は Party Builder で選べる難易度（易しい順）。
+ *                   name は Party Builder に出す英語名（無ければ shortEn、それも無ければ en）。
  *    diffs        : 難易度ごと（易しい順）。
  *                   id / type / meso … Character Manager の結晶（id は保存データのキーなので変えないこと）
  *                   max             … この難易度だけ最大人数が違うとき（スウ Extreme は2人）
@@ -83,7 +84,7 @@ const BOSS_MASTER = [
         short: "対敵者", shortEn: "First Adv.", aliases: ["対敵者"],
         maxMembers: 3, image: "the-first-adversary",
         force: "sac", entry: 270,
-        party: { id: "adversary", difficulties: ["NORMAL","HARD"], color: "#a495dc", icon: "shield-alert" },
+        party: { id: "adversary", name: "First Adversary", difficulties: ["NORMAL","HARD"], color: "#a495dc", icon: "shield-alert" },
         diffs: [
             { d: "EASY", id: "b_fa_easy", type: "WEEKLY", meso: 985000000, lv: 270, sac: 220 },
             { d: "NORMAL", id: "b_fa_normal", type: "WEEKLY", meso: 1365000000, lv: 280, sac: 320 },
@@ -106,7 +107,7 @@ const BOSS_MASTER = [
         shortEn: "Malefic", aliases: ["燦爛たる凶星"],
         maxMembers: 3, image: "malefic-star",
         force: "sac", entry: 280,
-        party: { id: "kyousei", difficulties: ["NORMAL","HARD"], color: "#dab86a", icon: "star" },
+        party: { id: "kyousei", name: "Malefic Star", difficulties: ["NORMAL","HARD"], color: "#dab86a", icon: "star" },
         diffs: [
             { d: "NORMAL", id: "b_malefic_normal", type: "WEEKLY", meso: 1452000000, lv: 280, sac: 400 },
             { d: "HARD", id: "b_malefic_hard", type: "WEEKLY", meso: 3990000000, lv: 280, sac: 550 },

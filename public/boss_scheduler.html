@@ -54,7 +54,7 @@
     </header>
 
     <!-- Season / data bar -->
-    <div class="app-bar">
+    <div class="app-bar"><div class="pb-wrap">
         <span class="season-label">シーズン</span>
         <input type="text" id="season-name" class="season-name" placeholder="シーズン名" />
         <span id="app-stats" class="app-stats"></span>
@@ -64,10 +64,10 @@
         <button class="btn btn-sm" id="btn-data">
             <i data-lucide="database" class="w-3.5 h-3.5"></i> データ
         </button>
-    </div>
+    </div></div>
 
     <!-- Content -->
-    <main class="flex-1 overflow-y-auto p-6">
+    <main class="pb-main flex-1 overflow-y-auto"><div class="pb-wrap">
 
         <!-- ====== ① メンバーと希望 ====== -->
         <section id="view-members">
@@ -88,7 +88,7 @@
             <div id="dash-root"></div>
         </section>
 
-    </main>
+    </div></main>
 
     <!-- =========================================================
          MODALS
