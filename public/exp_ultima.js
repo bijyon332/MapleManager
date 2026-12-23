@@ -230,8 +230,8 @@ const expUltima = Object.assign(Object.create(expPlan), {
         return list;
     },
     rowNote(ch, r) {
-        if (ch.heir) return `<div class="text-[10px] text-white">${expDate.short(this._heirStart)} から</div>`;
-        if (r && r.stopped && this.state.quanah.char === ch.id) return `<div class="text-[10px] text-white">${expDate.short(r.stopped)} クアナへ</div>`;
+        if (ch.heir) return `<div class="text-[11px] text-white">${expDate.short(this._heirStart)} から</div>`;
+        if (r && r.stopped && this.state.quanah.char === ch.id) return `<div class="text-[11px] text-white">${expDate.short(r.stopped)} クアナへ</div>`;
         return '';
     },
     setQuanah(field, v) {
@@ -296,7 +296,7 @@ const expUltima = Object.assign(Object.create(expPlan), {
             </div>`;
         }
         return `
-        <div class="expp-char border-l-cat-gold">
+        <div class="mm-face expp-char border-l-cat-gold">
             <div class="flex flex-wrap items-center gap-2">
                 <i data-lucide="plane" class="w-4 h-4 text-indigo-400"></i>
                 <span class="font-bold text-white text-sm">クアナに移すキャラ</span>
@@ -450,11 +450,8 @@ const expUltima = Object.assign(Object.create(expPlan), {
             </div>`;
         }).join('');
         return `
-        <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
-            <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                <i data-lucide="ticket" class="w-4 h-4 text-slate-200"></i>
-                <span class="text-sm font-bold text-white">パスと補給報告</span>
-                <div class="flex-1"></div>
+        <div class="mm-face expp-face">
+            <div class="mm-sec-h expp-h"><h3>パスと補給報告</h3><div class="flex-1"></div>
                 <button class="btn btn-xs btn-ghost gap-1" onclick="${this.NS}.showNotes=!${this.NS}.showNotes;${this.NS}.render()"><i data-lucide="info" class="w-3 h-3"></i>前提</button>
             </div>
             <div class="divide-y divide-base-content/10">${rows}</div>
@@ -528,10 +525,8 @@ const expUltima = Object.assign(Object.create(expPlan), {
             </tr>`;
         }).join('');
         return `${this.studyHTML()}
-        <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
-            <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-400"></i>
-                <span class="text-sm font-bold text-white">週ごとのバフ（％）と受け取り</span>
+        <div>
+            <div class="mm-sec-h expp-h"><h3>週ごとのバフ（％）と受け取り</h3>
             </div>
             <div class="overflow-x-auto">
                 <table class="table table-xs expu-weeks">

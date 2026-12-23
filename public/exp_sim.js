@@ -86,6 +86,10 @@ const expSim = {
             if (btn) btn.addEventListener('click', () => btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') !== 'true'));
         });
 
+        const target = document.getElementById('exp-targetLv');
+        if (target) target.addEventListener('input', () => this.syncFar());
+        this.syncFar();
+
         // Section toggles
         document.querySelectorAll('#view-exp-sim .exp-section-head').forEach(head => {
             head.addEventListener('click', () => {
@@ -95,6 +99,17 @@ const expSim = {
                 if (icon) icon.classList.toggle('open');
             });
         });
+    },
+
+    // 目標 Lv に届くまで入れない地域・コンテンツは計算に効かないので沈める。入力はそのまま残す（目標を変えれば戻る）
+    syncFar() {
+        const goal = parseInt(document.getElementById('exp-targetLv')?.value) || 0;
+        const far = (el, lv) => { const on = !!goal && lv >= goal; if (el) el.classList.toggle('exp-far', on); return on; };
+        const regions = expRegionData.filter(r => r.daily !== 0).map(r => far(document.getElementById('exp-' + r.id)?.closest('label'), r.lv)).some(Boolean);
+        [['mpeRuns', 260], ['mpeMult', 260], ['blueberryRuns', 260], ['mechaFarmRuns', 280], ['crimsonRuns', 280]]
+            .forEach(([id, lv]) => far(document.getElementById('exp-' + id)?.closest('label'), lv));
+        const note = document.getElementById('exp-farNote');
+        if (note) { note.classList.toggle('hidden', !regions); note.textContent = `薄い地域は、目標の Lv${goal} に届くまで入れないので計算に影響しません`; }
     },
 
     addPotionRow(typeId = 'p249', qty = 1, deadline = '') {

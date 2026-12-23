@@ -257,6 +257,13 @@ body {
 .exp-burn > span { margin-left: auto; font-size: var(--mm-fs-xs); font-weight: 400; color: var(--mm-tx-faint); }
 
 /* 結果の要約（面の中に置くので枠は付けない） */
+/* 右の列: 到達の要約は上に留め、日ごとの記録だけがページと一緒に流れる。左は「計算する」を下に留める */
+#exp-tab-sim .exp-stick-top { position: sticky; top: -24px; /* main の余白（24px）の分だけ外へ出し、画面の端まで詰める */ z-index: 5; background: var(--color-base-100); border-radius: var(--radius-box) var(--radius-box) 0 0; border-bottom: 1px solid var(--mm-line); }
+#exp-tab-sim .exp-stick-bottom { position: sticky; bottom: -24px; z-index: 5; background: var(--color-base-100); border-radius: 0 0 var(--radius-box) var(--radius-box); }
+/* 目標 Lv までに入れない地域・コンテンツ（計算に効かない） */
+.exp-far, .exp-far > span { color: var(--mm-tx-faint) !important; }
+.exp-far :is(.checkbox, .input) { opacity: .5; }
+
 .exp-stat-card {
     padding: 2px 0;
 }
@@ -275,7 +282,7 @@ body {
 }
 
 .exp-stat-sub {
-    font-size: 10px;
+    font-size: var(--mm-fs-xs);
     color: var(--mm-tx-faint);
     margin-top: 4px;
     font-family: monospace;
@@ -1057,7 +1064,30 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .expp-limit { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent); border-radius: 4px; background: var(--color-base-200); }
 .expp-limit b { font-family: ui-monospace, monospace; color: var(--mm-tx); }
 .expp-limit.is-full b { color: var(--mm-warn); }
-.expp-char { background: var(--color-base-100); border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); border-left-width: 3px; border-radius: var(--radius-box); padding: 10px 12px; }
+/* 1ワールド＝1面。キャラは面の中を線で区切った行で、左の線がサーバー色 */
+.expp-face > * { min-width: 0; }
+.expp-h { padding: var(--mm-sp-3) var(--mm-sp-4) var(--mm-sp-2); align-items: center; }
+.expp-world > .expp-h { padding-bottom: var(--mm-sp-3); }
+.expp-char { border-left-width: 3px; border-left-style: solid; padding: 8px 12px 8px 13px; }
+.expp-head { display: flex; align-items: center; gap: 8px; }
+.expp-fold { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.expp-fold .mm-caret { flex: none; width: 0; height: 0; border-left: 5px solid var(--mm-tx-faint); border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform .15s; }
+.expp-fold[aria-expanded="true"] .mm-caret { transform: rotate(90deg); }
+.expp-fold:hover .mm-caret { border-left-color: var(--mm-tx); }
+.expp-head:has(+ .expp-grid) { position: sticky; top: -24px; z-index: 5; margin: -8px -12px 0 -13px; padding: 8px 12px 8px 13px; background: var(--color-base-100); }
+/* 畳んだときの要約。入れたものだけ、アイコン＋名前＋数 */
+.expp-sum { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); }
+.expp-sum > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.expp-sum b { color: var(--mm-tx); font-weight: 600; }
+.expp-sum svg { width: 13px; height: 13px; }
+/* 押せない・効かない理由 */
+.expp-why { font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); }
+.expp-grid small { margin-left: 5px; font-size: var(--mm-fs-xs); font-weight: 400; color: var(--mm-tx-faint); }
+.expp-grid :is(.mm-seg > button, .mm-chip):disabled { opacity: 1; color: var(--mm-tx-faint); border-style: dashed; }
+.expp-grid .mm-chip.expp-grp:disabled::before { border-style: dashed; }
+/* 左右の短い方を画面に留める（--expp-top は exp_plan.js の fitSide） */
+@media (min-width: 1536px) { .expp-col { position: sticky; top: var(--expp-top, 0px); } }
+.expp-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px var(--mm-sp-4) 12px; font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); }
 .expp-char.is-off { padding-top: 6px; padding-bottom: 6px; opacity: .6; }
 .expp-char.is-off:hover { opacity: .9; }
 .expp-grid { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed color-mix(in oklab, var(--color-base-content) 10%, transparent); }
@@ -1075,12 +1105,12 @@ i.expp-ico, svg.expp-ico { width: 15px; height: 15px; margin: 0 1.5px; }
 /* 農場チケット（アイテム画像 33×26） */
 .expp-ico-t { width: 23px; height: 18px; object-fit: contain; flex-shrink: 0; }
 /* 区分の見出し（毎日・毎週／持ち物／狩り・放置） */
-.expp-sec { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 10.5px; font-weight: 700; color: var(--mm-tx-faint); letter-spacing: .06em; }
+.expp-sec { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: var(--mm-fs-xs); font-weight: 700; color: var(--mm-tx-faint); letter-spacing: .06em; }
 .expp-sec::after { content: ''; flex: 1; height: 1px; background: color-mix(in oklab, var(--color-base-content) 10%, transparent); }
 /* 入力欄の枠の中にプルダウンを入れる（狩りの時間。数値の入力欄と同じ大きさ） */
 .expp-insel select { appearance: none; background: transparent; border: 0; outline: 0; font: inherit; color: inherit; flex: 1; min-width: 0; cursor: pointer; padding: 0; }
 .expp-insel select option { background: var(--color-base-200); }
-.expp-dgrp { display: grid; grid-template-columns: 146px 1fr; align-items: start; gap: 4px; }
+.expp-dgrp { display: grid; grid-template-columns: 160px 1fr; align-items: start; gap: 4px; }
 .expp-cnt { display: inline-flex; align-items: center; gap: 4px; font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); padding: 1px 2px 1px 8px; border-radius: 4px; border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); }
 .expp-cnt.on { color: var(--mm-tx-strong); border-color: var(--mm-sel-line); background: var(--mm-sel-bg); font-weight: 700; }
 .expp-pool { display: flex; align-items: center; gap: 6px; font-size: var(--mm-fs-sm); color: var(--mm-tx-faint); padding: 3px 6px; border-radius: 4px; background: var(--color-base-200); }
@@ -1089,6 +1119,13 @@ i.expp-ico, svg.expp-ico { width: 15px; height: 15px; margin: 0 1.5px; }
 .expp-src { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--color-base-300); }
 .expp-src > span { height: 100%; }
 .expp-result td, .expp-result th { vertical-align: middle; }
+.expp-result th { font-size: var(--mm-fs-xs); }
+.expp-side table:not(.expp-log) :is(th, td):first-child { padding-left: var(--mm-sp-4); }
+.expp-side .expp-result td:first-child { padding-left: 13px; } /* サーバー色の線 3px の分 */
+#exp-tab-buffs :is(th, td):first-child { padding-left: var(--mm-sp-4); }
+#exp-tab-buffs .expb-table th { font-size: var(--mm-fs-xs); }
+.expp-side .expu-sub { padding-left: var(--mm-sp-4); }
+.expp-world details.mm-sec { gap: 0; }
 .expb-table td { vertical-align: middle; }
 .expb-table tr.expb-live td:first-child { box-shadow: inset 3px 0 0 var(--mm-accent); }
 .expb-track { position: relative; height: 10px; border-radius: 3px; background: var(--color-base-300); }
@@ -1332,7 +1369,7 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 
 /* EXP Simulator: キャラを選ぶ札（2行）と、デイリーの区分をまとめて入れるボタン（枠なし。チェックだけ） */
 .mm-chip.expp-pick { height: auto; padding: 6px 8px; gap: 10px; }
-.mm-chip.expp-grp { width: 146px; height: 24px; padding: 0; border-color: transparent; background: none; font-size: var(--mm-fs-xs); }
+.mm-chip.expp-grp { width: 160px; height: 24px; padding: 0; border-color: transparent; background: none; font-size: var(--mm-fs-xs); }
 .expp-grid .mm-seg.is-xs > button { height: 24px; }
 
 /* ---------- ボタン3種 ----------

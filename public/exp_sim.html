@@ -2,9 +2,9 @@
      index.html の #view-exp-sim に、初回オープン時に読み込まれる
      （script.js の APPS テーブルを参照）。動かすのは exp_sim.js。 -->
 <div id="exp-tab-sim">
-<div class="grid grid-cols-1 xl:grid-cols-[480px_1fr] gap-4 xl:h-[calc(100vh-7rem)]">
+<div class="grid grid-cols-1 xl:grid-cols-[480px_1fr] gap-4 items-start">
     <!-- 左: 入力（1面、中は見出しで区切る） -->
-    <div class="overflow-y-auto custom-scrollbar pb-6">
+    <div class="min-w-0">
         <div class="mm-face">
             <section class="mm-sec">
                 <div class="mm-sec-h"><h3>キャラ</h3></div>
@@ -44,6 +44,7 @@
                     <label class="sc-q-f"><span>倍率</span><input type="number" id="exp-dailyMult" value="1.0" step="0.1" min="0.1" class="input input-sm w-full font-mono"></label>
                 </div>
                 <div id="exp-regionCheckboxes"></div>
+                <p id="exp-farNote" class="mm-note hidden"></p>
             </section>
 
             <section class="mm-sec">
@@ -84,17 +85,17 @@
                 <button id="exp-addPotionBtn" class="btn btn-xs btn-dash w-full gap-1"><i data-lucide="plus" class="w-3 h-3"></i>秘薬を追加</button>
             </section>
 
-            <section class="mm-sec">
+            <section class="mm-sec exp-stick-bottom">
                 <button id="exp-runBtn" class="btn btn-primary w-full gap-2"><i data-lucide="play" class="w-4 h-4"></i>計算する</button>
-                <p class="mm-note text-center">必要経験値: GMS v.271（Lv210〜259 削減後）・コンテンツの経験値: whackybeanz（2026年9月）</p>
             </section>
         </div>
+        <p class="mm-note px-4 pt-2">必要経験値: GMS v.271（Lv210〜259 削減後）・コンテンツの経験値: whackybeanz（2026年9月）</p>
     </div>
 
     <!-- 右: 結果（計算前も形を見せる） -->
-    <div class="overflow-y-auto custom-scrollbar pb-6">
+    <div class="min-w-0">
         <div class="mm-face">
-            <section class="mm-sec">
+            <section class="mm-sec exp-stick-top">
                 <div class="mm-sec-h"><h3>到達</h3></div>
                 <div id="exp-summaryStrip" class="grid grid-cols-3 gap-3">
                     <div class="exp-stat-card"><div class="exp-stat-lbl">目標 Lv の日</div><div class="exp-stat-val text-slate-600">—</div><div class="exp-stat-sub">&nbsp;</div></div>

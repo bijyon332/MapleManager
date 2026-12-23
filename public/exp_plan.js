@@ -249,12 +249,10 @@ const expBuffs = {
         }).join('');
 
         root.innerHTML = `
-        <div class="space-y-4 max-w-[1400px]">
-            <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
-                <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
-                    <span class="text-sm font-bold text-white">イベントバフ</span>
-                    <span class="text-[11px] text-slate-500 flex-1">${lo === hi ? '' : `${expDate.short(lo)} 〜 ${expDate.short(hi)}`}</span>
+        <div class="mm-face expp-face">
+            <div>
+                <div class="mm-sec-h expp-h"><h3>イベントバフ</h3>
+                    <span class="flex-1">${lo === hi ? '' : `${expDate.short(lo)} 〜 ${expDate.short(hi)}`}</span>
                     <span id="expb-msg" class="text-[11px] text-emerald-400">${expEsc(this.msg)}</span>
                     <button class="btn btn-xs gap-1" onclick="expBuffs.copyExport()" title="一覧を文字にしてコピーします。Discord などに貼って共有できます"><i data-lucide="copy" class="w-3 h-3"></i>共有用にコピー</button>
                     <button class="btn btn-xs btn-square" onclick="expBuffs.downloadExport()" title="JSON ファイルで保存"><i data-lucide="download" class="w-3 h-3"></i></button>
@@ -282,10 +280,8 @@ const expBuffs = {
                 </div>
             </div>
             ${sumRows ? `
-            <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
-                <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                    <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-400"></i>
-                    <span class="text-sm font-bold text-white">今日から2週間の合計（％）</span>
+            <div>
+                <div class="mm-sec-h expp-h"><h3>今日から2週間の合計（％）</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="table table-xs expb-sum">
@@ -495,6 +491,7 @@ const expPlan = {
         const cut = n => n == null ? '<span class="text-slate-600">—</span>' : n > 0 ? `<span class="text-emerald-400 font-bold">${n}日</span>` : '<span class="text-slate-500">0日</span>';
         // 今の設定より早い・遅い日数
         const diff = n => n == null || n === 0 ? '' : `<span class="${n > 0 ? 'text-emerald-400' : 'text-red-400'}">${n > 0 ? '−' : '+'}${Math.abs(n)}</span>`;
+        const noHunt = [];
         const blocks = list.map(({ ch, target, lvs, now, pass, hunt, cur, byHour, curFree }) => {
             const passTable = pass ? `
             <div class="expu-sub">${pass.combos.length > 1 ? 'パスの組み合わせ' : 'パスを買ったとき'} <span>無料だけのときより何日早く届くか${pass.combos.length > 1 ? '。買うパスは有料分を全部（PLUS はプレミアムとプライムの両方）' : ''}</span></div>
@@ -515,18 +512,19 @@ const expPlan = {
                     ${lvs.map(l => `<td>${day(r.reachAt[l])} ${h === cur ? '' : diff(gap(r.reachAt[l], now.reachAt[l]))}</td>`).join('')}
                     ${curFree ? `<td>${cut(gap(r.reachAt[target], free.reachAt[target]))}</td>` : ''}
                 </tr>`).join('')}</tbody>
-            </table></div>` : `<div class="expu-sub"><span>狩りの「体/時」を入れると、1日の狩りの時間ごとの到達日も出ます</span></div>`;
+            </table></div>` : '';
+            // 出せる表がないキャラは、同じ案内を人数分並べず最後に1行でまとめる
+            if (!byHour.length) noHunt.push(expEsc(ch.name));
+            if (!passTable && !huntTable) return '';
             return `
-            <div class="px-3 pt-3 text-sm font-bold text-white">${expEsc(ch.name)} <span class="text-[11px] font-normal text-slate-500">Lv ${now.startLv} → 目標 Lv ${target}${now.stopped ? `（${expDate.short(now.stopped)} にクアナへ移すので Lv ${now.endLv} まで）` : ''}</span></div>
+            <div class="px-4 pt-2 text-sm font-bold text-white">${expEsc(ch.name)} <span class="text-[11px] font-normal text-slate-500">Lv ${now.startLv} → 目標 Lv ${target}${now.stopped ? `（${expDate.short(now.stopped)} にクアナへ移すので Lv ${now.endLv} まで）` : ''}</span></div>
             ${passTable}${huntTable}`;
         }).join('');
         return `
-        <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden pb-2">
-            <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                <i data-lucide="timer-reset" class="w-4 h-4 text-indigo-400"></i>
-                <span class="text-sm font-bold text-white">${(this.PASSES || []).length ? 'パスと狩りの時間' : '狩りの時間'}で変わる到達日</span>
-            </div>
+        <div class="pb-3">
+            <div class="mm-sec-h expp-h"><h3>${(this.PASSES || []).length ? 'パスと狩りの時間' : '狩りの時間'}で変わる到達日</h3></div>
             ${blocks}
+            ${noHunt.length ? `<p class="mm-note px-4 pt-2">狩りの「体/時」を入れると、1日の狩りの時間ごとの到達日が出ます（まだ入れていないキャラ: ${noHunt.join('・')}）</p>` : ''}
         </div>`;
     },
 
@@ -1017,8 +1015,8 @@ const expPlan = {
         this._saunaSched = this.saunaSchedule();
         this.onChars().forEach(ch => results.set(ch.id, this.simulate(ch, this.cfg(ch.id), st.start, st.end)));
         this.extraResults(results, st);
-        // 入力欄を変えるたびに描き直すので、入力側・結果側のスクロール位置を引き継ぐ
-        const keep = [`${this.ID}-inputs`, `${this.ID}-results`].map(id => [id, document.getElementById(id)?.scrollTop || 0]);
+        // 入力欄を変えるたびに描き直すので、ページのスクロール位置を引き継ぐ（スクロールは画面に1本だけ）
+        const page = root.closest('main'), keepTop = page ? page.scrollTop : 0;
 
         const saunaHave = Number(st.sauna) || 0, saunaU = this.saunaUsed();
         const saunaDay = this.saunaPerDay();
@@ -1037,17 +1035,22 @@ const expPlan = {
             const col = this.color(world);
             const monpaLeft = L.monpaPerWorld - this.monpaUsed(world);
             const mpeLeft = L.mpePerWorld - this.mpeUsed(world);
+            const allOpen = mine.length > 0 && mine.every(ch => this.isOpen(ch.id));
             return `
-                <div class="flex flex-wrap items-center gap-2 px-1 pt-2">
-                    <span class="text-base font-bold text-${col}-400">${wName}</span>
-                    <button class="btn btn-xs gap-1" onclick="${this.NS}.openPicker('${world}')"><i data-lucide="user-check" class="w-3.5 h-3.5"></i>キャラを選ぶ<span class="font-mono text-slate-400">${mine.length}/${all.length}</span></button>
-                    ${pill('モンパ/日 ', monpaLeft, L.monpaPerWorld)}
-                    ${pill('MPE/週 ', mpeLeft, L.mpePerWorld)}
-                    <div class="flex-1"></div>
-                    <button class="btn btn-xs btn-ghost gap-1" onclick="${this.NS}.fetchAll('${world}')"><i data-lucide="refresh-cw" class="w-3 h-3"></i>選んだキャラの Lv を取り直す</button>
+                <div class="mm-face expp-face expp-world">
+                    <div class="mm-sec-h expp-h">
+                        <h3 class="!text-${col}-400">${wName}</h3>
+                        <button class="btn btn-xs gap-1" onclick="${this.NS}.openPicker('${world}')"><i data-lucide="user-check" class="w-3.5 h-3.5"></i>キャラを選ぶ<b class="font-mono text-slate-400">${mine.length}/${all.length}</b></button>
+                        ${pill('モンパ/日 ', monpaLeft, L.monpaPerWorld)}
+                        ${pill('MPE/週 ', mpeLeft, L.mpePerWorld)}
+                        <div class="mm-sec-r">
+                            <button class="btn btn-xs btn-ghost gap-1" title="選んだキャラの Lv をランキングから取り直す" onclick="${this.NS}.fetchAll('${world}')"><i data-lucide="refresh-cw" class="w-3 h-3"></i>Lv を取り直す</button>
+                            ${mine.length > 1 ? `<button class="btn btn-xs btn-ghost gap-1" onclick="${this.NS}.openAll('${world}',${!allOpen})"><i data-lucide="${allOpen ? 'chevrons-down-up' : 'chevrons-up-down'}" class="w-3 h-3"></i>${allOpen ? '全部畳む' : '全部開く'}</button>` : ''}
+                        </div>
+                    </div>
+                    ${this.poolHTML(world)}
+                    ${mine.map(ch => this.charHTML(ch, results.get(ch.id))).join('') || `<p class="mm-sec text-sm text-slate-500">${all.length ? '「キャラを選ぶ」から計画に入れるキャラを選んでください' : `${wName} のキャラがいません`}</p>`}
                 </div>
-                ${this.poolHTML(world)}
-                <div class="space-y-2">${mine.map(ch => this.charHTML(ch, results.get(ch.id))).join('') || `<p class="text-sm text-slate-500 px-1 py-2">${all.length ? '「キャラを選ぶ」から計画に入れるキャラを選んでください' : `${wName} のキャラがいません`}</p>`}</div>
                 ${this.worldExtraHTML(world, results)}`;
         };
 
@@ -1059,9 +1062,9 @@ const expPlan = {
         }
 
         root.innerHTML = `
-        <div class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 2xl:h-[calc(100vh-7rem)]">
-            <div id="${this.ID}-inputs" class="space-y-3 min-w-0 2xl:overflow-y-auto custom-scrollbar 2xl:pr-2 pb-6">
-                <div class="bg-base-100 border border-base-content/10 rounded-box p-3 flex flex-wrap items-end gap-3">
+        <div class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 items-start">
+            <div id="${this.ID}-inputs" class="expp-col space-y-3 min-w-0">
+                <div class="mm-face"><div class="p-3 px-4 flex flex-wrap items-end gap-3">
                     <label class="flex flex-col gap-1"><span class="expp-lbl">開始日</span>
                         <input type="date" class="input input-sm font-mono w-40" value="${st.start}" onchange="${this.NS}.setDate('start',this.value)"></label>
                     <label class="flex flex-col gap-1"><span class="expp-lbl">期日</span>
@@ -1074,20 +1077,58 @@ const expPlan = {
                     <div class="expp-pool ${saunaHave ? 'has' : ''} w-full" title="VIP サウナの時間はアカウントで共有。1日に使う時間（最大8時間）をアカウントで分け合います">
                         <span class="truncate flex items-center gap-1.5">${this.iconHTML('sauna', 'expp-ico-s')}アカウント VIP サウナ <span class="text-slate-500">時間</span></span>
                         <input type="number" min="0" step="0.5" class="input input-xs font-mono w-16 text-right" value="${saunaHave}" onchange="${this.NS}.setPoolSauna(this.value)">
-                        <span class="font-mono text-[10px] ${saunaHave && saunaU >= saunaHave ? 'text-warning' : 'text-slate-500'} w-12 text-right">${saunaHave ? `${saunaU}/${saunaHave}` : ''}</span>
+                        <span class="font-mono text-[11px] ${saunaHave && saunaU >= saunaHave ? 'text-warning' : 'text-slate-500'} w-12 text-right">${saunaHave ? `${saunaU}/${saunaHave}` : ''}</span>
                         <span class="text-slate-500 ml-2">1日</span>
                         <select class="select select-xs font-mono w-16" onchange="${this.NS}.setSaunaDay(this.value)">${saunaDayOpts}</select>
                         <span class="text-slate-500">時間</span>
                     </div>
-                </div>
+                </div></div>
                 ${this.extraTopHTML()}
                 ${this.shownWorlds().map(w => worldHTML(w)).join('')}
             </div>
-            <div id="${this.ID}-results" class="space-y-3 min-w-0 order-first 2xl:order-none 2xl:overflow-y-auto custom-scrollbar 2xl:pr-1 2xl:pb-6">${this.resultHTML(results, st)}${this.extraResultHTML(results, st)}</div>
+            <div id="${this.ID}-results" class="expp-col mm-face expp-face expp-side min-w-0 order-first 2xl:order-none">${this.resultHTML(results, st)}${this.extraResultHTML(results, st)}</div>
         </div>${this.pickerHTML(chars)}`;
         if (window.lucide) lucide.createIcons();
         this.drawChart(results);
-        keep.forEach(([id, top]) => { const el = document.getElementById(id); if (el) el.scrollTop = top; });
+        if (page) page.scrollTop = keepTop;
+        this.fitSide();
+    },
+
+    // 左右の短い方を画面に留める。画面より長い列は上を先に送り、下の端まで見えてから留まる（列だけのスクロールは作らない）。
+    // 48 は main の上下の余白
+    fitSide() {
+        [`${this.ID}-inputs`, `${this.ID}-results`].forEach(id => {
+            const el = document.getElementById(id), page = el && el.closest('main');
+            if (page) el.style.setProperty('--expp-top', Math.min(0, page.clientHeight - 48 - el.offsetHeight) + 'px');
+        });
+        if (!this._fitBound) { this._fitBound = true; window.addEventListener('resize', () => this.fitSide()); }
+    },
+
+    // キャラの欄の開け閉め。畳んでいる間は1行の要約だけ出す。保存はしない（開いたときは全部畳む。1人だけなら開いておく）
+    openChars: {},
+    isOpen(id) { return this.openChars[id] ?? this.onChars().length === 1; },
+    toggleOpen(id) { this.openChars = { ...this.openChars, [id]: !this.isOpen(id) }; this.render(); },
+    openAll(world, open) { this.openChars = { ...this.openChars, ...Object.fromEntries(this.onChars(world).map(ch => [ch.id, open])) }; this.render(); },
+
+    // 畳んだときの要約。入れたものだけを並べる
+    sumHTML(ch, c) {
+        const items = [];
+        const add = (key, label, val = '') => items.push(`<span>${this.iconHTML(key, 'expp-ico-s')}${label}${val ? `<b>${val}</b>` : ''}</span>`);
+        if (c.burn !== 'none') add('burn', (this.BURNS.find(b => b.id === c.burn) || {}).label || '');
+        if (c.dailyOn.length) add('daily', 'デイリー', `${c.dailyOn.length}地域`);
+        if (Number(c.monpa)) add('monpa', 'モンパ', `${c.monpa}回`);
+        if (c.weekly) add('weekly', '週課');
+        if (c.mpe) add('mpe', 'MPE');
+        const ed = this.epicDungeons().find(d => d.id === c.epic);
+        if (ed) add('epic', ed.name);
+        this.TIX.forEach(t => { if (Number(c.tix[t.id])) add('farm', t.label, c.tix[t.id]); });
+        EXP_POTION_TYPES.forEach(p => { if (Number(c.pot[p.id])) add('potion', this.potName(p), c.pot[p.id]); });
+        if (Number(c.coupon)) add('coupon', '交換券', Number(c.coupon).toLocaleString());
+        const h = this.huntCfg(c);
+        if (h.kills > 0 && h.hours > 0) add('hunt', '狩り', `${h.hours}時間`);
+        if (Number(c.th)) add('th', 'トレハン', `${c.th}箱`);
+        if (Number(c.sauna)) add('sauna', 'サウナ', `${c.sauna}時間`);
+        return `<div class="expp-sum">${items.join('') || '<span>まだ何も入れていません</span>'}</div>`;
     },
 
     // 計画に入れるキャラを選ぶ画面（ワールドごと）。押すたびに入れる・外すが切り替わる
@@ -1141,6 +1182,14 @@ const expPlan = {
         return `<button type="button" aria-pressed="${!!on}" ${disabled ? 'disabled' : ''} title="${title || ''}" onclick="${onclick}">${this.stableText(label)}</button>`;
     },
 
+    // 持ち物の要約（畳んだままでも、何をいくつ持っているか分かるように）
+    poolSum(world) {
+        const pool = this.state.pool[world];
+        const list = this.TIX.map(t => [t.label, Number(pool.tix[t.id]) || 0])
+            .concat(EXP_POTION_TYPES.map(p => [this.potName(p), Number(pool.pot[p.id]) || 0]), [['交換券', Number(pool.coupon) || 0]])
+            .filter(([, n]) => n > 0).map(([l, n]) => `${l} ${n.toLocaleString()}`);
+        return list.join('・') || '農場チケット・秘薬・交換券を入れると、キャラに割り当てられます';
+    },
     poolHTML(world) {
         const pool = this.state.pool[world];
         const used = (kind, k) => kind === 'tix' ? this.tixUsed(world, k) : this.potUsed(world, k);
@@ -1149,16 +1198,13 @@ const expPlan = {
             return `<label class="expp-pool ${have ? 'has' : ''}">
                 <span class="truncate flex items-center gap-1.5">${icon ? `<img src="${icon}" class="expp-ico-t" alt="">` : this.iconHTML(kind === 'tix' ? 'farm' : 'potion', 'expp-ico-s')}${label}</span>
                 <input type="number" min="0" class="input input-xs font-mono w-14 text-right" value="${have}" onchange="${this.NS}.setPool('${world}','${kind}','${id}',this.value)">
-                <span class="font-mono text-[10px] ${have && u >= have ? 'text-warning' : 'text-slate-500'} w-9 text-right">${have ? `${u}/${have}` : ''}</span>
+                <span class="font-mono text-[11px] ${have && u >= have ? 'text-warning' : 'text-slate-500'} w-9 text-right">${have ? `${u}/${have}` : ''}</span>
             </label>`;
         };
         return `
-        <details class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden" ${this.poolOpen ? 'open' : ''} ontoggle="${this.NS}.poolOpen=this.open">
-            <summary class="flex items-center gap-2 px-3 py-2 bg-base-200 cursor-pointer select-none">
-                <i data-lucide="backpack" class="w-4 h-4 text-indigo-400"></i>
-                <span class="text-sm font-bold text-white">持ち物</span>
-            </summary>
-            <div class="p-3 space-y-3">
+        <details class="mm-sec" ${this.poolOpen ? 'open' : ''} ontoggle="${this.NS}.poolOpen=this.open">
+            <summary class="mm-sec-h select-none"><i class="mm-caret"></i><h3>持ち物</h3><span>${this.poolSum(world)}</span></summary>
+            <div class="pt-3 space-y-3">
                 <div class="space-y-1.5">
                     <div class="expp-lbl">農場チケット</div>
                     <div class="grid grid-cols-2 gap-1.5">${this.TIX.map(t => cell('tix', t.id, `${t.label}${t.minLv > 200 ? ` <span class="text-slate-500">${t.minLv}+</span>` : ''}`, t.icon)).join('')}</div>
@@ -1174,7 +1220,7 @@ const expPlan = {
                         return `<label class="expp-pool ${have ? 'has' : ''}">
                             <span class="truncate flex items-center gap-1.5">${this.iconHTML('coupon', 'expp-ico-s')}Lv260+</span>
                             <input type="number" min="0" step="100" class="input input-xs font-mono w-20 text-right" value="${have}" onchange="${this.NS}.setPoolCoupon('${world}',this.value)">
-                            <span class="font-mono text-[10px] ${have && u >= have ? 'text-warning' : 'text-slate-500'} w-14 text-right">${have ? `${u.toLocaleString()}/${have.toLocaleString()}` : ''}</span>
+                            <span class="font-mono text-[11px] ${have && u >= have ? 'text-warning' : 'text-slate-500'} w-14 text-right">${have ? `${u.toLocaleString()}/${have.toLocaleString()}` : ''}</span>
                         </label>`;
                     })()}</div>
                 </div>
@@ -1190,21 +1236,29 @@ const expPlan = {
         const lvNow = c.lv || ch.level;
         const fetching = this.fetching[ch.id];
 
+        const open = this.isOpen(ch.id);
+        // 見出しの行。押すと開け閉め。開いている間は画面の上に留まり、入力しながら期日の Lv を見られる
         const head = `
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 shrink-0 rounded bg-base-300 overflow-hidden flex items-center justify-center">${img ? `<img src="${expEsc(img)}" class="w-full h-full object-cover object-top" onerror="this.style.display='none'">` : ''}</div>
-                <div class="min-w-0 flex-1">
-                    <div class="font-bold text-white truncate">${expEsc(ch.name)}</div>
-                    <div class="text-[11px] text-slate-400 truncate">Lv ${ch.level} ${expEsc(ch.job || '')}</div>
-                </div>
-                ${c.on && res ? `<div class="text-right leading-tight">
-                    <div class="text-[10px] text-slate-500">期日</div>
-                    <div class="font-bold text-white font-mono">Lv ${res.endLv ?? '-'} <span class="text-xs text-slate-400">${res.endPct != null ? res.endPct.toFixed(1) + '%' : ''}</span></div>
-                </div>` : ''}
+            <div class="expp-head">
+                <button type="button" class="expp-fold" aria-expanded="${open}" onclick="${this.NS}.toggleOpen('${ch.id}')">
+                    <i class="mm-caret"></i>
+                    <span class="w-9 h-9 shrink-0 rounded bg-base-300 overflow-hidden flex items-center justify-center">${img ? `<img src="${expEsc(img)}" class="w-full h-full object-cover object-top" onerror="this.style.display='none'">` : ''}</span>
+                    <span class="min-w-0 flex-1 text-left">
+                        <span class="block truncate"><b class="text-white text-sm">${expEsc(ch.name)}</b> <span class="text-[11px] text-slate-400">Lv ${lvNow} ${expEsc(ch.job || '')}</span></span>
+                        ${open ? '' : this.sumHTML(ch, c)}
+                    </span>
+                    ${res ? `<span class="text-right leading-tight shrink-0">
+                        <span class="block text-[11px] text-slate-500">期日</span>
+                        <span class="font-bold text-white font-mono">Lv ${res.endLv ?? '-'} <span class="text-xs text-slate-400">${res.endPct != null ? res.endPct.toFixed(1) + '%' : ''}</span></span>
+                    </span>` : ''}
+                </button>
                 <button class="btn btn-ghost btn-xs btn-square text-slate-500 hover:text-white" title="計画から外す" onclick="${this.NS}.toggleChar('${ch.id}')"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
             </div>`;
-        if (!c.on) return `<div class="expp-char is-off border-l-${col}-400">${head}</div>`;
+        if (!open) return `<div class="expp-char border-l-${col}-400">${head}</div>`;
 
+        // 押せない・効かない理由は、薄くするだけでなく文字で添える
+        const why = t => t ? `<span class="expp-why">${t}</span>` : '';
+        const from = lv => lv > lvNow ? `<small>Lv${lv}〜</small>` : '';
         const lvOpts = Array.from({ length: 100 }, (_, i) => 200 + i).map(l => `<option value="${l}"${l === lvNow ? ' selected' : ''}>${l}</option>`).join('');
         const tgOpts = Array.from({ length: 300 - Math.max(200, lvNow) }, (_, i) => Math.max(200, lvNow) + 1 + i)
             .map(l => `<option value="${l}"${l === c.target ? ' selected' : ''}>${l}</option>`).join('');
@@ -1216,20 +1270,20 @@ const expPlan = {
         // エピダンはボタンで選ぶ。ほかのキャラが選んだダンジョンは押せない（名前を添える）。
         const epicChips = this.segBtn(c.epic === 'none', 'なし', `${this.NS}.set('${ch.id}','epic','none')`) + this.epicDungeons().map(d => {
             const owner = this.epicOwner(d.id, ch.id);
-            return this.segBtn(c.epic === d.id, `${d.name}${owner ? ` <span class="font-normal">（${expEsc(owner.name)}）</span>` : ''}`, `${this.NS}.set('${ch.id}','epic','${d.id}')`, !!owner, owner ? `${owner.name} が選んでいます` : `Lv${d.lv}+`);
+            return this.segBtn(c.epic === d.id, `${d.name}${owner ? `<small>${expEsc(owner.name)}</small>` : from(d.lv)}`, `${this.NS}.set('${ch.id}','epic','${d.id}')`, !!owner, owner ? `${owner.name} が選んでいます` : `Lv${d.lv}+`);
         }).join('');
         const burnOpts = this.BURNS.map(b => `<option value="${b.id}"${b.id === c.burn ? ' selected' : ''}>${b.label}</option>`).join('');
 
         const pool = this.state.pool[ch.server];
-        const cntSel = (kind, id, label, cur, icon = '') => {
+        const cntSel = (kind, id, label, cur, icon = '', note = '') => {
             const have = Number(pool[kind][id]) || 0;
             if (!have) return '';
             const max = have - (kind === 'tix' ? this.tixUsed(ch.server, id, ch.id) : this.potUsed(ch.server, id, ch.id));
             const opts = Array.from({ length: have + 1 }, (_, i) => `<option value="${i}"${i === cur ? ' selected' : ''}${i > max ? ' disabled' : ''}>${i}</option>`).join('');
-            return `<label class="expp-cnt ${cur ? 'on' : ''}">${icon ? `<img src="${icon}" class="expp-ico-t" alt="">` : ''}${this.stableText(label)}<select class="select select-xs font-mono w-14" onchange="${this.NS}.${kind === 'tix' ? 'setTix' : 'setPot'}('${ch.id}','${id}',this.value)">${opts}</select></label>`;
+            return `<label class="expp-cnt ${cur ? 'on' : ''}">${icon ? `<img src="${icon}" class="expp-ico-t" alt="">` : ''}${this.stableText(label)}${note}<select class="select select-xs font-mono w-14" onchange="${this.NS}.${kind === 'tix' ? 'setTix' : 'setPot'}('${ch.id}','${id}',this.value)">${opts}</select></label>`;
         };
-        const tixItems = this.TIX.map(t => cntSel('tix', t.id, t.label, Number(c.tix[t.id]) || 0, t.icon)).join('');
-        const potItems = EXP_POTION_TYPES.map(p => cntSel('pot', p.id, this.potName(p), Number(c.pot[p.id]) || 0)).join('');
+        const tixItems = this.TIX.map(t => cntSel('tix', t.id, t.label, Number(c.tix[t.id]) || 0, t.icon, from(t.minLv))).join('');
+        const potItems = EXP_POTION_TYPES.map(p => cntSel('pot', p.id, this.potName(p), Number(c.pot[p.id]) || 0, '', p.capLv < lvNow ? '<small>上限より上</small>' : from(p.minLv))).join('');
         // 上級EXP交換券: ワールドの所持数から割り当てる（100枚単位、多いときは刻みを広げる）
         const couponItem = (() => {
             const have = Number(pool.coupon) || 0;
@@ -1265,19 +1319,22 @@ const expPlan = {
 
         // デイリーは地域ごと。ワールドで1日1回なので、ほかのキャラが選んだ地域は出さない。
         // 区分の名前を押すと、その区分の残りをまとめて入れる／外す。
-        const takenDaily = this.dailyTaken(ch.server, ch.id);
+        const takenDaily = new Map();
+        this.onChars(ch.server).forEach(o => { if (o.id !== ch.id) this.cfg(o.id).dailyOn.forEach(id => takenDaily.set(id, o.name)); });
         const dailyHTML = this.DAILY_GROUPS.map(g => {
             const regs = expRegionData.filter(r => r.daily > 0 && g.test(r) && !takenDaily.has(r.id));
+            // ほかのキャラが受け取る地域は出さない代わりに、だれの担当かを書く
+            const by = [...new Set(expRegionData.filter(r => r.daily > 0 && g.test(r) && takenDaily.has(r.id)).map(r => takenDaily.get(r.id)))].map(expEsc).join('・');
             const allOn = regs.length && regs.every(r => c.dailyOn.includes(r.id));
             return `<div class="expp-dgrp">
                 <button type="button" class="mm-chip expp-grp" aria-pressed="${!!allOn}" ${regs.length ? '' : 'disabled'} onclick="${this.NS}.toggleDailyGroup('${ch.id}','${g.id}')">${g.label}</button>
-                <div class="flex flex-wrap items-center gap-1">                ${regs.map(r => chip(c.dailyOn.includes(r.id), this.REGION_SHORT[r.id] || r.name, `${this.NS}.toggleDaily('${ch.id}','${r.id}')`, false, `${r.name} Lv${r.lv}+`, this.REGION_ICON[r.id] || '')).join('') || '<span class="text-[11px] text-slate-600">—</span>'}</div>
+                <div class="flex flex-wrap items-center gap-1">                ${regs.map(r => chip(c.dailyOn.includes(r.id), (this.REGION_SHORT[r.id] || r.name) + from(r.lv), `${this.NS}.toggleDaily('${ch.id}','${r.id}')`, false, `${r.name} Lv${r.lv}+`, this.REGION_ICON[r.id] || '')).join('')}${why(by && (regs.length ? `ほかは ${by} が担当` : `${by} が担当`))}</div>
             </div>`;
         }).join('');
 
         const fetchNote = fetching === 'loading' ? '<span class="loading loading-spinner loading-xs"></span>'
-            : fetching === 'error' ? '<span class="text-[10px] text-red-400">取得できません</span>'
-            : c.fetchedAt ? `<span class="text-[10px] text-slate-500">${new Date(c.fetchedAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })} 取得</span>` : '';
+            : fetching === 'error' ? '<span class="text-[11px] text-red-400">取得できません</span>'
+            : c.fetchedAt ? `<span class="text-[11px] text-slate-500">${new Date(c.fetchedAt).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })} 取得</span>` : '';
 
         return `
         <div class="expp-char border-l-${col}-400">
@@ -1301,11 +1358,13 @@ const expPlan = {
                 <div class="flex flex-wrap items-center gap-1.5">
                     <select class="select select-xs font-mono w-14" onchange="${this.NS}.set('${ch.id}','monpa',this.value)">${monpaOpts}</select>
                     <span class="text-[11px] text-slate-500">回/日</span>
+                    ${why(monpaMax <= 0 ? `ワールドの1日${L.monpaPerWorld}回をほかのキャラで使い切り` : '')}
                 </div>
                 ${this.rowLbl('weekly', '毎週')}
                 <div class="flex flex-wrap items-center gap-1.5">
                     ${chip(c.weekly, 'アーケイン週課', `${this.NS}.toggle('${ch.id}','weekly')`, false, '', this.ICON.weekly.img)}
                     ${chip(c.mpe, 'モンパエクストリーム', `${this.NS}.toggle('${ch.id}','mpe')`, mpeFull, mpeFull ? `このワールドは週${L.mpePerWorld}キャラまで` : 'Lv260+', this.ICON.mpe.img)}
+                    ${why(mpeFull ? `週${L.mpePerWorld}キャラの枠は ${this.onChars(ch.server).filter(o => this.cfg(o.id).mpe).map(o => expEsc(o.name)).join('・')}` : lvNow < 260 ? 'モンパエクストリームは Lv260 から' : '')}
                 </div>
                 ${this.rowLbl('epic', 'エピダン')}
                 <div><span class="mm-seg is-xs">${epicChips}</span></div>
@@ -1355,10 +1414,8 @@ const expPlan = {
         const rows = this.planChars().map(ch => ({ ch, r: results.get(ch.id) })).filter(x => x.r);
         if (!rows.length) {
             // 計算する前も表の形を見せる
-            return `<div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
-                <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                    <i data-lucide="flag" class="w-4 h-4 text-indigo-400"></i>
-                    <span class="text-sm font-bold text-white">${expDate.short(st.end)} 時点</span>
+            return `<div>
+                <div class="mm-sec-h expp-h"><h3>${expDate.short(st.end)} 時点</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="table table-sm expp-result">
@@ -1381,36 +1438,29 @@ const expPlan = {
             const open = !!this.logOpen[ch.id];
             return `
             <tr>
-                <td class="border-l-[3px] border-l-${col}-400"><div class="font-bold text-white">${expEsc(ch.name)}</div><div class="text-[10px] text-slate-500">${ch.server === 'CHALLENGER' ? 'Challenger' : 'Kronos'}</div>${this.rowNote(ch, r)}
-                    ${(r.log || []).length ? `<button class="btn btn-xs mt-1 gap-1" aria-expanded="${open}" onclick="${this.NS}.toggleLog('${ch.id}')"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>持ち物 ${used}回</button>` : ''}</td>
-                <td class="font-mono text-slate-300">Lv ${r.startLv}<div class="text-[10px] text-slate-500">${pct(r.startPct)}</div></td>
-                <td class="font-mono"><span class="text-white font-bold text-base">Lv ${r.endLv ?? '-'}</span><div class="text-[10px] text-slate-400">${pct(r.endPct)}${gained != null ? ` <span class="text-emerald-400">+${gained.toFixed(2)}</span>` : ''}</div></td>
-                <td class="font-mono">${r.target ? `Lv ${r.target}<div class="text-[10px] ${r.reach && r.reach <= st.end ? 'text-emerald-400' : 'text-slate-400'}">${r.reach ? expDate.short(r.reach) : '10年以上'}</div>` : '<span class="text-slate-600">-</span>'}</td>
-                <td class="w-[34%]"><div class="expp-src">${bar}</div><div class="text-[10px] text-slate-500 mt-0.5 font-mono">${expFmt(total)} EXP</div></td>
+                <td class="border-l-[3px] border-l-${col}-400"><div class="font-bold text-white">${expEsc(ch.name)}</div><div class="text-[11px] text-slate-500">${ch.server === 'CHALLENGER' ? 'Challenger' : 'Kronos'}</div>${this.rowNote(ch, r)}</td>
+                <td class="font-mono text-slate-300">Lv ${r.startLv}<div class="text-[11px] text-slate-500">${pct(r.startPct)}</div></td>
+                <td class="font-mono"><span class="text-white font-bold text-base">Lv ${r.endLv ?? '-'}</span><div class="text-[11px] text-slate-400">${pct(r.endPct)}${gained != null ? ` <span class="text-emerald-400">+${gained.toFixed(2)}</span>` : ''}</div></td>
+                <td class="font-mono">${r.target ? `Lv ${r.target}<div class="text-[11px] ${r.reach && r.reach <= st.end ? 'text-emerald-400' : 'text-slate-400'}">${r.reach ? expDate.short(r.reach) : '10年以上'}</div>` : '<span class="text-slate-600">-</span>'}</td>
+                <td class="w-[34%]"><div class="expp-src">${bar}</div><div class="flex items-center justify-between gap-2 mt-1 text-[11px] text-slate-500 font-mono"><span>${expFmt(total)} EXP</span>${(r.log || []).length ? `<button class="btn btn-xs gap-1 font-sans" aria-expanded="${open}" onclick="${this.NS}.toggleLog('${ch.id}')"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>持ち物 ${used}回</button>` : ''}</div></td>
             </tr>${open ? `<tr class="expp-logrow"><td colspan="5" class="border-l-[3px] border-l-${col}-400">${this.logHTML(r.log)}</td></tr>` : ''}`;
         }).join('');
-        const legend = this.SRC.map(s => `<span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-sm inline-block" style="background:${s.color}"></i>${s.label}</span>`).join('');
+        // 凡例は表の中で使っている種類だけ
+        const legend = this.SRC.filter(s => rows.some(({ r }) => r.src[s.id] > 0)).map(s => `<span class="inline-flex items-center gap-1"><i class="w-2 h-2 rounded-sm inline-block" style="background:${s.color}"></i>${s.label}</span>`).join('');
         return `
-        <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
-            <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                <i data-lucide="flag" class="w-4 h-4 text-indigo-400"></i>
-                <span class="text-sm font-bold text-white">${expDate.short(st.end)} 時点</span>
-                <div class="flex-1"></div>
-                <div class="flex flex-wrap gap-2 text-[10px] text-slate-400">${legend}</div>
-            </div>
+        <div>
+            <div class="mm-sec-h expp-h"><h3>${expDate.short(st.end)} 時点</h3></div>
             <div class="overflow-x-auto">
                 <table class="table table-sm expp-result">
                     <thead><tr><th>キャラ</th><th>開始</th><th>期日</th><th>目標</th><th>期間中の EXP の内訳</th></tr></thead>
                     <tbody>${body}</tbody>
                 </table>
             </div>
+            <div class="expp-legend"><span class="text-slate-500">内訳の色</span>${legend}</div>
         </div>
-        <div class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden">
-            <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                <i data-lucide="chart-line" class="w-4 h-4 text-indigo-400"></i>
-                <span class="text-sm font-bold text-white">Lv の推移</span>
-            </div>
-            <div class="p-3 h-[340px]"><canvas id="${this.ID}-chart"></canvas></div>
+        <div>
+            <div class="mm-sec-h expp-h"><h3>Lv の推移</h3></div>
+            <div class="px-4 pb-3 h-[300px]"><canvas id="${this.ID}-chart"></canvas></div>
         </div>`;
     },
 
@@ -1433,14 +1483,33 @@ const expPlan = {
             borderDash: this.world === 'ALL' || ch.server === this.world ? [] : [4, 3],
             pointRadius: 0, tension: 0.15,
         }));
+        // 凡例と線を見比べなくて済むよう、名前は線の右端に線と同じ色で書く。重なるときは上下にずらす
+        const nameOf = d => d.label.length > 14 ? d.label.slice(0, 13) + '…' : d.label;
+        const font = '600 11px "IBM Plex Sans JP", sans-serif';
+        const ctx2 = cv.getContext('2d'); ctx2.font = font;
+        const nameW = Math.ceil(Math.max(0, ...datasets.map(d => ctx2.measureText(nameOf(d)).width))) + 12;
+        const endNames = { id: 'endNames', afterDatasetsDraw: (chart) => {
+            const { ctx, chartArea: a, scales: { y } } = chart;
+            const H = 14;
+            const items = chart.data.datasets.map(d => ({ d, v: d.data.filter(v => v != null).pop() })).filter(x => x.v != null)
+                .map(x => ({ ...x, at: y.getPixelForValue(x.v) })).sort((p, q) => p.at - q.at);
+            items.forEach((it, i) => { if (i) it.at = Math.max(it.at, items[i - 1].at + H); });
+            // 下にはみ出したら、下から詰め直す
+            for (let i = items.length - 1, max = a.bottom - 4; i >= 0; i--, max -= H) items[i].at = Math.min(items[i].at, max);
+            ctx.save(); ctx.font = font; ctx.textBaseline = 'middle';
+            items.forEach(it => { ctx.fillStyle = it.d.borderColor; ctx.fillText(nameOf(it.d), a.right + 8, it.at); });
+            ctx.restore();
+        } };
         this.chart = new Chart(cv, {
+            plugins: [endNames],
             type: 'line',
             data: { labels: labels.map(d => expDate.short(d)), datasets },
             options: {
                 responsive: true, maintainAspectRatio: false, animation: false,
+                layout: { padding: { right: nameW } },
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
-                    legend: { labels: { color: mmColor('tx-body'), boxWidth: 10, font: { size: 11 } } },
+                    legend: { display: false },
                     tooltip: { callbacks: {
                         label: ctx => `${ctx.dataset.label}: Lv ${Math.floor(ctx.parsed.y)} ${((ctx.parsed.y % 1) * 100).toFixed(1)}%`,
                         // その日に使った持ち物
@@ -1452,8 +1521,8 @@ const expPlan = {
                     } },
                 },
                 scales: {
-                    x: { ticks: { color: mmColor('tx-faint'), maxTicksLimit: 10, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
-                    y: { ticks: { color: mmColor('tx-sub'), precision: 0, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                    x: { ticks: { color: mmColor('tx-faint'), maxTicksLimit: 10, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                    y: { ticks: { color: mmColor('tx-sub'), precision: 0, font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
                 },
             },
         });
