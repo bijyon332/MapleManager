@@ -46,13 +46,19 @@ const app = {
     },
     // f（左右反転）のときは透かしの欄ごと裏返すので、位置を left 基準にして見た目は右端からの距離のままにする。
     // --wm-face は右上の顔のあたりを濃くする範囲の中心（裏返すと左右も入れ替わる）
+    JOB_ART_BASE_W: 304,
     jobArtVars(pos) {
         // 縁を薄くするマスクの大きさ（幅は絵と同じ%、高さは幅×縦横比）。KMS イラストは 960x540、立ち絵は 395x400
         const illust = pos.kind === 'illust';
         const edge = `;--wm-mw:${pos.z}%;--wm-zr:${+(pos.z / 100 * (illust ? 540 / 960 : 400 / 395)).toFixed(4)};--wm-ef:${illust ? '18%' : '0%'}`;
+        // 位置は Job Art Position のカード（ボス欄の幅 304px）で合わせた px。カードの幅が変わっても
+        // 同じ構図に見えるよう、欄の幅に対する割合に直す（100cqw は padding を除いた幅なので、左右の --mx-pad を足す）
+        const at = (px) => `calc((100cqw + var(--mx-pad) * 2) * ${+(px / this.JOB_ART_BASE_W).toFixed(4)})`;
+        // 上にメルの帯（36px）を敷いたので、顔が帯に隠れない分だけ絵を下げる
+        const top = `calc((100cqw + var(--mx-pad) * 2) * ${+(pos.y / this.JOB_ART_BASE_W).toFixed(4)} + 28px)`;
         return (pos.f
-            ? `;--wm-pos:left ${pos.x}px top ${pos.y}px;--wm-size:${pos.z}% auto;--wm-flip:-1;--wm-mask:to left;--wm-face:20%`
-            : `;--wm-pos:right ${pos.x}px top ${pos.y}px;--wm-size:${pos.z}% auto;--wm-flip:1;--wm-mask:to right;--wm-face:80%`) + edge;
+            ? `;--wm-pos:left ${at(pos.x)} top ${top};--wm-size:${pos.z}% auto;--wm-flip:-1;--wm-mask:to left;--wm-face:20%`
+            : `;--wm-pos:right ${at(pos.x)} top ${top};--wm-size:${pos.z}% auto;--wm-flip:1;--wm-mask:to right;--wm-face:80%`) + edge;
     },
     // カードの角の飾り線に使うサーバー色（Tailwind の色名 → 400 の値。既定の2色はトークンから読む。ほかは System で選ぶ人向けの色見本）
     SERVER_HEX: { emerald: 'var(--mm-kronos)', purple: 'var(--mm-challenger)', violet: '#a78bfa', indigo: '#818cf8', sky: '#38bdf8', cyan: '#22d3ee', teal: '#2dd4bf', amber: '#fbbf24', yellow: '#facc15', orange: '#fb923c', rose: '#fb7185', red: '#f87171', pink: '#f472b6', blue: '#60a5fa', lime: '#a3e635', green: '#4ade80' },
@@ -1050,30 +1056,26 @@ const app = {
 
 
     // 上部バーの収入欄。左に「週 / 月」の切り替え、右寄せでサーバーごとの枠（左線がサーバー色）。
-    // 枠の中は、左に結晶の個数（上限で赤）と上限までの進み具合のバー、右にサーバー名と収入（全桁）。
+    // 枠の中は、上段にサーバー名と結晶の個数（上限で赤）、下段に収入（全桁）、下端に上限までの進み具合のバー。
     // Kronos / Challenger の枠はそのままサーバーの切り替えボタンを兼ねる（別の切り替えボタンを置くと上部バーに収まらない）。
     // 幅を固定して、桁が変わっても横の並びを動かさない。
-    headerStatsHTML({ revMode, k, c, worldLimit, kOn, cOn }) {
+    headerStatsHTML({ revMode, k, c, worldLimit }) {
         const full = n => Math.floor(n).toLocaleString();
-        const srv = (key, name, color, s, on) => `
-            <button type="button" onclick="app.setServer('${key}')" aria-pressed="${this.data.config.activeServer === key}" title="${name} に切り替え（結晶 ${s.count}/${worldLimit}、残り ${Math.max(0, worldLimit - s.count)}）"
-                class="mm-srv border-l-${color}-400 ${on ? '' : 'opacity-45 hover:opacity-80'}">
-                <span class="flex flex-col items-center gap-1 leading-none">
-                    <span class="font-mono text-[11px] ${s.count >= worldLimit ? 'text-red-400' : 'text-slate-300'}">${s.count}/${worldLimit}</span>
-                    <progress class="progress w-12 h-1 text-${color}-400" value="${Math.min(s.count, worldLimit)}" max="${worldLimit}"></progress>
-                </span>
-                <span class="flex flex-col items-end gap-1 leading-none">
-                    <span class="text-[10px] font-bold tracking-widest text-${color}-400">${name.toUpperCase()}</span>
-                    <span class="mm-srv-v">${full(s.rev)}</span>
-                </span>
+        const srv = (key, name, color, s) => `
+            <button type="button" onclick="app.setServer('${key}')" aria-pressed="${['ALL', key].includes(this.data.config.activeServer)}" title="${name} に切り替え（結晶 ${s.count}/${worldLimit}、残り ${Math.max(0, worldLimit - s.count)}）"
+                class="mm-srv" style="--sc:${this.SERVER_HEX[color] || 'var(--mm-tx-sub)'}">
+                <span class="mm-srv-n">${name}</span>
+                <span class="mm-srv-c ${s.count >= worldLimit ? 'is-full' : ''}">結晶 ${s.count}/${worldLimit}</span>
+                <span class="mm-srv-v">${full(s.rev)}</span>
+                <span class="mm-srv-bar" style="width:${Math.min(100, s.count / worldLimit * 100)}%"></span>
             </button>`;
         const seg = (mode, label) => `<button type="button" aria-pressed="${revMode === mode}" onclick="app.setRevenueMode('${mode}')">${label}</button>`;
         return `
             <div class="flex items-center gap-2 w-full min-w-0">
                 <div class="mm-seg is-xs" title="収入の集計期間">${seg('weekly', '週')}${seg('monthly', '月')}</div>
                 <div class="flex-1"></div>
-                ${srv('KRONOS', 'Kronos', this.data.config.serverKColor || 'emerald', k, kOn)}
-                ${srv('CHALLENGER', 'Challenger', this.data.config.serverCColor || 'purple', c, cOn)}
+                ${srv('KRONOS', 'Kronos', this.data.config.serverKColor || 'emerald', k)}
+                ${srv('CHALLENGER', 'Challenger', this.data.config.serverCColor || 'purple', c)}
             </div>`;
     },
 
@@ -1140,12 +1142,10 @@ const app = {
         const rev = (s) => Math.floor(revMode === 'monthly' ? (s.weekly * 4 + s.monthly) : s.weekly);
 
         const activeSrv = this.data.config.activeServer;
-        const kOpacity = activeSrv === 'ALL' || activeSrv === 'KRONOS' ? 'opacity-100' : 'opacity-40';
-        const cOpacity = activeSrv === 'ALL' || activeSrv === 'CHALLENGER' ? 'opacity-100' : 'opacity-40';
 
         const statsContainer = document.getElementById('dashboard-stats-container');
         if (statsContainer) {
-            statsContainer.innerHTML = this.headerStatsHTML({ revMode, k: { rev: rev(kStats), count: kStats.count }, c: { rev: rev(cStats), count: cStats.count }, worldLimit, kOn: kOpacity === 'opacity-100', cOn: cOpacity === 'opacity-100' });
+            statsContainer.innerHTML = this.headerStatsHTML({ revMode, k: { rev: rev(kStats), count: kStats.count }, c: { rev: rev(cStats), count: cStats.count }, worldLimit });
         }
 
         const sortBar = document.getElementById('dashboard-sortbar');
@@ -1171,7 +1171,7 @@ const app = {
             <button type="button" onclick="app.openAddCharacterFromDashboard()" class="btn btn-dashed h-auto min-h-24 flex-col gap-1 font-normal text-slate-500 hover:text-indigo-300">
                 <i data-lucide="plus" class="w-6 h-6"></i>
                 <span class="text-sm font-bold">キャラを追加</span>
-                <span class="text-[10px]">名前を入れるとランキングから Lv・職業を取得</span>
+                <span class="text-[11px]">名前を入れるとランキングから Lv・職業を取得</span>
             </button>`;
 
         c.innerHTML = activeChars.map(char => {
@@ -1217,7 +1217,7 @@ const app = {
                         <div class="mx-boss-ic">${img ? `<img src="${img}" alt="" onerror="this.nextElementSibling.style.display='';this.remove()">` : ''}<span class="mx-boss-nm" ${img ? 'style="display:none"' : ''}>${(bossByEn(b.name) || {}).shortEn || b.name}</span>${b.pSize > 1 ? `<i class="mx-boss-ps">×${b.pSize}</i>` : ''}<span class="mx-boss-df">${b.difficulty}</span></div></div>`;
                 }).join('') + (rest.length ? `<div class="mx-boss mx-boss-more" title="${rest.map(b => `${b.difficulty} ${b.name}`).join('\n')}"><div class="mx-boss-ic">+${rest.length}<span class="mx-boss-df">more</span></div></div>` : '');
             };
-            // 消し込み済みは週・月とも「COMPLETE」（枠で囲み、中を沈める。週も月も完了の緑）
+            // 消し込み済みは週・月とも「COMPLETE」（枠で囲み、中を沈める。週は紫、月は黄）
             const completeMark = `<div class="mx-complete"><i data-lucide="check-circle-2"></i><span>COMPLETE</span></div>`;
             const art = char.classImage ? this.jobArtFor(char) : null;
 
@@ -1225,26 +1225,26 @@ const app = {
             <div class="mx-card ${allDone ? 'mx-done' : ''}" style="--sc:${this.SERVER_HEX[sCol] || 'var(--mm-tx-sub)'}${char.classImage ? `;--wm:url('${(art && art.src) || char.classImage}')${this.jobArtVars(art || JOB_ART_DEFAULT)}` : ''}">
                 <div class="mx-art" onclick="app.openCharModal('${char.id}')" title="${char.name} を編集">
                     ${char.image ? `
-                    <img class="mx-avatar" src="${char.image}" alt="${char.name}" onerror="this.remove()">` : (char.classImage ? `<img src="${char.classImage}" style="${this.getCharImgStyle(char)}">` : '')}
+                    <img class="mx-avatar" src="${char.image}" alt="${char.name}" onerror="this.remove()">` : (char.classImage ? `<img src="${char.classImage}" style="${this.getCharImgStyle(char)}">` : '<span class="mx-noart"><i data-lucide="user-round"></i></span>')}
                     ${char.role ? `<span class="mx-role badge badge-xs font-mono font-bold mm-role-${char.role.toLowerCase()}">${char.role}</span>` : ''}
                     <div class="mx-id">
-                        <div class="mx-lvjob"><span class="mx-lv">Lv.${char.level || '?'}</span><span class="mx-job">${char.job || '—'}</span></div>
+                        <div class="mx-lvjob"><span class="mx-lv">Lv.${char.level || '—'}</span><span class="mx-job ${char.job ? '' : 'is-none'}" title="${char.job || ''}">${char.job || '職業未設定'}</span></div>
                         <h3 class="mx-name" title="${char.name}">${char.name}</h3>
                         <div class="mx-scout" title="Scouter の HEXA換算（防御率380%）">${scout ? `HEXA換算 <b>${scout.b380h.toLocaleString()}</b>` : 'HEXA換算 <i>—</i>'}</div>
                     </div>
                 </div>
                 <div class="mx-main">
                     <div class="mx-top">
-                        <div class="mx-meso" title="週の収入（上位${charLimit}体）${rentCost ? `\nレンタル費 −${Math.floor(rentCost).toLocaleString()} を引いた額` : ''}">${Math.floor(localMaxTotal).toLocaleString()}<small>メル</small></div>
-                        <div class="mx-count"><b>${countAll}</b>/${wkSorted.length}</div>
+                        <div class="mx-meso ${wkSorted.length || rentCost ? '' : 'is-none'}" title="週の収入（上位${charLimit}体）${rentCost ? `\nレンタル費 −${Math.floor(rentCost).toLocaleString()} を引いた額` : ''}">${wkSorted.length || rentCost ? `${Math.floor(localMaxTotal).toLocaleString()}<small>メル</small>` : '—'}</div>
+                        <div class="mx-count">週ボス<b>${wkSorted.length ? `${countAll}/${wkSorted.length}` : '—'}</b></div>
                     </div>
                     ${mB.length ? `
                     <div class="mx-mo ${isMonthlyDone ? 'is-done' : ''}" onclick="app.toggleCharDone('${char.id}','monthly')" title="${isMonthlyDone ? 'クリックで消し込みを解除' : 'クリックで月ボスを消し込む'}">
                         <div class="mx-grid mx-grid-mo">${tiles(mB, 2)}</div>
                         ${isMonthlyDone ? completeMark : ''}
-                    </div>` : '<div class="mx-mo mx-mo-none">月ボスなし</div>'}
+                    </div>` : `<div class="mx-mo mx-mo-none"><div class="mx-grid mx-grid-mo"><span>月ボスなし</span></div></div>`}
                     <div class="mx-wk ${isWeeklyDone ? 'is-done' : ''}" ${wkSorted.length ? `onclick="app.toggleCharDone('${char.id}','weekly')" title="${isWeeklyDone ? 'クリックで消し込みを解除' : 'クリックで週ボスをまとめて消し込む'}"` : ''}>
-                        ${wkSorted.length ? `<div class="mx-grid">${tiles(wkSorted, 14)}</div>${isWeeklyDone ? completeMark : ''}` : '<div class="mx-none mx-none-wk">週ボスなし</div>'}
+                        <div class="mx-grid">${tiles(wkSorted, 14)}</div>${wkSorted.length ? (isWeeklyDone ? completeMark : '') : '<div class="mx-none mx-none-wk">週ボスなし</div>'}
                     </div>
                 </div>
                 <!-- カード下の帯は横幅いっぱい。HEXA は立ち絵の列と同じ幅、残りの3つで右の幅を3等分 -->
@@ -1256,7 +1256,25 @@ const app = {
                 </div>
             </div>`;
         }).join('') + addCardHTML;
+        this.fitCardNames();
         lucide.createIcons();
+    },
+    // カードの名前と職業は「…」で切らない。入りきらないときだけ幅の狭い書体に替え、
+    // それでも足りなければ字を小さくし（下限 11px）、最後に字間を詰める。
+    // 列の幅はどのカードも同じなので、描いた直後・フォントが届いたとき・窓の幅が変わったときに測る。
+    fitCardNames() {
+        const over = (n) => n.scrollWidth > n.clientWidth;
+        const fit = () => document.querySelectorAll('#dashboard-list .mx-name, #dashboard-list .mx-job').forEach(n => {
+            n.style.fontSize = n.style.letterSpacing = '';
+            n.classList.remove('is-tight');
+            if (!over(n)) return;
+            n.classList.add('is-tight');
+            for (let px = parseFloat(getComputedStyle(n).fontSize) - 1; px >= 11 && over(n); px--) n.style.fontSize = px + 'px';
+            for (let sp = 1; sp <= 8 && over(n); sp++) n.style.letterSpacing = -sp / 10 + 'px';
+        });
+        if (!this._fitBound) { this._fitBound = true; window.addEventListener('resize', fit); }
+        fit();
+        if (document.fonts) document.fonts.load('700 16px "Saira Extra Condensed"').then(() => document.fonts.ready).then(fit).catch(() => {});
     },
     // カードの UPGRADE から、そのキャラの Upgrade Priority をモーダルで開く（HEXA と同じ形）。
     // Upgrade Priority のJSは遅延読み込みなので、先に読み込む。

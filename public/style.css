@@ -30,6 +30,8 @@
     --mm-cat-gray: #cbd5e1;
     /* 週ボス・月ボスと、カードの帯4つ */
     --mm-week: var(--mm-cat-violet); --mm-month: var(--mm-cat-gold);
+    /* カードの消し込み（COMPLETE）。ゲーム内の色（週＝紫、月＝黄）と分かるよう、見出しより少し鮮やかにする */
+    --mm-week-done: #b08cf0; --mm-month-done: #e2c04a;
     --mm-band-hexa: var(--mm-cat-violet); --mm-band-upgrade: var(--mm-cat-sky); --mm-band-scouter: var(--mm-cat-gold); --mm-band-symbol: var(--mm-cat-pink);
     /* 難易度 */
     --mm-diff-easy: #94a3b8; --mm-diff-normal: var(--mm-cat-cyan); --mm-diff-hard: var(--mm-cat-red); --mm-diff-chaos: var(--mm-cat-gold); --mm-diff-extreme: #d3514c;
@@ -333,8 +335,18 @@ body {
 
 /* ---------- Character Manager のキャラカード（v6 案、2026-10-05 bi 了承） ----------
    左は立ち絵、下に「Lv 職業」と名前の2行。右はメル、月ボス1行、週ボス7×2、HEXA / UPGRADE / SCOUTER の帯。
-   左端にサーバー色の太線。月ボス1行・週ボス2行の枠は必ず取り、全カードの高さを揃える。 */
-.mx-card { position: relative; display: grid; grid-template-columns: 124px 1fr; width: 100%; background: var(--mm-face); border: 1px solid color-mix(in srgb, var(--mm-tx-strong) 15%, transparent); overflow: hidden; }
+   左端にサーバー色の太線。月ボス1行・週ボス2行の枠は必ず取り、全カードの高さを揃える。
+   幅は無理に広げず、横に並ぶ枚数を優先する（2026-12-23 bi「横に3つ、余裕があれば4つ」）。
+   1920px で4枚、1366px で3枚。3枚に足りない幅では2枚にして、1枚の幅は 460px で止める。 */
+#view-dashboard { container-type: inline-size; }
+.mx-list { display: grid; gap: 8px; grid-template-columns: repeat(1, minmax(0, 460px)); }
+@container (min-width: 700px) { .mx-list { grid-template-columns: repeat(2, minmax(0, 460px)); } }
+@container (min-width: 1040px) { .mx-list { grid-template-columns: repeat(3, minmax(0, 460px)); } }
+@container (min-width: 1540px) { .mx-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* 1枚が狭くなる幅では、立ち絵の列を細くしてボスのマスの幅（難易度の字が入る幅）を守る */
+@container (min-width: 700px) and (max-width: 779px) { .mx-list .mx-card { --mx-art: 100px; --mx-pad: 6px; --mx-meso: 23px; } .mx-list .mx-id { padding: 3px 3px 4px 6px; } .mx-list .mx-lvjob { gap: 3px; } .mx-list .mx-lv { font-family: "Saira Extra Condensed", sans-serif; letter-spacing: 0; } }
+@container (min-width: 1040px) and (max-width: 1159px) { .mx-list .mx-card { --mx-art: 100px; --mx-pad: 6px; --mx-meso: 23px; } .mx-list .mx-id { padding: 3px 3px 4px 6px; } .mx-list .mx-lvjob { gap: 3px; } .mx-list .mx-lv { font-family: "Saira Extra Condensed", sans-serif; letter-spacing: 0; } }
+.mx-card { --mx-art: 114px; --mx-meso: 26px; --mx-tile: 40px; --mx-pad: 8px; --mx-gap: 2px; position: relative; display: grid; grid-template-columns: var(--mx-art) minmax(0, 1fr); width: 100%; background: var(--mm-face); border: 1px solid color-mix(in srgb, var(--mm-tx-strong) 15%, transparent); overflow: hidden; }
 .mx-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--sc); z-index: 3; }
 
 .mx-art { position: relative; overflow: hidden; background: var(--mm-inset); border-right: 1px solid color-mix(in srgb, var(--mm-tx-strong) 10%, transparent); cursor: pointer; }
@@ -342,67 +354,88 @@ body {
 .mx-art:hover img { filter: brightness(1.15); }
 /* キャラ画像は小さいドット絵を拡大するので、pixelated だと段差が目立つ。なめらかに拡大し、
    縁に濃い影を回して輪郭を締める（.mx-art img より強い指定にする） */
-.mx-art img.mx-avatar { position: absolute; left: 50%; bottom: 44px; z-index: 1; transform: translateX(-50%); width: 124px; image-rendering: auto; filter: drop-shadow(0 0 1px var(--mm-bg)) drop-shadow(0 4px 6px color-mix(in srgb, var(--mm-bg) 70%, transparent)) saturate(1.05); }
+.mx-art img.mx-avatar { position: absolute; left: 50%; bottom: 46px; z-index: 1; transform: translateX(-50%); width: calc(var(--mx-art) - 4px); image-rendering: auto; filter: drop-shadow(0 0 1px var(--mm-bg)) drop-shadow(0 4px 6px color-mix(in srgb, var(--mm-bg) 70%, transparent)) saturate(1.05); }
 .mx-art:hover img.mx-avatar { filter: drop-shadow(0 0 1px var(--mm-bg)) drop-shadow(0 4px 6px color-mix(in srgb, var(--mm-bg) 70%, transparent)) brightness(1.15); }
 .mx-role { position: absolute; top: 6px; left: 8px; z-index: 2; }
-.mx-id { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 3px 8px 4px 10px; background: color-mix(in srgb, var(--mm-bg) 90%, transparent); border-top: 1px solid var(--sc); }
-.mx-lvjob { display: flex; align-items: baseline; gap: 6px; line-height: 1; white-space: nowrap; }
+/* 画像も職業も無いキャラ（ランキング未取得）。ほかのカードと同じ骨格で、立ち絵の所に人の形を置く */
+.mx-noart { position: absolute; inset: 0 0 52px; display: grid; place-items: center; color: var(--mm-tx-off); }
+.mx-noart svg { width: 56px; height: 56px; stroke-width: 1.25; }
+.mx-id { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 3px 6px 4px 9px; background: color-mix(in srgb, var(--mm-bg) 90%, transparent); border-top: 1px solid var(--sc); }
+.mx-lvjob { display: flex; align-items: baseline; gap: 5px; line-height: 1; white-space: nowrap; }
 .mx-lv { font: 700 12px/1 "Saira Condensed", sans-serif; color: var(--sc); letter-spacing: .04em; flex: none; }
-.mx-job { font-size: var(--mm-fs-xs); line-height: 1.2; color: var(--mm-tx-sub); overflow: hidden; text-overflow: ellipsis; }
-.mx-name { font: 800 16px/1.15 "Saira Condensed", sans-serif; color: var(--mm-tx-strong); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 名前と職業は切らない。入りきらないときだけ、描いたあとに幅の狭い書体（is-tight）へ替え、
+   それでも足りなければ字を小さくし（下限 11px）、最後に字間を詰める（script.js の fitCardNames） */
+.mx-job.is-none { color: var(--mm-tx-faint); }
+.mx-job { font: 600 12px/1.2 "Saira Condensed", "IBM Plex Sans JP", sans-serif; letter-spacing: .01em; color: var(--mm-tx-sub); overflow: hidden; text-overflow: ellipsis; }
+.mx-name { height: 19px; font: 800 16px/19px "Saira Condensed", sans-serif; color: var(--mm-tx-strong); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-name.is-tight, .mx-job.is-tight { font-family: "Saira Extra Condensed", "IBM Plex Sans JP", sans-serif; letter-spacing: 0; }
 /* 3行目は Scouter の HEXA換算（防御率380%）。未計算なら「—」 */
-.mx-scout { font: 500 10px/1.2 "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-scout { font: 500 11px/1.2 "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mx-scout b { font-weight: 700; color: var(--mm-tx-strong); font-variant-numeric: tabular-nums; }
 .mx-scout i { font-style: normal; color: var(--mm-tx-off); }
 
-.mx-main { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px 4px 10px; min-width: 0; }
-.mx-top { display: flex; align-items: baseline; gap: 4px; }
-.mx-meso { font: 700 26px/1 "Saira Condensed", sans-serif; color: var(--mm-meso); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
-.mx-meso small { font: 600 10px "IBM Plex Sans JP", sans-serif; color: var(--mm-tx-faint); margin-left: 4px; }
-.mx-count { margin-left: auto; font: 600 16px/1 "Saira Condensed", sans-serif; color: var(--mm-tx-sub); font-variant-numeric: tabular-nums; }
-.mx-count b { color: var(--mm-tx); font-weight: 700; }
-/* メルの数字は透かしの上に乗るので、濃い縁取りの影で読みやすくする */
-.mx-meso, .mx-count { text-shadow: 0 0 2px var(--mm-bg), 0 0 4px var(--mm-bg), 0 1px 2px var(--mm-bg); }
+.mx-main { display: flex; flex-direction: column; gap: 4px; padding: 0 var(--mx-pad) 4px; min-width: 0; }
+/* メルが主、週ボスの進み具合が従。文字の後ろの透かしは地色で沈めるが、箱や帯の縁は見せない
+   （2026-12-23 bi「枠が見えてるのがダサい」）。下へ向かってなめらかに消えるぼかしを、文字より広めに敷く */
+.mx-top { position: relative; display: flex; align-items: center; gap: 8px; height: 36px; }
+.mx-top::before { content: ""; position: absolute; inset: 0 calc(var(--mx-pad) * -1) -30px; z-index: -1; pointer-events: none; background: linear-gradient(var(--mm-face) 0, color-mix(in srgb, var(--mm-face) 86%, transparent) 40%, color-mix(in srgb, var(--mm-face) 45%, transparent) 68%, transparent); }
+.mx-meso { font: 700 var(--mx-meso)/1 "Saira Condensed", sans-serif; color: var(--mm-meso); font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
+.mx-meso small { font: 500 11px "IBM Plex Sans JP", sans-serif; color: var(--mm-tx-sub); margin-left: 4px; }
+.mx-meso.is-none { color: var(--mm-tx-off); }
+.mx-meso, .mx-count, .mx-mo-none span { text-shadow: 0 0 2px var(--mm-face), 0 0 5px var(--mm-face), 0 0 10px var(--mm-face); }
+.mx-count { margin-left: auto; font-size: 11px; line-height: 1; color: var(--mm-tx-sub); white-space: nowrap; }
+.mx-count b { font: 600 12px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx); margin-left: 4px; }
 
 /* 月ボス：週ボスと同じマス（38px、難易度は画像の下部に重ねる）を1行。消し込むと COMPLETE で覆う */
 .mx-mo { position: relative; cursor: pointer; }
 .mx-mo:hover .mx-boss-ic { box-shadow: inset 0 0 0 1px var(--mm-tx-off); }
-.mx-mo-none { height: 38px; display: flex; align-items: center; padding: 0 6px; font-size: var(--mm-fs-xs); color: color-mix(in srgb, var(--mm-tx-strong) 30%, transparent); cursor: default; }
+.mx-mo-none { height: var(--mx-tile); cursor: default; }
+.mx-mo-none .mx-grid { height: 100%; align-content: center; }
+.mx-mo-none span { grid-column: 2 / -1; align-self: center; margin-left: 8px; font-size: var(--mm-fs-xs); line-height: 1; color: var(--mm-tx-faint); }
+/* ボスが乗る場所の下地。空いているマスの所も薄く沈めて、背景の絵と区別する（2026-12-23 bi）。
+   マスごとに敷くと隙間が格子の線に見えるので1枚で敷き、縁も影でぼかして線や枠に見せない */
+.mx-wk::before, .mx-mo-none::before { content: ""; position: absolute; inset: 2px; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--mm-bg) 58%, transparent); box-shadow: 0 0 8px 5px color-mix(in srgb, var(--mm-bg) 58%, transparent); }
+.mx-mo-none::before { right: auto; width: calc((100% - 12px) / 7 - 4px); max-width: 48px; }
+.mx-count { margin-left: auto; font-size: 11px; line-height: 1; color: var(--mm-tx-sub); white-space: nowrap; }
+.mx-count b { font: 600 12px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx); margin-left: 4px; }
+
+/* 月ボス：週ボスと同じマス（38px、難易度は画像の下部に重ねる）を1行。消し込むと COMPLETE で覆う */
+.mx-mo { position: relative; cursor: pointer; }
+.mx-mo:hover .mx-boss-ic { box-shadow: inset 0 0 0 1px var(--mm-tx-off); }
+.mx-mo-none { height: var(--mx-tile); display: flex; align-items: center; cursor: default; }
+.mx-mo-none span { font-size: var(--mm-fs-xs); line-height: 1; color: var(--mm-tx-faint); }
 .mx-grid.mx-grid-mo { min-height: 0; }
-/* COMPLETE の枠はマスの外へ上下5px・左右6px はみ出すので、月・週・下の帯の間を空けて重ならないようにする */
-.mx-top { margin-bottom: 4px; }
-.mx-mo { margin-bottom: 10px; }
+.mx-top { margin-bottom: 2px; }
+.mx-mo { margin-bottom: 8px; }
 .mx-wk { margin-bottom: 6px; }
 
-/* 消し込み済み：暗い幕で上から覆い、枠と「◎ COMPLETE」。月も週も完了の緑（黄は警告専用なので月の金はやめた）。
-   緑はメルが主役なので、薄い地と明度を落とした枠にして文字の太さで読ませる。マス自体は薄くしない */
-.mx-complete { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; color: var(--mm-ok-soft); background: color-mix(in srgb, var(--mm-ok) 12%, color-mix(in srgb, var(--mm-bg) 74%, transparent)); border: 2px solid color-mix(in srgb, var(--mm-ok) 55%, transparent); }
+/* 消し込み済み：欄の全体を暗い幕と枠で覆い、中央に「◎ COMPLETE」（2026-12-23 bi。行だけの形は不採用）。
+   色はゲーム内と同じで、週ボス＝紫、月ボス＝黄。枠と地は薄くし、文字の太さで読ませる。字の大きさは週も月も同じ */
+.mx-complete { --cc: var(--mm-week-done); position: absolute; inset: -5px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; color: color-mix(in srgb, var(--cc) 82%, var(--mm-tx-strong)); background: color-mix(in srgb, var(--cc) 9%, color-mix(in srgb, var(--mm-bg) 74%, transparent)); border: 2px solid color-mix(in srgb, var(--cc) 70%, transparent); }
 .mx-complete svg { width: 17px; height: 17px; stroke-width: 2.25; }
-.mx-complete span { font: 700 16px/1 "IBM Plex Mono", monospace; letter-spacing: .28em; }
+.mx-complete span { font: 700 15px/1 "IBM Plex Mono", monospace; letter-spacing: .14em; }
+/* 月は左半分だけにして、右半分は職業絵の顔が見える窓として空けておく */
+.mx-mo .mx-complete { --cc: var(--mm-month-done); right: 46%; }
 .mx-lbl, .mx-none { font-size: var(--mm-fs-xs); color: var(--mm-tx-off); }
 .mx-wk { position: relative; } /* 地は敷かず、マスの隙間には透かしが見える。マス自体は不透明 */
-.mx-grid { display: grid; grid-template-columns: repeat(7, 38px); gap: 3px; min-height: 84px; align-content: start; } /* ボスが1行でも常に2行分の高さ */
-.mx-none-wk { height: 84px; display: grid; place-items: center; border: 1px dashed var(--mm-line); }
-.mx-boss { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
-.mx-boss-ic { position: relative; width: 100%; aspect-ratio: 1; max-width: 40px; background: var(--mm-inset); box-shadow: inset 0 0 0 1px var(--mm-line); display: grid; place-items: center; overflow: hidden; }
-.mx-boss-ic img { width: 100%; height: 100%; object-fit: cover; }
-.mx-boss-nm { font-size: 9px; line-height: 1.1; color: var(--mm-tx-body); text-align: center; padding: 0 2px; overflow: hidden; }
-.mx-boss-ps { position: absolute; top: 0; left: 0; font: 700 11px "IBM Plex Mono"; font-style: normal; color: #93c5fd; background: color-mix(in srgb, var(--mm-bg) 80%, transparent); padding: 0 2px; }
-.mx-boss-df { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 6px 0 2px; text-align: center; font: 700 11px/1 "Saira Condensed", sans-serif; color: var(--dc, var(--mm-tx-faint)); white-space: nowrap; background: linear-gradient(transparent, color-mix(in srgb, var(--mm-bg) 90%, transparent) 55%); }
+.mx-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 52px)); gap: var(--mx-gap); min-height: calc(var(--mx-tile) * 2 + var(--mx-gap)); align-content: start; } /* ボスが1行でも常に2行分の高さ */
+.mx-none.mx-none-wk { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mm-tx-faint); }
+.mx-boss { min-width: 0; }
+.mx-boss-ic { position: relative; width: 100%; height: var(--mx-tile); background: var(--mm-inset); box-shadow: inset 0 0 0 1px var(--mm-line); display: grid; place-items: center; overflow: hidden; }
+.mx-boss-ic img { position: absolute; inset: 0 0 13px; width: 100%; height: calc(100% - 13px); object-fit: cover; object-position: 50% 30%; }
+.mx-boss-nm { margin-bottom: 13px; font-size: 11px; line-height: 1.1; color: var(--mm-tx-body); text-align: center; padding: 0 2px; overflow: hidden; }
+.mx-boss-ps { position: absolute; top: 0; left: 0; font: 700 11px "IBM Plex Mono"; font-style: normal; color: var(--mm-tx-strong); background: color-mix(in srgb, var(--mm-bg) 80%, transparent); padding: 0 2px; }
+/* 難易度は絵に重ねず、マスの下に地色の帯を取ってフル表記（11px）。絵の顔が隠れない */
+.mx-boss-df { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: 15px; text-align: center; font: 700 11px/13px "Saira Extra Condensed", "Saira Condensed", sans-serif; letter-spacing: 0; color: var(--dc, var(--mm-tx-faint)); white-space: nowrap; background: var(--mm-bg); }
 /* 難易度の色線は画像より手前に引く（画像に隠れないように） */
 .mx-boss-ic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 2; background: var(--dc, var(--mm-line-strong)); }
 .mx-boss-more .mx-boss-ic::after { display: none; }
 .mx-d-easy { --dc: var(--mm-diff-easy); } .mx-d-normal { --dc: var(--mm-diff-normal); } .mx-d-hard { --dc: var(--mm-diff-hard); } .mx-d-chaos { --dc: var(--mm-diff-chaos); } .mx-d-extreme { --dc: var(--mm-diff-extreme); }
 .mx-boss-more .mx-boss-ic { font: 700 13px "Saira Condensed"; color: var(--mm-tx); box-shadow: inset 0 0 0 1px var(--mm-line-strong); }
 .mx-wk[onclick]:hover .mx-boss-ic { box-shadow: inset 0 0 0 1px var(--mm-tx-off); }
-.mx-wk .mx-complete { inset: -5px -6px; } /* アイコンの際にぴったり付けず、少し外まで大きめに覆う */
-/* 月の COMPLETE は左半分だけにして、右半分は職業絵の顔が見える窓として空けておく */
-.mx-mo .mx-complete { inset: -5px 46% -5px -6px; gap: 6px; }
-.mx-wk .mx-complete span { font-size: 17px; }
-.mx-mo .mx-complete span { font-size: 15px; letter-spacing: .2em; }
 
 /* 下の帯：最初から HEXA＝紫、UPGRADE＝水色、SCOUTER＝金、SYMBOL＝桃のカテゴリ色（低彩度）を付ける（入力済みかどうかで色は変えない） */
-.mx-tools { grid-column: 1 / -1; position: relative; z-index: 4; display: grid; grid-template-columns: 124px repeat(3, 1fr); border-top: 1px solid color-mix(in srgb, var(--mm-tx-strong) 10%, transparent); background: var(--mm-inset); }
+.mx-tools { grid-column: 1 / -1; position: relative; z-index: 4; display: grid; grid-template-columns: var(--mx-art) repeat(3, 1fr); border-top: 1px solid color-mix(in srgb, var(--mm-tx-strong) 10%, transparent); background: var(--mm-inset); }
 .mx-tool { position: relative; height: 24px; font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .1em; text-align: center; white-space: nowrap; }
 .mx-tool + .mx-tool { border-left: 1px solid color-mix(in srgb, var(--mm-tx-strong) 10%, transparent); }
 .mx-tool b { margin-left: 6px; font-weight: 700; }
@@ -421,12 +454,12 @@ body {
 .mx-main { position: relative; isolation: isolate; container-type: inline-size; }
 /* 絵の四辺は外に行くほど薄くして、絵の切れ目を見せない（KMS イラストだけ。立ち絵は元から背景が透明）。
    この縁のマスクは絵と同じ位置・大きさに置く。高さは --wm-zr（絵の幅の割合×縦横比）から出し、
-   幅の基準は透かしの欄（.mx-main の左右 padding 10px を含む幅）にそろえる */
+   幅の基準は透かしの欄（.mx-main の左右 padding --mx-pad を含む幅）にそろえる */
 .mx-main::before, .mx-main::after {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; /* メルの後ろのぼかし（.mx-top::before の -1）より奥 */
     background: var(--wm) var(--wm-pos, right -20px top -30px) / var(--wm-size, 62% auto) no-repeat;
     transform: scaleX(var(--wm-flip, 1));
-    --wm-msize: var(--wm-mw, 62%) calc((100cqw + 20px) * var(--wm-zr, .63));
+    --wm-msize: var(--wm-mw, 62%) calc((100cqw + var(--mx-pad) * 2) * var(--wm-zr, .63));
     --wm-edge-x: linear-gradient(to right, transparent, #000 var(--wm-ef, 0%), #000 calc(100% - var(--wm-ef, 0%)), transparent);
     --wm-edge-y: linear-gradient(transparent, #000 var(--wm-ef, 0%), #000 calc(100% - var(--wm-ef, 0%)), transparent);
     -webkit-mask-size: 100% 100%, var(--wm-msize), var(--wm-msize); mask-size: 100% 100%, var(--wm-msize), var(--wm-msize);
@@ -437,7 +470,7 @@ body {
 /* 全体は左ほど薄く */
 .mx-main::before { opacity: .45; filter: grayscale(.2); -webkit-mask-image: linear-gradient(var(--wm-mask, to right), transparent 0, #000 55%), var(--wm-edge-x), var(--wm-edge-y); mask-image: linear-gradient(var(--wm-mask, to right), transparent 0, #000 55%), var(--wm-edge-x), var(--wm-edge-y); }
 /* 右上（顔のあたり）だけ同じ絵をもう1枚重ねて濃くし、周りへなめらかに薄くする */
-.mx-main::after { opacity: .6; -webkit-mask-image: radial-gradient(ellipse 42% 60% at var(--wm-face, 80%) 22%, #000 30%, transparent 100%), var(--wm-edge-x), var(--wm-edge-y); mask-image: radial-gradient(ellipse 42% 60% at var(--wm-face, 80%) 22%, #000 30%, transparent 100%), var(--wm-edge-x), var(--wm-edge-y); }
+.mx-main::after { opacity: .6; -webkit-mask-image: radial-gradient(ellipse 42% 60% at var(--wm-face, 80%) 34%, #000 30%, transparent 100%), var(--wm-edge-x), var(--wm-edge-y); mask-image: radial-gradient(ellipse 42% 60% at var(--wm-face, 80%) 34%, #000 30%, transparent 100%), var(--wm-edge-x), var(--wm-edge-y); }
 
 /* DEV: Job Art Position（job_art_tool.js） */
 .ja { display: flex; flex-direction: column; gap: 12px; }
@@ -461,7 +494,7 @@ body {
 .ja-state { font-size: var(--mm-fs-sm); color: var(--mm-tx-sub); }
 .ja-previews { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
 .ja-cap { font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); margin-bottom: 4px; }
-.ja-card { width: 430px; }  /* ダッシュボードのカード幅（#dashboard-list の列幅）と同じ */
+.mx-card.ja-card { width: 430px; --mx-art: 124px; }  /* 透かしの位置はこの幅（ボス欄 304px）で合わせる。ダッシュボードでは欄の幅に合わせて拡大される */
 .ja-card .mx-main { cursor: grab; touch-action: none; user-select: none; }
 .ja-card .mx-main:active { cursor: grabbing; }
 .ja-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 0 0 12px; padding: 8px 10px; background: var(--color-base-100); border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); border-radius: var(--radius-box); font-size: var(--mm-fs-sm); color: var(--mm-tx-sub); }
@@ -794,8 +827,15 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 @keyframes bs-flash { 0% { box-shadow: 0 0 0 2px var(--mm-accent-mid); } 100% { box-shadow: 0 0 0 2px transparent; } }
 
 /* 上部バーの収入欄のサーバー枠（左線の色はサーバー色のユーティリティで付ける）。片方だけ選んでいるときは藍の枠も付く（末尾の共通部品）。 */
-.mm-srv { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px 0 10px; border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent); border-left-width: 3px; background: var(--color-base-200); white-space: nowrap; flex-shrink: 0; transition: opacity 0.15s; }
-.mm-srv-v { min-width: 14ch; text-align: right; font: 700 18px/1 "Saira Condensed", sans-serif; letter-spacing: 0.02em; color: var(--mm-tx); font-variant-numeric: tabular-nums; }
+/* 上部バーのサーバーごとの収入。左線・サーバー名・下の結晶バーがサーバー色（カードの左線と同じ色）で、
+   どちらのサーバーの合計かが色でつながる。選んでいない側も色は落とさず、数字だけ沈める。 */
+.mm-srv { position: relative; display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: center; column-gap: 14px; row-gap: 3px; height: 38px; min-width: 164px; padding: 0 10px 2px; border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent); border-left: 3px solid var(--sc); background: var(--color-base-200); white-space: nowrap; flex-shrink: 0; line-height: 1; }
+.mm-srv-n { font-size: 11px; font-weight: 700; color: var(--sc); text-align: left; }
+.mm-srv-c { font: 500 11px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--mm-tx-sub); text-align: right; }
+.mm-srv-c.is-full { color: var(--mm-danger); }
+.mm-srv-v { grid-column: 1 / -1; min-width: 14ch; text-align: right; font: 700 18px/1 "Saira Condensed", sans-serif; letter-spacing: 0.02em; color: var(--mm-tx-sub); font-variant-numeric: tabular-nums; }
+.mm-srv[aria-pressed="true"] .mm-srv-v { color: var(--mm-tx-strong); }
+.mm-srv-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--sc); }
 }
 
 /* legacy の外（ユーティリティより強い）。Tailwind 3 のとき ID 付きの指定で font-mono に勝っていたもの。 */
