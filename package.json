@@ -9,7 +9,6 @@
     "check": "node tools/check_hexa.js",
     "hexa:gen": "node tools/gen_hexa_data.js",
     "hexa:icons": "node tools/gen_hexa_data.js --icons",
-    "hexa:third": "node tools/gen_hexa_third_fd.js",
     "db:local": "wrangler d1 execute maplemanager-scheduler --local --file=./schema.sql",
     "db:remote": "wrangler d1 execute maplemanager-scheduler --remote --file=./schema.sql"
   },

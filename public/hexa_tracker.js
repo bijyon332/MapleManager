@@ -14,7 +14,8 @@
 const hexaTracker = {
     STORAGE_KEY: 'mapleManager_hexa_v1',
     CT_STORAGE_KEY: 'mapleManager_hexa_ct_v1',   // { classId: { skillKey: CT秒（0=なし） } }
-    AS_STORAGE_KEY: 'mapleManager_hexa_as_v1',   // { classId: { skillKey: true } } — AS0 の補正を乗せるノード
+    AS_STORAGE_KEY: 'mapleManager_hexa_as_v1',
+    SRC_STORAGE_KEY: 'mapleManager_hexa_src_v1', // 'kms' | 'gms' — 強化順マップのデータ（この端末だけ）   // { classId: { skillKey: true } } — AS0 の補正を乗せるノード
     AS_BONUS: 1.10,             // GMS の AS0（攻撃速度0段階、KMS にない）で伸びるノードの最終ダメージ倍率（bi 指定）
 
     // 討伐時間の補正（強化順マップ）。秒数はその戦闘で何秒打つかの目安。
@@ -62,6 +63,7 @@ const hexaTracker = {
     prioritySort: 'frag',   // 'frag' | 'erda'
     planCap: 'target',      // 'target' | 'max' — where the 効率順 chain stops
     mapView: 'list',        // 'list' | 'tiles' | 'timeline' — how 強化順マップ draws the chain
+    mapSource: 'kms',       // 'kms' | 'gms' — whose build order 強化順マップ follows (2026-12-23 bi: 別管理)
     mapCursor: 0,           // timeline position, in levels taken from where you are now
     markLog: [],            // 「強化した」の取り消し用。モーダルを閉じると消える
     data: {},
@@ -86,6 +88,9 @@ const hexaTracker = {
             const a = localStorage.getItem(this.AS_STORAGE_KEY);
             this.asData = a ? JSON.parse(a) || {} : {};
         } catch (e) { this.asData = {}; }
+        try {
+            if (localStorage.getItem(this.SRC_STORAGE_KEY) === 'gms') this.mapSource = 'gms';
+        } catch (e) {}
         this._loaded = true;
     },
 
@@ -355,6 +360,15 @@ const hexaTracker = {
         this.refreshAll();
     },
 
+    // GMS / KMS: whose build order 強化順マップ follows. The two are kept apart:
+    // GMS is hexa_data.js (gms-upgrade-tracker), KMS is hexa_kms.js (MapleScouter).
+    setMapSource(src) {
+        this.mapSource = src === 'gms' ? 'gms' : 'kms';
+        try { localStorage.setItem(this.SRC_STORAGE_KEY, this.mapSource); } catch (e) {}
+        this._tlKey = null;
+        this.refreshAll();
+    },
+
     // Cost of one level as the planner weighs it. Lv.1, 10, 20 and 30 cost
     // several times their neighbours; taken alone they always look like a bad
     // buy and get pushed to the back. Read each of them as a linear base cost
@@ -569,10 +583,11 @@ const hexaTracker = {
     //
     // hexa_kms.js (tools/gen_hexa_kms.js) carries MapleScouter's KMS order for
     // each class: [node key, level to raise it to, damage gained in % of damage at
-    // that point]. 強化順マップ always walks that order (2026-12-16 bi: GMS の振り順は
-    // なし、切り替えも不要), and "FD" there means MapleScouter's damage gain
-    // instead of the GMS node weights. Only a class the KMS data lacks (Sia,
-    // Erel Light) keeps the GMS greedy order. Gains are kept as 100·ln(1 + gain):
+    // that point]. With 強化順マップ on KMS (the default; 「データ GMS／KMS」 switch,
+    // 2026-12-23 bi: GMS版と KMS版は別管理) the map walks that order, and "FD"
+    // there means MapleScouter's damage gain instead of the GMS node weights. On
+    // GMS, and for a class the KMS data lacks (Sia, Erel Light), it is the GMS
+    // greedy order from hexa_data.js. Gains are kept as 100·ln(1 + gain):
     // those add up along the order, and kmsPct turns a sum back into a damage
     // increase. 進捗入力, the efficiency curve and the rankings stay on the GMS data.
 
@@ -582,11 +597,12 @@ const hexaTracker = {
     },
 
     kmsOn(classId) {
-        return !!this.kmsClass(classId);
+        return this.mapSource === 'kms' && !!this.kmsClass(classId);
     },
 
     // Before hexa_kms.js has arrived we can't tell yet; assume the class has it.
     kmsExpected(classId) {
+        if (this.mapSource !== 'kms') return false;
         return window.HEXA_KMS ? this.kmsOn(classId) : true;
     },
 
@@ -1392,12 +1408,21 @@ const hexaTracker = {
             seg(this.mapView === 'list', "hexaTracker.setMapView('list')", '効率順', '次に上げるものを1行ずつ並べる')
             + seg(this.mapView === 'tiles', "hexaTracker.setMapView('tiles')", 'マス', '同じ順番を左上から右へアイコンで並べる')
             + seg(this.mapView === 'timeline', "hexaTracker.setMapView('timeline')", 'タイムライン', 'ノードごとの行に、上げる時期を横に並べる')) : '';
+        // GMS / KMS: whose build order the map follows (KMS data loads on first use).
+        const kmsHas = !window.HEXA_KMS || !!this.kmsClass(this.modalClassId);
+        const kmsActive = this.mapSource === 'kms' && kmsHas;
+        const source = this.modalTab === 'map' ? group('データ',
+            seg(!kmsActive, "hexaTracker.setMapSource('gms')", 'GMS', 'GMS のノード係数（gms-upgrade-tracker）から、最終ダメージ / 消費リソース の順に並べる')
+            + (kmsHas
+                ? seg(kmsActive, "hexaTracker.setMapSource('kms')", 'KMS', 'MapleScouter（KMS）の振り順とダメージ増加%で並べる')
+                : `<button disabled title="この職業は KMS のデータがありません">KMS</button>`)) : '';
         const fixed = this.isProvisional(this.modalClassId) || this.kmsOn(this.modalClassId);
         const last = this.lastMark();
         const undo = last ? `<button onclick="hexaTracker.undoMark()" title="${this.escHtml(last.name)} Lv.${last.to}→${last.fromShown}\n押した順にさかのぼって戻します（残り${this.markLog.filter(m => m.trackingId === this.modalTrackingId).length}回分）"
             class="btn btn-xs ml-auto gap-1.5">
             <i data-lucide="undo-2" class="w-3.5 h-3.5 shrink-0"></i>取り消す<span class="inline-flex min-w-0 font-normal text-slate-400">（<span class="max-w-[11rem] truncate">${this.escHtml(last.name)}</span>&nbsp;Lv.${last.to}→${last.fromShown}）</span></button>` : '';
         return `<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border border-slate-800 bg-slate-900 px-2.5 py-2 mb-2">
+            ${source}
             ${view}
             ${fixed ? '' : group('並べ替え',
                 seg(this.prioritySort === 'frag', "hexaTracker.setPrioritySort('frag')", 'フラグメント効率', '最終ダメージ / ソルエルダフラグメント で並べ替え')
@@ -1744,7 +1769,7 @@ const hexaTracker = {
         const L = tl.total;
         // The line starts where you are now; it stays where you left it until
         // the chain itself changes (another character, sort or cap).
-        const key = [trackingId, classId, this.planCap, this.prioritySort].join('|');
+        const key = [trackingId, classId, this.planCap, this.prioritySort, this.mapSource].join('|');
         if (this._tlKey !== key) { this._tlKey = key; this.mapCursor = tl.nowK; }
         this.mapCursor = Math.max(0, Math.min(L, this.mapCursor | 0));
         const pos = k => tl.axisMax > 0 ? tl.axis[k] / tl.axisMax : 0;
