@@ -1468,3 +1468,72 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 .mm-toast.ok { border-color: var(--mm-ok-line); background: var(--mm-ok-bg); color: var(--mm-ok-soft); }
 .mm-toast.warn { border-color: var(--mm-warn-line); background: var(--mm-warn-bg); color: var(--mm-warn-soft); }
 .mm-toast.err { border-color: var(--mm-danger-line); background: var(--mm-danger-bg); color: var(--mm-danger-soft); }
+
+/* ---------- HEXA Tracker ----------
+   一覧（職業のカード）・Progress の行・Order Map と CT・AS の表。部品の見た目を上書きするのでレイヤーの外に置く */
+.hx-grp { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 12px; padding: 6px 16px; }
+.hx-grp > h3 { padding-top: 14px; font-size: var(--mm-fs-sm); font-weight: 700; color: var(--mm-tx-strong); }
+.hx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 4px; }
+/* 入力済み＝面から一段明るく、罫線つき。未入力＝罫線も地もなく、文字を落とす（押せることは指とホバーで出す） */
+.hx-card { position: relative; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 8px 4px 6px; border: 1px solid transparent; border-radius: var(--radius-field); text-align: left; cursor: pointer; overflow: hidden; }
+.hx-card > img { width: 34px; height: 34px; object-fit: contain; flex: none; opacity: .5; }
+.hx-card-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.hx-card-b > b { font-size: var(--mm-fs-md); font-weight: 600; line-height: 1.25; color: var(--mm-tx-sub); }
+.hx-card-v { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: var(--mm-fs-xs); line-height: 1.25; color: var(--mm-tx-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hx-card:hover { border-color: var(--mm-line-strong); background: color-mix(in srgb, var(--mm-tx) 4%, transparent); }
+.hx-card.is-on { border-color: var(--mm-line-strong); background: var(--mm-line); }
+.hx-card.is-on:hover { border-color: var(--mm-tx-faint); }
+.hx-card.is-on > img { opacity: 1; }
+.hx-card.is-on b { font-weight: 700; color: var(--mm-tx-strong); }
+.hx-card.is-on .hx-card-v { color: var(--mm-tx-sub); }
+.hx-card-v em { font-style: normal; color: var(--mm-cat-green); }
+.hx-card-v strong { font-size: var(--mm-fs-sm); color: var(--mm-cat-violet); }
+.hx-card > i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--mm-cat-violet); }
+
+.hx-dim { color: var(--mm-tx-faint); font-weight: 400; }
+.hx-sl { font-style: normal; color: var(--mm-tx-faint); }
+/* Progress: アイコン・名前・伸び・欠片・現在・目標・含める。列の幅は固定で、名前だけが伸び縮みし、入らなければ「…」で省く（1行のまま） */
+.hx-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 72px 46px 54px 54px 36px; align-items: center; column-gap: 8px; }
+.hx-row:not(.hx-th) { min-height: 38px; padding: 3px 0; }
+.hx-row + .hx-row { border-top: 1px solid color-mix(in srgb, var(--mm-line) 60%, transparent); }
+.hx-row.is-off > :not(input) { opacity: .6; }
+.hx-row > input { justify-self: center; }
+.hx-row > .select { width: 100%; padding-inline-start: 8px; }
+.hx-ic { display: grid; place-items: center; width: 28px; height: 28px; }
+.hx-ic > img { width: 26px; height: 26px; object-fit: contain; }
+.hx-ic > b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; color: var(--mm-tx-strong); }
+.hx-t { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hx-nm { min-width: 0; font-size: var(--mm-fs-md); line-height: 1.3; color: var(--mm-tx); }
+.hx-bar { position: relative; display: block; height: 3px; margin-top: 3px; background: color-mix(in srgb, var(--mm-tx) 9%, transparent); }
+.hx-bar > i { position: absolute; inset: 0 auto 0 0; } .hx-bar > i:first-child { opacity: .35; }
+.hx-n { text-align: right; font: 400 12px "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; color: var(--mm-tx-sub); white-space: nowrap; }
+.hx-n .hx-dim { font: 400 11px "IBM Plex Sans JP", sans-serif; }
+.hx-n.is-fd { display: flex; align-items: center; justify-content: flex-end; gap: 5px; } .hx-n.is-fd b { color: var(--mm-cat-green); } .hx-n.is-fd b.is-0 { font-weight: 400; color: var(--mm-tx-faint); }
+.hx-th { font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); }
+.hx-th > h3 { grid-column: 1 / 3; display: flex; align-items: center; gap: 8px; font-size: var(--mm-fs-base); font-weight: 700; color: var(--mm-tx-strong); }
+.hx-th > span { text-align: right; white-space: nowrap; } .hx-th > span:nth-of-type(n+3) { text-align: center; }
+@media (max-width: 75rem) {
+    .hx-cols { grid-template-columns: minmax(0, 1fr); }
+    .hx-cols > .mm-col + .mm-col { border-left: none; border-top: 1px solid var(--mm-line); }
+    .hx-hd-max { display: none; }
+}
+
+/* 効率順と CT・AS の表。1行 34px で、値は右寄せの列にそろえる。見出しはモーダルの上端に残す */
+.hx-tbl { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.hx-tbl th { position: sticky; top: -12px; z-index: 1; padding: 6px 10px; background: var(--color-base-100); box-shadow: inset 0 -1px 0 var(--mm-line-strong); font-size: var(--mm-fs-xs); font-weight: 500; color: var(--mm-tx-sub); text-align: right; white-space: nowrap; }
+.hx-tbl td { padding: 3px 10px; height: 34px; text-align: right; white-space: nowrap; }
+.hx-tbl tbody tr + tr > td { border-top: 1px solid color-mix(in srgb, var(--mm-line) 60%, transparent); }
+.hx-tbl tbody tr:hover > td { background: color-mix(in srgb, var(--mm-tx) 4%, transparent); }
+/* 名前の列は残りの幅だけを使い、はみ出す分を省く（max-width: 0 がないと、長い名前が列を押し広げる）。種類の札は省かない */
+.hx-tbl .hx-tn { width: 100%; max-width: 0; text-align: left; }
+.hx-l { display: flex; align-items: baseline; gap: 6px; } .hx-l > :not(.hx-t) { flex: none; }
+.hx-tbl td.hx-tn { font-size: var(--mm-fs-md); line-height: 1.3; color: var(--mm-tx); }
+.hx-tbl .hx-tn em { font-size: var(--mm-fs-xs); font-style: normal; font-weight: 600; white-space: nowrap; }
+.hx-tbl .hx-no { padding-right: 4px; color: var(--mm-tx-faint); }
+.hx-tbl .hx-ti { padding-inline: 6px; } .hx-tbl .hx-ti > * { max-width: none; margin: auto; }
+.hx-tbl .hx-lv { color: var(--mm-tx-faint); } .hx-tbl .hx-lv b { display: inline-block; min-width: 1.3em; font-size: var(--mm-fs-md); color: var(--mm-tx-strong); }
+.hx-tbl .hx-cum, .hx-tbl .hx-rate { color: var(--mm-tx-sub); }
+.hx-tbl .hx-gain { font-size: var(--mm-fs-md); font-weight: 700; color: var(--mm-cat-green); }
+.hx-ck > button { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--mm-line-strong); border-radius: var(--radius-field); color: var(--mm-tx-sub); cursor: pointer; }
+.hx-ck > button:hover { border-color: var(--mm-sel-line); background: var(--mm-sel-bg); color: var(--mm-tx-strong); }
+.hx-tbl.is-ct td { height: 38px; }

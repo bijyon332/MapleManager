@@ -58,7 +58,8 @@ const hexaTracker = {
         ASMODIAN: 'Asmodian',
     },
 
-    page: 'ranking',        // 'ranking' | 'tracker'
+    // 開いたときは必ず Tracker（bi 決定 2026-12-22）。自分の進捗を見に来る画面なので。最後に開いたタブは覚えない
+    page: 'tracker',        // 'tracker' | 'ranking'
     prioritySort: 'frag',   // 'frag' | 'erda'
     planCap: 'target',      // 'target' | 'max' — where the 効率順 chain stops
     mapView: 'list',        // 'list' | 'tiles' | 'timeline' — how 強化順マップ draws the chain
@@ -728,19 +729,32 @@ const hexaTracker = {
         return (this.kmsOn(classId) ? this.kmsPct(v) : v).toFixed(digits);
     },
 
-    // The note under the GMS views while the 3rd Skill Core's FD is provisional.
+    // 注記は「どこの値か」と「仮」の意味だけ。計算のしかたの説明は Guide の HEXA Tracker に置く。
     estNote(classId) {
         const cls = this.getClassSkills(classId);
         const s = cls && cls.skills.find(x => this.isEstimated(x));
-        return s ? `${this.escHtml(s.name)}（3rd Skill Core）の最終ダメージは、GMS のデータ元がまだ対応していないため、KMS（MapleScouter）の振り順データから換算した仮の値です。` : '';
+        return s ? `<span class="mm-tent">仮</span> ${this.escHtml(s.name)}（3rd Skill Core）の最終ダメージは、KMS の振り順データから換算した値です。` : '';
     },
 
-    // The note under every KMS view: where the order and the numbers come from.
     kmsNote(classId) {
         const k = this.kmsClass(classId);
         const d = window.HEXA_KMS || {};
-        return `MapleScouter（KMS）の振り順です（${this.escHtml(d.fetchedAt || '')} 取得、初期化後・フラグメント基準・一般ボス、${this.escHtml(k ? k.from : '')} のデータ）。今の進捗から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで並べています。${this.fightMults(this.modalTrackingId, classId) ? '討伐時間・CT・AS0 の補正をかけて、1回ごとの伸び÷フラグメントの大きい順に組み直しています（補正のないノードの前後関係は KMS のまま）。' : ''}
-            ダメージは MapleScouter の「その時点のダメージから何%伸びるか」で、合計は未強化の盤面からの伸びとして掛け合わせています。KMS の係数なので GMS とは違うことがあります。リソース消費量は GMS の正確な値です。`;
+        return `振り順とダメージの伸びは MapleScouter（KMS）の値です（${this.escHtml(d.fetchedAt || '')} 取得、初期化後・フラグメント基準・一般ボス、${this.escHtml(k ? k.from : '')} のデータ）。GMS とは違うことがあります。欠片とエルダは GMS の値です。${this.fightMults(this.modalTrackingId, classId) ? '討伐時間・CT・AS0 の補正で並べ直しています。' : ''}`;
+    },
+
+    // 強化順マップの3つの表示に共通の注記（元データの出どころ。無ければ出さない）
+    mapNote(classId, noFd, extra) {
+        const src = this.kmsOn(classId) ? this.kmsNote(classId)
+            : noFd ? '元データにまだないため、別の情報源の順番を並べた暫定の振り順です。欠片とエルダは正確な値です。'
+            : `最終ダメージはノード係数からの推定値です。${this.estNote(classId)}`;
+        return `<section class="mm-sec"><p class="mm-note">${extra ? extra + '<br>' : ''}${src}</p></section>`;
+    },
+
+    // 名前は1行だけ。入りきらない分は「…」で省き、行の高さをそろえる（bi 2026-12-23。Ren は折り返すと3行になる）。
+    // 「HEXA A / HEXA B / HEXA C」のように組になった名前は、2つ目からの「HEXA 」を省いて、先に見える名前を増やす。
+    // 完全な名前はホバーと読み上げに残す。
+    nameHTML(s) {
+        return '<span class="hx-t">' + String(s.name).split(' / ').map((n, i) => this.escHtml(i ? n.replace(/^HEXA /, '') : n)).join('<i class="hx-sl"> / </i>') + '</span>';
     },
 
     mapFdLabel(classId) {
@@ -850,12 +864,9 @@ const hexaTracker = {
         lucide.createIcons();
     },
 
+    // 高さを決めた内側のスクロールは置かず、ページのスクロール1本にする（id は refreshAll が使う）。
     buildHTML() {
-        return `<div class="flex flex-col h-[calc(100vh-8.5rem)]">
-            <div class="flex-1 overflow-y-auto custom-scrollbar pr-1" id="hexa-page">
-                ${this.buildPageBody()}
-            </div>
-        </div>`;
+        return `<div id="hexa-page">${this.buildPageBody()}</div>`;
     },
 
     // The page switch lives in the app's top bar (#hexa-nav in index.html), next
@@ -867,7 +878,7 @@ const hexaTracker = {
     },
 
     syncPageNav() {
-        for (const id of ['ranking', 'tracker']) {
+        for (const id of ['tracker', 'ranking']) {
             const btn = document.getElementById('hnav-' + id);
             if (!btn) continue;
             const on = this.page === id;
@@ -991,12 +1002,12 @@ const hexaTracker = {
         let list = '';
         rows.forEach((r, i) => {
             const medal = i === 0 ? 'var(--mm-cat-gold)' : i === 1 ? 'var(--mm-tx-body)' : i === 2 ? 'var(--mm-cat-orange)' : null;
-            list += `<tr onclick="hexaTracker.openForClass('${r.id}')" class="cursor-pointer hover:bg-base-200/70">
+            list += `<tr onclick="hexaTracker.openForClass('${r.id}')" class="cursor-pointer hover:bg-base-200/70" title="${this.escHtml(r.name)} のトラッカーを開く">
                 <td class="text-right font-bold tabular-nums" style="color:${medal || 'var(--mm-tx-faint)'}">${i + 1}</td>
                 <td><div class="flex items-center gap-2 min-w-0">
                     <img src="${r.path}" class="w-7 h-7 object-contain shrink-0" loading="lazy" alt="">
-                    <span class="font-bold text-white truncate">${this.escHtml(r.name)}</span>
-                    <span class="text-[10px] text-base-content/50 truncate">${this.escHtml(r.group)}</span>
+                    <span class="font-bold text-white whitespace-nowrap">${this.escHtml(r.name)}</span>
+                    <span class="text-[11px] text-base-content/50 whitespace-nowrap">${this.escHtml(r.group)}</span>
                 </div></td>
                 <td class="hidden sm:table-cell"><progress class="progress progress-secondary h-1.5 w-full block" value="${r.share.toFixed(1)}" max="100"></progress></td>
                 <td class="text-right font-bold tabular-nums text-violet-300">${r.share.toFixed(1)}%</td>
@@ -1028,11 +1039,7 @@ const hexaTracker = {
                     <tbody>${list}</tbody>
                 </table>
             </div>
-            <section class="mm-sec"><p class="mm-note">
-                未強化の盤面から、「最終ダメージ / 欠片」が最大の順に振った場合の到達率です。全取得に必要な欠片より多い数を選ぶと100%になります。
-                行をクリックすると、その職業のトラッカーが開きます。
-                消費リソースは正確な値、最終ダメージはノード係数からの推定値です。
-            </p></section>
+            <section class="mm-sec"><p class="mm-note">未強化から効率の良い順に振った場合。最終ダメージはノード係数からの推定値です。</p></section>
         </div>`;
     },
 
@@ -1056,12 +1063,12 @@ const hexaTracker = {
         let list = '';
         rows.forEach((r, i) => {
             const medal = i === 0 ? 'var(--mm-cat-gold)' : i === 1 ? 'var(--mm-tx-body)' : i === 2 ? 'var(--mm-cat-orange)' : null;
-            list += `<tr onclick="hexaTracker.openForClass('${r.id}')" class="cursor-pointer hover:bg-base-200/70">
+            list += `<tr onclick="hexaTracker.openForClass('${r.id}')" class="cursor-pointer hover:bg-base-200/70" title="${this.escHtml(r.name)} のトラッカーを開く">
                 <td class="text-right font-bold tabular-nums" style="color:${medal || 'var(--mm-tx-faint)'}">${i + 1}</td>
                 <td><div class="flex items-center gap-2 min-w-0">
                     <img src="${r.path}" class="w-7 h-7 object-contain shrink-0" loading="lazy" alt="">
-                    <span class="font-bold text-white truncate">${this.escHtml(r.name)}</span>
-                    <span class="text-[10px] text-base-content/50 truncate">${this.escHtml(r.group)}</span>
+                    <span class="font-bold text-white whitespace-nowrap">${this.escHtml(r.name)}</span>
+                    <span class="text-[11px] text-base-content/50 whitespace-nowrap">${this.escHtml(r.group)}</span>
                 </div></td>
                 <td class="hidden sm:table-cell"><progress class="progress progress-secondary h-1.5 w-full block" value="${(r.frag / maxFrag * 100).toFixed(1)}" max="100"></progress></td>
                 <td class="text-right font-bold tabular-nums text-violet-300">${Math.round(r.frag).toLocaleString()}</td>
@@ -1099,16 +1106,14 @@ const hexaTracker = {
                     <tbody>${list}</tbody>
                 </table>
             </div>
-            <section class="mm-sec"><p class="mm-note">
-                未強化の盤面から、「最終ダメージ / 欠片」が最大の順に振った場合の必要量です。
-                行をクリックすると、その職業のトラッカーが開きます。
-                消費リソースは正確な値、最終ダメージはノード係数からの推定値です。
-            </p></section>
+            <section class="mm-sec"><p class="mm-note">未強化から効率の良い順に振った場合。最終ダメージはノード係数からの推定値です。</p></section>
         </div>`;
     },
 
     // ========== Tracker: one card per class, grouped like the roster ==========
 
+    // 系統の名前は左の列に置き、その右に職業を並べる（1職しかない系統が多く、見出しを上に置くと
+    // 高さの半分が見出しになるため）。入力した職業だけ面から浮かせ、未入力は地に沈めて線だけにする。
     buildTrackerGrid() {
         if (!window.CLASS_DATA) return '';
         let html = '';
@@ -1117,27 +1122,24 @@ const hexaTracker = {
             if (!hexaClasses.length) continue;
             const label = this.GROUP_LABELS[groupId] || groupId;
 
-            let cards = '';
-            for (const cls of hexaClasses) {
+            const cards = hexaClasses.map(cls => {
                 const p = this.getProgress(cls.id, cls.id);
                 const started = p.fragSpent > 0;
-                cards += `<button onclick="hexaTracker.openForClass('${cls.id}')"
-                    class="flex items-center gap-2 px-1.5 h-[52px] border text-left transition-colors ${started ? 'bg-base-300 border-line-strong hover:border-slate-500' : 'bg-base-200 border-base-content/10 hover:border-base-content/30'}">
-                    <img src="${cls.path}" class="w-9 h-9 object-contain shrink-0 ${started ? '' : 'opacity-60'}" loading="lazy" alt="">
-                    <div class="flex-1 min-w-0">
-                        <div class="text-[13px] font-bold ${started ? 'text-white' : 'text-base-content/60'} truncate">${this.escHtml(cls.name)}</div>
+                return `<button onclick="hexaTracker.openForClass('${cls.id}')" class="hx-card ${started ? 'is-on' : ''}">
+                    <img src="${cls.path}" loading="lazy" alt="">
+                    <span class="hx-card-b">
+                        <b>${this.escHtml(cls.name)}</b>
                         ${started
-                            ? `<div class="text-[10px] text-cat-green tabular-nums">${p.noFd ? '<span class="text-base-content/40">FD —</span>' : `+${p.fdNow.toFixed(1)}% <span class="text-base-content/40">/ +${p.fdMax.toFixed(1)}%</span>`}</div>
-                               <progress class="progress progress-secondary h-1 w-full block mt-1" value="${p.pct}" max="100"></progress>`
-                            : `<div class="text-[10px] text-base-content/40">未入力</div>`}
-                    </div>
-                    ${started ? `<span class="text-[11px] font-bold tabular-nums text-violet-300 shrink-0">${p.pct}%</span>` : ''}
+                            ? `<span class="hx-card-v"><span>${p.noFd ? 'FD —' : `FD <em>+${p.fdNow.toFixed(1)}%</em> / +${p.fdMax.toFixed(1)}%`}</span><strong>${p.pct}%</strong></span>`
+                            : '<span class="hx-card-v">未入力</span>'}
+                    </span>
+                    ${started ? `<i style="width:${p.pct}%"></i>` : ''}
                 </button>`;
-            }
+            }).join('');
 
-            html += `<section class="mm-sec">
-                <div class="mm-sec-h"><h3>${this.escHtml(label)}</h3><span>${hexaClasses.length}職</span></div>
-                <div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-1">${cards}</div>
+            html += `<section class="hx-grp">
+                <h3>${this.escHtml(label)}</h3>
+                <div class="hx-cards">${cards}</div>
             </section>`;
         }
         // 見出しと説明文は置かない（上部のタブが「Tracker」、職業のカードは押せる見た目）。
@@ -1184,47 +1186,26 @@ const hexaTracker = {
         // leave a gap under a short Skill Node box.
         const tier = id => this.TIERS.find(t => t.id === id);
         const column = ids => `<div class="mm-col">${ids.map(id => this.buildSkillGroup(tier(id), cls, trackingId, classId)).join('')}</div>`;
-        const note = this.buildExclusionNote(classId, trackingId);
+        // 行に「火力計算外」「FD未計算」「仮」と出ているので、注記は「仮」の意味だけ（ほかは Guide）。
+        const note = this.exclusionSentence(classId, trackingId);
 
         // 1面にまとめ、中は見出しと区切り線で分ける（読み取り → 合計 → ノード → 注記）。
         return `<div class="mm-face">
             ${this.buildScanBar(classId, trackingId)}
             ${this.buildResourceSummary(p)}
-            <div class="mm-cols">${column(['skillNodes', 'boost'])}${column(['mastery', 'common'])}</div>
-            ${note ? `<section class="mm-sec">${note}</section>` : ''}
+            <div class="mm-cols hx-cols">${column(['skillNodes', 'boost'])}${column(['mastery', 'common'])}</div>
+            ${note ? `<section class="mm-sec"><p class="mm-note">${note}</p></section>` : ''}
         </div>`;
     },
 
-    // Say plainly which nodes are kept out of the numbers, so a total that looks
-    // short has a visible reason.
-    buildExclusionNote(classId, trackingId) {
-        const sentence = this.exclusionSentence(classId, trackingId);
-        if (!sentence) return '';
-        return `<p class="text-[11px] text-base-content/40 leading-relaxed flex items-start gap-1.5">
-            <i data-lucide="info" class="w-3 h-3 shrink-0 mt-0.5"></i>
-            <span>${sentence}</span>
-        </p>`;
-    },
-
-    // Same sentence, for tabs that already have a footnote to append it to.
+    // 3rd Skill Core の値が仮か、まだないときだけの一文（Progress と Curve の足元）。
     exclusionSentence(classId, trackingId) {
-        const left = this.nonDamageSkills(classId, trackingId);
         const cls = this.getClassSkills(classId);
-        const third = cls && cls.skills.some(s => this.isThird(s));
-        const est = cls && cls.skills.some(s => this.isEstimated(s) && !(trackingId !== undefined && this.isExcluded(trackingId, s)));
-        const janus = trackingId !== undefined && cls ? cls.skills.filter(s => this.janusIn(trackingId, s) && !this.isExcluded(trackingId, s)) : [];
-        const out = [];
-        if (left.length) {
-            const names = [...new Set(left.map(s => s.name))].join('、');
-            out.push(`${this.escHtml(names)} は最終ダメージに寄与しないため、フラグメント・エルダ・FDのすべての集計から除外しています（レベルの記録のみ可）。`);
-        }
-        if (janus.length) {
-            const names = [...new Set(janus.map(s => s.name))].join('、');
-            out.push(`${this.escHtml(names)} は欠片・エルダの集計にだけ入れています（最終ダメージ・強化順には入れていません）。`);
-        }
-        if (third) out.push('3rd Skill Core は最終ダメージの値がまだないため、最終ダメージと強化順の計算には入れていません（必要なフラグメント・エルダは集計に入れています）。');
-        if (est) out.push('3rd Skill Core の最終ダメージは、GMS のデータ元がまだ対応していないため、KMS（MapleScouter）の振り順データから換算した仮の値です。必要なフラグメント・エルダは KMS の値です。');
-        return out.join('');
+        if (!cls) return '';
+        const on = s => !(trackingId !== undefined && this.isExcluded(trackingId, s));
+        if (cls.skills.some(s => this.isThird(s))) return '3rd Skill Core は最終ダメージの値がまだないため、欠片とエルダだけ数えています。';
+        if (cls.skills.some(s => this.isEstimated(s) && on(s))) return '<span class="mm-tent">仮</span> 3rd Skill Core の最終ダメージは、KMS（MapleScouter）の振り順データから換算した値です。必要な欠片とエルダも KMS の値です。';
+        return '';
     },
 
     // Secondary: the three running totals, each as its own 現在 / 目標 / 最大 stack
@@ -1303,19 +1284,21 @@ const hexaTracker = {
                     + `\nフラグメント ${fragNow.toLocaleString()} / 全取得 ${fragMax.toLocaleString()}`
                 : `${s.name}\n最終ダメージに寄与しないため、画面上のすべての集計から除外しています。`
                     + `\nレベルの記録だけできます（フラグメント ${fragNow.toLocaleString()}）。`;
-            const stat = isExcl ? '<span class="text-base-content/40">進捗に含めない</span>'
-                : janus && !janusOn ? '<span class="text-base-content/40">集計外</span>'
-                : janusOn ? `<span class="text-base-content/40">FD対象外</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
-                : third ? `<span class="text-base-content/40">FD未計算</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
-                : !counts ? '<span class="text-base-content/40">火力計算外</span>'
-                : s.prov ? `<span class="text-base-content/40">FD —</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
-                : est ? `<span class="mm-tent mr-1.5">仮</span><span class="text-accent">+${fdNow.toFixed(1)}%</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`
-                : `<span class="text-accent">+${fdNow.toFixed(1)}%</span><span class="text-base-content/20 mx-1">·</span><span class="text-base-content/50">${fragNow.toLocaleString()}</span>`;
+            // 伸びと欠片は別の列（縦に比べられるように）。伸びが出ないノードは、その理由を同じ列に書く。
+            const off = isExcl || (janus && !janusOn) || (!counts && !third && !janusOn);
+            const fdCell = isExcl ? '<span class="hx-dim">含めない</span>'
+                : janus && !janusOn ? '<span class="hx-dim">集計外</span>'
+                : janusOn ? '<span class="hx-dim">FD対象外</span>'
+                : third ? '<span class="hx-dim">FD未計算</span>'
+                : !counts ? '<span class="hx-dim">火力計算外</span>'
+                : s.prov ? '<span class="hx-dim">—</span>'
+                : `${est ? '<span class="mm-tent">仮</span> ' : ''}<b class="${lvl > 0 ? '' : 'is-0'}">+${fdNow.toFixed(1)}%</b>`;
+            const fragCell = off ? '<span class="hx-dim">—</span>' : fragNow.toLocaleString();
 
             const iconUrl = this.getSkillIcon(s);
             const iconHtml = iconUrl
-                ? `<img src="${iconUrl}" class="w-6 h-6 object-contain ${(counts || third || janusOn) && !isExcl ? '' : 'grayscale'}" loading="lazy" alt="">`
-                : `<div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white" style="background:${sCfg.badge}">${sCfg.label}</div>`;
+                ? `<img src="${iconUrl}" class="${(counts || third || janusOn) && !isExcl ? '' : 'grayscale'}" loading="lazy" alt="">`
+                : `<b style="background:${sCfg.badge}">${sCfg.label}</b>`;
             const tracked = counts || third || janusOn;
             // 右端のチェックは全部「進捗に含める」の向き（オン＝含める。列の見出しも同じ言葉）。
             // 保存している印は向きが逆で、excluded[key] = true が「含めない」。前の保存データをそのまま読めるように、
@@ -1330,25 +1313,17 @@ const hexaTracker = {
                     aria-label="${this.escHtml(s.name)} を進捗に含める"
                     title="${!tracked ? '最終ダメージに寄与しないため、進捗には含めません' : `進捗に含める（今は${isExcl ? '含めていません' : '含めています'}）`}"
                     ${tracked ? `onchange="hexaTracker.toggleExclude('${trackingId}','${s.key}')"` : ''}>`;
-            rows += `<li class="grid grid-cols-[24px_minmax(0,1fr)_auto_auto] items-center gap-x-2 py-1 ${(isExcl || !tracked) && !janus ? 'opacity-50' : ''}">
-                ${iconHtml}
-                <div class="min-w-0">
-                    <div class="flex items-baseline gap-2" title="${this.escHtml(hint)}">
-                        <span class="truncate text-[13px]">${this.escHtml(s.name)}</span>
-                        <span class="ml-auto font-mono text-[11px] whitespace-nowrap tabular-nums">${stat}</span>
-                    </div>
-                    <div class="relative h-1 mt-0.5 bg-base-content/10 overflow-hidden">
-                        <div class="absolute inset-y-0 left-0 opacity-35" style="width:${isExcl ? 0 : tgtPct}%;background:${tier.color}"></div>
-                        <div class="absolute inset-y-0 left-0" style="width:${isExcl ? 0 : pct}%;background:${tier.color}"></div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1">
-                    <select title="現在地" class="select select-xs w-14 font-mono"
-                        onchange="hexaTracker.updateLevel('${trackingId}','${classId}','${s.key}',this.value)">${this.levelOptions(this.minLevel(s), lvl)}</select>
-                    <span class="text-base-content/30 text-xs">→</span>
-                    <select title="目標値" class="select select-xs w-14 font-mono text-violet-200"
-                        onchange="hexaTracker.updateTarget('${trackingId}','${classId}','${s.key}',this.value)">${this.levelOptions(lvl, tgt)}</select>
-                </div>
+            rows += `<li class="hx-row ${(isExcl || !tracked) && !janus ? 'is-off' : ''}">
+                <span class="hx-ic">${iconHtml}</span>
+                <span class="hx-nm" title="${this.escHtml(hint)}">${this.nameHTML(s)}
+                    <span class="hx-bar"><i style="width:${isExcl ? 0 : tgtPct}%;background:${tier.color}"></i><i style="width:${isExcl ? 0 : pct}%;background:${tier.color}"></i></span>
+                </span>
+                <span class="hx-n is-fd">${fdCell}</span>
+                <span class="hx-n">${fragCell}</span>
+                <select title="現在のLv" aria-label="${this.escHtml(s.name)} の現在のLv" class="select select-xs font-mono"
+                    onchange="hexaTracker.updateLevel('${trackingId}','${classId}','${s.key}',this.value)">${this.levelOptions(this.minLevel(s), lvl)}</select>
+                <select title="目標のLv" aria-label="${this.escHtml(s.name)} の目標のLv" class="select select-xs font-mono"
+                    onchange="hexaTracker.updateTarget('${trackingId}','${classId}','${s.key}',this.value)">${this.levelOptions(lvl, tgt)}</select>
                 ${box}
             </li>`;
         }
@@ -1362,8 +1337,10 @@ const hexaTracker = {
             pendingHtml = `<div class="text-[11px] text-base-content/30 pt-1">未実装 ×${pending}</div>`;
         }
 
+        // 列の名前は区切りの見出しと同じ行に置く（行を増やさずに、値の意味を1度だけ書く）。
         return `<section class="mm-sec gap-1">
-            <div class="mm-sec-h"><span class="mm-mark" style="background:${tier.color}"></span><h3>${tier.label}</h3><span class="ml-auto">進捗に含める</span></div>
+            <div class="hx-row hx-th"><h3><span class="mm-mark" style="background:${tier.color}"></span>${tier.label}</h3>
+                <span>FD</span><span>欠片</span><span>現在</span><span>目標</span><span title="進捗に含める">含める</span></div>
             <ul>${rows}</ul>${pendingHtml}
         </section>`;
     },
@@ -1385,7 +1362,7 @@ const hexaTracker = {
     buildPlanControls() {
         const seg = (active, onclick, label, hint) => `<button onclick="${onclick}" title="${hint}" aria-pressed="${active}">${label}</button>`;
         const group = (title, buttons) => `<div class="flex items-center gap-2">
-            <span class="text-[11px] text-slate-500">${title}</span>
+            <span class="text-[11px] text-slate-400">${title}</span>
             <div class="mm-seg is-xs">${buttons}</div>
         </div>`;
         const view = this.modalTab === 'map' ? group('表示',
@@ -1396,24 +1373,26 @@ const hexaTracker = {
         const last = this.lastMark();
         const undo = last ? `<button onclick="hexaTracker.undoMark()" title="${this.escHtml(last.name)} Lv.${last.to}→${last.fromShown}\n押した順にさかのぼって戻します（残り${this.markLog.filter(m => m.trackingId === this.modalTrackingId).length}回分）"
             class="btn btn-xs ml-auto gap-1.5">
-            <i data-lucide="undo-2" class="w-3.5 h-3.5 shrink-0"></i>取り消す<span class="inline-flex min-w-0 font-normal text-slate-400">（<span class="max-w-[11rem] truncate">${this.escHtml(last.name)}</span>&nbsp;Lv.${last.to}→${last.fromShown}）</span></button>` : '';
-        return `<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border border-slate-800 bg-slate-900 px-2.5 py-2 mb-2">
-            ${view}
-            ${fixed ? '' : group('並べ替え',
-                seg(this.prioritySort === 'frag', "hexaTracker.setPrioritySort('frag')", 'フラグメント効率', '最終ダメージ / ソルエルダフラグメント で並べ替え')
-                + seg(this.prioritySort === 'erda', "hexaTracker.setPrioritySort('erda')", 'エルダ効率', '最終ダメージ / ソルエルダ で並べ替え'))}
+            <i data-lucide="undo-2" class="w-3.5 h-3.5 shrink-0"></i>取り消す<span class="font-normal text-slate-400">${this.escHtml(last.name.split(' / ')[0])} Lv.${last.to}→${last.fromShown}</span></button>` : '';
+        // 上の段＝見せ方、下の段＝並べる条件。面の中の最初の区切りに置く（枠で囲まない）。
+        return `<section class="mm-sec">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">${view}${undo}</div>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
             ${group('上限',
                 seg(this.planCap === 'target', "hexaTracker.setPlanCap('target')", '目標値まで', '進捗入力で決めた目標値で止める')
                 + seg(this.planCap === 'max', "hexaTracker.setPlanCap('max')", '最大 Lv.30 まで', '目標値を無視して全ノードLv.30まで並べる'))}
+            ${fixed ? '' : group('並べ替え',
+                seg(this.prioritySort === 'frag', "hexaTracker.setPrioritySort('frag')", 'フラグメント効率', '最終ダメージ / ソルエルダフラグメント で並べ替え')
+                + seg(this.prioritySort === 'erda', "hexaTracker.setPrioritySort('erda')", 'エルダ効率', '最終ダメージ / ソルエルダ で並べ替え'))}
             ${this.modalTab === 'map' && this.correctable(this.modalClassId) ? this.buildFightControls() : ''}
-            ${undo}
-        </div>`;
+            </div>
+        </section>`;
     },
 
     multTag(m) {
         if (!m || Math.abs(m - 1) < 0.005) return '';
         const up = m > 1;
-        return `<span class="text-[10px] font-bold tabular-nums shrink-0 ${up ? 'text-white' : 'text-slate-400'}" title="討伐時間・AS0 の補正で、順番を決めるときの最終ダメージを ${m.toFixed(2)} 倍にしています（表示の最終ダメージは元の値）">×${m >= 10 ? m.toFixed(0) : m.toFixed(1)}</span>`;
+        return `<span class="text-[11px] font-bold tabular-nums shrink-0 ${up ? 'text-white' : 'text-slate-400'}" title="討伐時間・AS0 の補正で、順番を決めるときの最終ダメージを ${m.toFixed(2)} 倍にしています（表示の最終ダメージは元の値）">×${m >= 10 ? m.toFixed(0) : m.toFixed(1)}</span>`;
     },
 
     // 討伐時間の補正: 戦闘の長さ。ノードごとのCTは上の「CT」タブ。
@@ -1423,7 +1402,7 @@ const hexaTracker = {
         const set = this.ctSummary(this.modalClassId);
         return `<div class="contents">
             <div class="flex items-center gap-2">
-                <span class="text-[11px] text-slate-500">討伐時間</span>
+                <span class="text-[11px] text-slate-400">討伐時間</span>
                 <div class="mm-seg is-xs">${fightBtns}</div>
             </div>
             <button onclick="hexaTracker.setTab('ct')" class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-200 transition-colors" title="ノードごとのCTと AS0 は「CT・AS」タブで選びます">
@@ -1459,36 +1438,32 @@ const hexaTracker = {
         const sec = this.fightOf(trackingId);
         const fight = this.FIGHT_OPTIONS.find(o => o.sec === sec);
         const ctLabel = v => v ? `${v / 60}分` : 'なし';
-        const rows = this.boardOrder(this.ctSkills(trackingId, classId)).map((s, i) => {
+        const rows = this.boardOrder(this.ctSkills(trackingId, classId)).map(s => {
             const sCfg = this.SKILL_TYPE_CONFIG[s.type] || this.SKILL_TYPE_CONFIG.mastery;
-            const iconUrl = this.getSkillIcon(s);
-            const icon = iconUrl
-                ? `<img src="${iconUrl}" class="w-8 h-8 object-contain shrink-0" loading="lazy" alt="">`
-                : `<div class="w-8 h-8 flex items-center justify-center text-[11px] font-bold text-white shrink-0" style="background:${sCfg.badge}">${sCfg.label}</div>`;
             const ct = this.ctOf(classId, s);
             const as = this.asOn(classId, s);
             const m = this.fightFactor(sec, s, ct) * (as ? this.AS_BONUS : 1);
             const pick = s.type === 'ascent'
-                ? `<span class="inline-flex items-center h-7 px-3 text-[11px] font-bold whitespace-nowrap text-slate-300 border border-slate-700 bg-slate-950">ボス1体 3回まで</span>`
+                ? `<span class="text-[12px] text-slate-300">ボス1体 3回まで</span>`
                 : `<div class="mm-seg">${this.CT_OPTIONS.map(v => `<button onclick="hexaTracker.setCt('${s.key}', ${v})" style="width:48px;padding:0" aria-pressed="${ct === v}">${ctLabel(v)}</button>`).join('')}</div>`;
-            return `<div class="flex items-center gap-3 py-1.5 px-2.5 ${i % 2 ? 'bg-slate-900/40' : ''}">
-                ${icon}
-                <div class="flex-1 min-w-0 flex items-baseline gap-2">
-                    <span class="text-xs text-slate-200 truncate" title="${this.escHtml(s.name)}">${this.escHtml(s.name)}</span>
-                    <span class="text-[11px] font-bold shrink-0" style="color:${sCfg.color}">${sCfg.title}</span>
-                </div>
-                ${pick}
-                <button onclick="hexaTracker.toggleAs('${s.key}')" title="AS0（攻撃速度0段階）で打つ回数が増えるノード。順番を決めるときの最終ダメージを +${Math.round((this.AS_BONUS - 1) * 100)}% にします" class="mm-chip" aria-pressed="${!!as}">AS0</button>
-                <span class="w-10 text-right shrink-0">${this.multTag(m) || '<span class="text-[10px] text-slate-600">×1</span>'}</span>
-            </div>`;
+            return `<tr>
+                <td class="hx-ti">${this.mapIcon(s, 24)}</td>
+                <td class="hx-tn" title="${this.escHtml(s.name)}"><span class="hx-l">${this.nameHTML(s)}<em style="color:${sCfg.color}">${sCfg.title}</em></span></td>
+                <td>${pick}</td>
+                <td><button onclick="hexaTracker.toggleAs('${s.key}')" title="AS0（攻撃速度0段階）で打つ回数が増えるノード。順番を決めるときの最終ダメージを +${Math.round((this.AS_BONUS - 1) * 100)}% にします" class="mm-chip" aria-pressed="${!!as}">AS0</button></td>
+                <td>${this.multTag(m) || '<span class="hx-dim">×1</span>'}</td>
+            </tr>`;
         }).join('');
-        return `<div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2 px-1">
-                <span>${this.escHtml(this.getClassInfo(classId)?.name || cls.gms || '')} 共通</span>
-                <span>討伐時間 <span class="font-bold text-slate-200">${fight ? fight.label : '補正なし'}</span></span>
+        return `<div class="mm-face">
+            <section class="mm-sec"><div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-slate-400">
+                <span><b class="text-[13px] text-slate-200">${this.escHtml(this.getClassInfo(classId)?.name || cls.gms || '')}</b> 共通</span>
+                <span>討伐時間 <b class="text-[13px] text-slate-200">${fight ? fight.label : '補正なし'}</b></span>
                 <span>AS0 を選んだノードは +${Math.round((this.AS_BONUS - 1) * 100)}%</span>
-            </div>
-            <div class="bg-slate-900/40 border border-slate-800 divide-y divide-slate-800/40">${rows}</div>
+            </div></section>
+            <table class="hx-tbl is-ct">
+                <thead><tr><th></th><th class="hx-tn">スキル</th><th>CT</th><th>攻撃速度</th><th title="順番を決めるときに最終ダメージへ掛ける倍率">補正</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
         </div>`;
     },
 
@@ -1511,18 +1486,17 @@ const hexaTracker = {
         const header = this.buildPlanControls();
 
         if (!steps.length) {
-            return `<div>${header}
-                <div class="flex items-center justify-center h-40 text-center text-slate-500">
-                    <div><i data-lucide="check-circle-2" class="w-10 h-10 mx-auto mb-3 opacity-30"></i>
+            return `<div class="mm-face">${header}
+                <section class="mm-sec py-8 text-center text-slate-400">
                     <p class="text-sm">${this.planCap === 'max' ? '全ノードLv.30に到達済みです' : '目標値に到達済みです'}</p>
-                    <p class="text-xs mt-1 ${noFd ? 'hidden' : ''}">
+                    <p class="text-xs ${noFd ? 'hidden' : ''}">
                         ${fdLabel} <span class="font-bold text-cat-green">+${fdText(now.fdNow, 1)}%</span>
                         ${now.fdMax - now.fdNow > 0.05
-                            ? ` — 全取得まで残り <span class="font-bold text-white">+${kms ? fdText(now.fdMax - now.fdNow, 1) : (now.fdMax - now.fdNow).toFixed(1)}%</span>`
+                            ? `・全取得まで残り <span class="font-bold text-white">+${fdText(now.fdMax - now.fdNow, 1)}%</span>`
                             : '（全取得済み）'}
                     </p>
-                    ${this.planCap === 'max' ? '' : '<p class="text-xs mt-1 opacity-70">進捗入力タブで目標値を上げるか、上限を「最大 Lv.30」に切り替えると、ここに次の一手が並びます。</p>'}</div>
-                </div></div>`;
+                    ${this.planCap === 'max' ? '' : '<p class="text-xs">Progress で目標値を上げるか、上限を「最大 Lv.30 まで」にすると続きが並びます。</p>'}
+                </section></div>`;
         }
 
         let cumFrag = 0, cumErda = 0, cumFd = 0;
@@ -1531,69 +1505,32 @@ const hexaTracker = {
             cumFrag += step.frag; cumErda += step.erda; cumFd += step.fd;
             const s = step.skill;
             const sCfg = this.SKILL_TYPE_CONFIG[s.type] || this.SKILL_TYPE_CONFIG.mastery;
-            const iconUrl = this.getSkillIcon(s);
-            const iconHtml = iconUrl
-                ? `<img src="${iconUrl}" class="w-8 h-8 object-contain shrink-0 rounded" loading="lazy" alt="">`
-                : `<div class="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0" style="background:${sCfg.badge}">${sCfg.label}</div>`;
-
-            const levels = step.to - step.from;
-
-            rows += `<div class="flex items-center gap-3 py-2 px-2.5 rounded-lg ${i % 2 ? 'bg-slate-900/40' : ''}">
-                <span class="w-6 text-right text-[11px] font-bold text-slate-500 tabular-nums shrink-0">${i + 1}</span>
-                ${iconHtml}
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-baseline gap-2">
-                        <span class="text-xs text-slate-200 truncate" title="${this.escHtml(s.name)}">${this.escHtml(s.name)}</span>
-                        <span class="text-[11px] font-bold shrink-0" style="color:${sCfg.color}">${sCfg.title}</span>
-                        ${mult ? this.multTag(mult[s.key]) : ''}
-                    </div>
-                    <div class="text-[10px] text-slate-500 tabular-nums">
-                        Lv.${step.from} → ${step.to}${levels > 1 ? `（${levels}段階）` : ''}
-                        · <span class="text-violet-300">${step.frag.toLocaleString()}</span> フラグメント
-                        · <span class="text-cat-gold">${step.erda.toLocaleString()}</span> エルダ
-                        · ここまで計 <span class="text-slate-400">${cumFrag.toLocaleString()}</span> フラグメント
-                    </div>
-                </div>
-                ${noFd ? '' : `<div class="text-right shrink-0">
-                    <div class="text-sm font-bold text-cat-green tabular-nums" ${kms ? 'title="この一手で、その時点のダメージから何%伸びるか（MapleScouter、KMS）"' : ''}>+${fdText(step.fd, 2)}%</div>
-                    <div class="text-[9px] text-slate-500 tabular-nums" title="${perErda ? 'エルダ1あたりの最終ダメージ' : `フラグメント100あたりの${fdLabel}`}">
-                        ${perErda ? (step.erda > 0 ? (step.fd / step.erda).toFixed(3) : '—') + ' /エルダ'
-                                  : (step.frag > 0 ? ((kms ? this.kmsPct(step.fd) : step.fd) / step.frag * 100).toFixed(3) : '—') + ' /100frag'}
-                    </div>
-                </div>`}
-                <button onclick="hexaTracker.markStep('${s.key}', ${step.to})" title="${this.escHtml(s.name)} を Lv.${step.to} にして進捗入力に保存"
-                    aria-label="強化済みにする"
-                    class="shrink-0 w-8 h-8 inline-flex items-center justify-center border border-slate-600 text-slate-400 hover:border-violet-400 hover:text-violet-200 transition-colors"><i data-lucide="check" class="w-4 h-4"></i></button>
-            </div>`;
+            const rate = perErda ? (step.erda > 0 ? (step.fd / step.erda).toFixed(3) : '—')
+                : (step.frag > 0 ? ((kms ? this.kmsPct(step.fd) : step.fd) / step.frag * 100).toFixed(3) : '—');
+            // 値は列をそろえて縦に見比べられるように。1段だけの一手は「前のLv」を薄く。
+            rows += `<tr>
+                <td class="hx-no">${i + 1}</td>
+                <td class="hx-ti">${this.mapIcon(s, 24)}</td>
+                <td class="hx-tn" title="${this.escHtml(s.name)}"><span class="hx-l">${this.nameHTML(s)}<em style="color:${sCfg.color}">${sCfg.title}</em>${mult ? this.multTag(mult[s.key]) : ''}</span></td>
+                <td class="hx-lv">${step.from} → <b>${step.to}</b></td>
+                <td class="text-violet-300">${step.frag.toLocaleString()}</td>
+                <td class="text-cat-gold">${step.erda.toLocaleString()}</td>
+                <td class="hx-cum">${cumFrag.toLocaleString()}</td>
+                ${noFd ? '' : `<td class="hx-gain" ${kms ? 'title="この一手で、その時点のダメージから何%伸びるか（MapleScouter、KMS）"' : ''}>+${fdText(step.fd, 2)}%</td><td class="hx-rate">${rate}</td>`}
+                <td class="hx-ck"><button onclick="hexaTracker.markStep('${s.key}', ${step.to})" title="${this.escHtml(s.name)} を Lv.${step.to} にして進捗入力に保存"
+                    aria-label="強化済みにする"><i data-lucide="check" class="w-3.5 h-3.5"></i></button></td>
+            </tr>`;
         });
 
-        return `<div>
+        return `<div class="mm-face">
             ${header}
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2 px-1">
-                <span>全${steps.length}ステップ</span>
-                <span class="text-violet-300">フラグメント計 <span class="font-bold tabular-nums">${cumFrag.toLocaleString()}</span></span>
-                <span class="text-cat-gold">エルダ計 <span class="font-bold tabular-nums">${cumErda.toLocaleString()}</span></span>
-                ${kms ? `<span class="text-cat-green" title="未強化の盤面からの伸び（MapleScouter、KMS）。この計画をやりきると今のダメージから +${fdText(cumFd, 1)}% です。">
-                    ダメージ <span class="font-bold tabular-nums">+${fdText(now.fdNow, 1)}%</span>
-                    <span class="text-slate-500">→</span>
-                    <span class="font-bold tabular-nums">+${fdText(now.fdNow + cumFd, 1)}%</span>
-                    <span class="text-slate-500">(今から +${fdText(cumFd, 1)}%)</span>
-                </span>` : `<span class="text-cat-green ${noFd ? 'hidden' : ''}" title="この計画をやりきったときに増える最終ダメージ。実ダメージでは +${this.damageGain(now.fdNow, now.fdNow + cumFd).toFixed(1)}% です。">
-                    最終ダメージ <span class="font-bold tabular-nums">+${now.fdNow.toFixed(1)}%</span>
-                    <span class="text-slate-500">→</span>
-                    <span class="font-bold tabular-nums">+${(now.fdNow + cumFd).toFixed(1)}%</span>
-                    <span class="text-slate-500">(+${cumFd.toFixed(1)})</span>
-                </span>`}
-            </div>
-            <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-2 divide-y divide-slate-800/40">${rows}</div>
-            <p class="text-[10px] text-slate-600 mt-3 leading-relaxed">${kms
-                ? this.kmsNote(classId)
-                : noFd
-                ? `暫定の振り順（元データにまだないため、別の情報源の順番）を、現在地から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで並べたものです。リソース消費量は正確な値です。`
-                : `
-                現在地から${this.planCap === 'max' ? '全ノードLv.30' : '目標値'}まで、1レベルずつ「最終ダメージ / 消費リソース」が最大の一手を選び続けた順序です。
-                同じスキルの連続レベルは1ステップにまとめています。リソース消費量は正確な値、最終ダメージ量はノード係数からの推定値です。${this.estNote(classId)}`}
-            </p>
+            ${this.buildPlanSummary(steps.length, cumFrag, cumErda, noFd ? null : now.fdNow, now.fdNow + cumFd)}
+            <table class="hx-tbl">
+                <thead><tr><th>#</th><th></th><th class="hx-tn">スキル</th><th>Lv</th><th>欠片</th><th>エルダ</th><th title="ここまでに使う欠片の合計">欠片の累計</th>
+                    ${noFd ? '' : `<th>${kms ? 'ダメージ' : 'FD'}</th><th title="${perErda ? 'エルダ1あたりの最終ダメージ' : `フラグメント100あたりの${fdLabel}`}">${perErda ? 'エルダ1あたり' : '欠片100あたり'}</th>`}<th></th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+            ${this.mapNote(classId, noFd)}
         </div>`;
     },
 
@@ -1614,10 +1551,10 @@ const hexaTracker = {
         const fdLabel = this.mapFdLabel(classId);
         const header = this.buildPlanControls();
         if (!steps.length) {
-            return `<div>${header}
-                <div class="flex items-center justify-center h-40 text-sm text-slate-500">
-                    ${this.planCap === 'max' ? '全ノードLv.30に到達済みです' : '目標値に到達済みです（上限を「最大 Lv.30」にすると続きが出ます）'}
-                </div></div>`;
+            return `<div class="mm-face">${header}
+                <section class="mm-sec py-8 text-center text-sm text-slate-400">
+                    ${this.planCap === 'max' ? '全ノードLv.30に到達済みです' : '目標値に到達済みです（上限を「最大 Lv.30 まで」にすると続きが出ます）'}
+                </section></div>`;
         }
         if (this.mapView === 'timeline') return this.buildPlanTimeline(classId, trackingId, steps, now);
 
@@ -1638,24 +1575,19 @@ const hexaTracker = {
             // Mark the tile that carries you past each 10% of max Final Damage.
             let crossed = null;
             while (nextMark <= 100 && pctOf(fd) >= nextMark - 1e-9) { crossed = nextMark; nextMark += 10; }
-            tiles += `<div onclick="hexaTracker.markStep('${s.key}', ${step.to})" class="hx-mark-tile relative flex flex-col items-center pt-3 pb-1 bg-slate-900 border border-slate-800 cursor-pointer ${crossed !== null ? 'ring-1 ring-inset ring-emerald-500/60' : ''}" style="border-top:2px solid ${sCfg.badge}" title="${this.escHtml(hint)}">
-                <span class="absolute top-0.5 left-1 text-[9px] text-slate-500 tabular-nums">${i + 1}</span>
-                ${crossed !== null ? `<span class="absolute top-0.5 right-1 text-[9px] font-bold text-cat-green tabular-nums">${crossed}%</span>` : ''}
+            tiles += `<div onclick="hexaTracker.markStep('${s.key}', ${step.to})" class="hx-mark-tile relative flex flex-col items-center pt-4 pb-1 bg-slate-900 border border-slate-800 cursor-pointer ${crossed !== null ? 'ring-1 ring-inset ring-emerald-500/60' : ''}" style="border-top:2px solid ${sCfg.badge}" title="${this.escHtml(hint)}">
+                <span class="absolute top-0.5 left-1 text-[11px] leading-none text-slate-500 tabular-nums">${i + 1}</span>
+                ${crossed !== null ? `<span class="absolute top-0.5 right-1 text-[11px] leading-none font-bold text-cat-green tabular-nums">${crossed}%</span>` : ''}
                 ${icon}
-                <span class="mt-1 text-[10px] tabular-nums text-slate-500 leading-none">${step.from}→<span class="text-[12px] font-bold text-slate-100">${step.to}</span></span>
+                <span class="mt-1 text-[11px] tabular-nums text-slate-500 leading-none">${step.from}→<span class="text-[13px] font-bold text-slate-100">${step.to}</span></span>
             </div>`;
         });
 
-        return `<div>
+        return `<div class="mm-face">
             ${header}
             ${this.buildPlanSummary(steps.length, cumFrag, cumErda, now.noFd ? null : now.fdNow, fd)}
-            <div class="grid gap-1" style="grid-template-columns:repeat(auto-fill,minmax(58px,1fr))">${tiles}</div>
-            <p class="text-[10px] text-slate-600 mt-3 leading-relaxed">
-                効率順と同じ順番を、左上から右へ並べたものです。数字は「今のLv→上げた後のLv」。マスにマウスを乗せると消費量が出ます。クリックすると強化済みとして進捗入力に保存します。
-                ${now.noFd ? '' : now.kms ? '緑の枠と%は、そのマスで全取得時の伸び（KMS）の何%に届くかの目印です。' : '緑の枠と%は、そのマスで全取得時の最終ダメージの何%に届くかの目印です。'}
-            </p>
-            ${now.kms ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.kmsNote(classId)}</p>`
-                : this.estNote(classId) ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.estNote(classId)}</p>` : ''}
+            <section class="mm-sec"><div class="grid gap-1" style="grid-template-columns:repeat(auto-fill,minmax(66px,1fr))">${tiles}</div></section>
+            ${this.mapNote(classId, now.noFd, `マスを押すと、そのLvまで強化済みとして進捗入力に保存します。${now.noFd ? '' : `緑の枠と%は、全取得時の${now.kms ? '伸び' : '最終ダメージ'}のその割合に届くマスです。`}`)}
         </div>`;
     },
 
@@ -1668,15 +1600,18 @@ const hexaTracker = {
         const types = ['origin', 'ascent', ...(third ? ['third'] : []), 'mastery', 'enhance', 'common'];
         const legend = types.map(t => {
             const c = this.SKILL_TYPE_CONFIG[t];
-            return `<span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-0.5" style="background:${c.badge}"></span>${c.title}</span>`;
+            return `<span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-1" style="background:${c.badge}"></span>${c.title}</span>`;
         }).join('');
-        return `<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400 mb-2 px-1">
+        const cid = this.modalClassId;
+        const kms = this.kmsOn(cid);
+        const gain = fdFrom === null ? '' : `この計画をやりきると、${kms ? `今のダメージから +${this.mapFdText(cid, fdTo - fdFrom, 1)}%` : `最終ダメージが +${(fdTo - fdFrom).toFixed(1)}%（実ダメージでは +${this.damageGain(fdFrom, fdTo).toFixed(1)}%）`}`;
+        return `<section class="mm-sec"><div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-slate-400">
             <span>全${count}ステップ</span>
-            <span class="text-violet-300">フラグメント計 <span class="font-bold tabular-nums">${frag.toLocaleString()}</span></span>
-            <span class="text-cat-gold">エルダ計 <span class="font-bold tabular-nums">${erda.toLocaleString()}</span></span>
-            ${fdFrom === null ? '' : `<span class="text-cat-green">${this.mapFdLabel(this.modalClassId)} <span class="font-bold tabular-nums">+${this.mapFdText(this.modalClassId, fdFrom, 1)}%</span> <span class="text-slate-500">→</span> <span class="font-bold tabular-nums">+${this.mapFdText(this.modalClassId, fdTo, 1)}%</span></span>`}
-            <span class="ml-auto flex items-center gap-3 text-[10px] text-slate-500">${legend}</span>
-        </div>`;
+            <span>欠片 計 <b class="text-[13px] tabular-nums text-violet-300">${frag.toLocaleString()}</b></span>
+            <span>エルダ 計 <b class="text-[13px] tabular-nums text-cat-gold">${erda.toLocaleString()}</b></span>
+            ${fdFrom === null ? '' : `<span title="${gain}">${this.mapFdLabel(cid)} <b class="text-[13px] tabular-nums text-cat-green">+${this.mapFdText(cid, fdFrom, 1)}%</b> → <b class="text-[13px] tabular-nums text-cat-green">+${this.mapFdText(cid, fdTo, 1)}%</b> <span class="tabular-nums">（今から +${kms ? this.mapFdText(cid, fdTo - fdFrom, 1) : (fdTo - fdFrom).toFixed(1)}%）</span></span>`}
+            <span class="ml-auto flex items-center gap-3">${this.mapView === 'list' ? '' : legend}</span>
+        </div></section>`;
     },
 
     // Board order for the timeline rows: Skill Node, Mastery, Boost, Common.
@@ -1749,12 +1684,13 @@ const hexaTracker = {
         this.mapCursor = Math.max(0, Math.min(L, this.mapCursor | 0));
         const pos = k => tl.axisMax > 0 ? tl.axis[k] / tl.axisMax : 0;
         const x = k => (pos(k) * 100).toFixed(3) + '%';
-        const LABEL_W = 236;
+        // 名前も1行。残りの幅が図になる（狭い画面では図を優先して細くする）
+        const LABEL_W = window.innerWidth < 1200 ? 260 : 320;
 
         // Lines for every mark, but a label only where it has room.
         let lastLabel = -1;
         const seekMarks = tl.marks.filter(m => { if (pos(m.k) - lastLabel < 0.05) return false; lastLabel = pos(m.k); return true; }).map(m => `<button onclick="hexaTracker.setMapCursor(${m.k})" title="全取得時FDの${m.pct}%に届く位置へ"
-            class="absolute top-0 ${pos(m.k) > 0.97 ? '-translate-x-full' : pos(m.k) < 0.03 ? '' : '-translate-x-1/2'} text-[9px] font-bold text-cat-green tabular-nums hover:text-white" style="left:${x(m.k)}">${m.pct}%</button>`).join('');
+            class="absolute top-0 ${pos(m.k) > 0.97 ? '-translate-x-full' : pos(m.k) < 0.03 ? '' : '-translate-x-1/2'} text-[11px] leading-none font-bold text-cat-green tabular-nums hover:text-white" style="left:${x(m.k)}">${m.pct}%</button>`).join('');
         const markLines = tl.marks.map(m => `<div class="absolute top-0 bottom-0 border-l border-dashed border-cat-green/40 pointer-events-none" style="left:${x(m.k)}"></div>`).join('');
 
         const rows = tl.skills.map(s => {
@@ -1765,13 +1701,13 @@ const hexaTracker = {
                 return `<div data-tl-seg="${g.start}" data-tl-end="${g.start + n}" class="absolute top-[4px] bottom-[4px] border flex items-center justify-center overflow-hidden"
                     title="${this.escHtml(s.name)}\nLv.${g.from} → ${g.to}（${g.start + 1}〜${g.start + n}レベル目）"
                     style="left:${x(g.start)};width:${w.toFixed(3)}%;border-color:${c.badge}">
-                    ${w > 2.2 ? `<span class="text-[9px] font-bold tabular-nums" style="color:${c.color}">${g.to}</span>` : ''}</div>`;
+                    ${w > 2.2 ? `<span class="text-[11px] font-bold tabular-nums" style="color:${c.color}">${g.to}</span>` : ''}</div>`;
             }).join('');
-            return `<div class="flex items-stretch border-t border-slate-800 h-7">
+            return `<div class="flex items-stretch border-t border-slate-800 min-h-8">
                 <div class="shrink-0 flex items-center gap-1.5 px-1.5 border-r border-slate-800" style="width:${LABEL_W}px;box-shadow:inset 2px 0 0 ${c.badge}">
                     ${this.mapIcon(s, 20)}
-                    <span class="text-[11px] text-slate-300 truncate flex-1" title="${this.escHtml(s.name)}">${this.escHtml(s.name)}</span>
-                    <span id="tl-lv-${s.key}" class="font-mono text-[10px] text-slate-500 whitespace-pre shrink-0"></span>
+                    <span class="text-[11px] leading-[1.25] py-0.5 text-slate-300 flex-1 min-w-0" title="${this.escHtml(s.name)}">${this.nameHTML(s)}</span>
+                    <span id="tl-lv-${s.key}" class="font-mono text-[11px] text-slate-500 whitespace-pre shrink-0"></span>
                 </div>
                 <div class="relative flex-1">${segs}</div>
             </div>`;
@@ -1781,19 +1717,19 @@ const hexaTracker = {
         const tickLabel = v => (tl.frag[0] + Math.round(v)).toLocaleString();
         let ticks = '';
         for (let q = 0; q <= 4; q++) {
-            ticks += `<span class="absolute text-[9px] text-slate-500 tabular-nums ${q === 0 ? '' : q === 4 ? '-translate-x-full' : '-translate-x-1/2'}" style="left:${q * 25}%">${tickLabel(tl.axisMax * q / 4)}</span>`;
+            ticks += `<span class="absolute text-[11px] leading-none text-slate-500 tabular-nums ${q === 0 ? '' : q === 4 ? '-translate-x-full' : '-translate-x-1/2'}" style="left:${q * 25}%">${tickLabel(tl.axisMax * q / 4)}</span>`;
         }
 
         const total = { frag: tl.frag[L] - tl.frag[tl.nowK], erda: tl.erda[L] - tl.erda[tl.nowK], fd: tl.fd[L] };
-        const html = `<div>
+        const html = `<div class="mm-face">
             ${this.buildPlanControls()}
             ${this.buildPlanSummary(steps.length, total.frag, total.erda, now.noFd ? null : now.fdNow, total.fd)}
-            <div class="border border-slate-800 bg-slate-900 select-none">
+            <div class="select-none">
                 <div class="flex border-b border-slate-800">
-                    <div class="shrink-0 border-r border-slate-800 px-1.5 flex items-center justify-between text-[9px] text-slate-500" style="width:${LABEL_W}px">
+                    <div class="shrink-0 border-r border-slate-800 px-1.5 flex items-center justify-between text-[11px] text-slate-500" style="width:${LABEL_W}px">
                         <span>ノード</span><span class="font-mono whitespace-pre">線の位置 / 最終</span>
                     </div>
-                    <div class="relative flex-1 h-9 mx-0">
+                    <div class="relative flex-1 h-10 mx-0">
                         <div class="absolute inset-x-0 top-0 h-3">${seekMarks}</div>
                         <div id="tl-seek" class="absolute inset-x-0 bottom-1 h-4 cursor-pointer" tabindex="0"
                             onpointerdown="hexaTracker.tlPointer(event)" onpointermove="hexaTracker.tlPointer(event)" onkeydown="hexaTracker.tlKey(event)">
@@ -1813,18 +1749,13 @@ const hexaTracker = {
                     </div>
                     <div class="cursor-col-resize" onpointerdown="hexaTracker.tlPointer(event)" onpointermove="hexaTracker.tlPointer(event)">${rows}</div>
                 </div>
-                <div class="flex h-5 border-t border-slate-800">
-                    <div class="shrink-0 border-r border-slate-800 px-1.5 text-[9px] text-slate-500 flex items-center" style="width:${LABEL_W}px">フラグメント（未強化から）</div>
-                    <div class="relative flex-1 pt-1">${ticks}</div>
+                <div class="flex h-6 border-t border-slate-800">
+                    <div class="shrink-0 border-r border-slate-800 px-1.5 text-[11px] text-slate-500 flex items-center" style="width:${LABEL_W}px">フラグメント（未強化から）</div>
+                    <div class="relative flex-1 pt-1.5">${ticks}</div>
                 </div>
             </div>
-            <div id="tl-readout" class="mt-2"></div>
-            <p class="text-[10px] text-slate-600 mt-3 leading-relaxed">
-                未強化の盤面からの強化順を、ノードごとの行に分けて並べました。今までに上げた分も同じ${now.noFd || now.kms ? '' : '効率の'}順に並べ、その先は効率順と同じ順番です。横軸は使ったフラグメントで、帯の幅がその一手の消費量、帯の数字は上げた後のLvです。
-                線は最初、今の進捗（点線）の位置にあります。上のバーか図の上をドラッグすると線が動き、その時点の各ノードのLv（白は今より上、暗いのは今より下）と、そこまでの消費量・${this.mapFdLabel(classId)}が下に出ます。バーの白い目印を押すと今の進捗に戻り${now.noFd ? 'ます。' : now.kms ? '、緑の%を押すと全取得時の伸びのその割合に届く位置へ飛びます。' : '、緑の%を押すと全取得時FDのその割合に届く位置へ飛びます。'}
-            </p>
-            ${now.kms ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.kmsNote(classId)}</p>`
-                : this.estNote(classId) ? `<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">${this.estNote(classId)}</p>` : ''}
+            <div id="tl-readout"></div>
+            ${this.mapNote(classId, now.noFd, `図の上をドラッグすると線が動き、その時点の各ノードのLvと消費量が上に出ます。点線とバーの白い目印が今の進捗です。${now.noFd ? '' : `緑の%は、全取得時の${now.kms ? '伸び' : '最終ダメージ'}のその割合に届く位置です。`}`)}
         </div>`;
         // Fill in the line-dependent parts once the markup is in the page.
         setTimeout(() => this.tlUpdate(), 0);
@@ -1885,7 +1816,7 @@ const hexaTracker = {
 
     // White above where you are now, the usual grey at it, darker below it.
     tlLvTone(lv, current) {
-        return lv > current ? 'text-slate-100' : lv < current ? 'text-slate-600' : 'text-slate-500';
+        return lv > current ? 'text-slate-100' : lv < current ? 'text-slate-600' : 'text-slate-400';
     },
 
     tlUpdate() {
@@ -1902,7 +1833,7 @@ const hexaTracker = {
         for (const s of tl.skills) {
             const el = document.getElementById('tl-lv-' + s.key);
             if (!el) continue;
-            el.innerHTML = `<b class="${this.tlLvTone(lv[s.key], tl.current[s.key])}">${pad(lv[s.key])}</b><span class="text-slate-600">/${pad(tl.final[s.key])}</span>`;
+            el.innerHTML = `<b class="${this.tlLvTone(lv[s.key], tl.current[s.key])}">${pad(lv[s.key])}</b><span class="text-slate-500">/${pad(tl.final[s.key])}</span>`;
         }
         // Segments already taken at the line read solid; the rest stay faint.
         document.querySelectorAll('[data-tl-seg]').forEach(el => {
@@ -1920,23 +1851,22 @@ const hexaTracker = {
         // The totals at the line, then every node's level in board order.
         const nodes = tl.skills.map(s => {
             const c = this.SKILL_TYPE_CONFIG[s.type] || this.SKILL_TYPE_CONFIG.mastery;
-            return `<div class="flex items-center gap-1.5 px-1.5 py-1 border-b border-r border-slate-800" style="box-shadow:inset 0 2px 0 ${c.badge}" title="${this.escHtml(s.name)}">
-                ${this.mapIcon(s, 22)}
-                <div class="min-w-0 flex-1">
-                    <div class="text-[10px] text-slate-400 truncate leading-tight">${this.escHtml(s.name)}</div>
-                    <div class="font-mono whitespace-pre text-[10px] text-slate-500 leading-tight"><span class="text-slate-600">Lv.</span><b class="text-[13px] ${this.tlLvTone(lv[s.key], tl.current[s.key])}">${pad(lv[s.key])}</b></div>
-                </div>
+            return `<div class="flex items-center gap-2 px-2 py-1 border-b border-r border-slate-800" style="box-shadow:inset 0 2px 0 ${c.badge}" title="${this.escHtml(s.name)}">
+                ${this.mapIcon(s, 24)}
+                <span class="min-w-0 flex-1 text-[11px] leading-[1.25] text-slate-400">${this.nameHTML(s)}</span>
+                <span class="font-mono whitespace-pre text-[11px] text-slate-500"><b class="text-[14px] ${this.tlLvTone(lv[s.key], tl.current[s.key])}">${pad(lv[s.key])}</b></span>
             </div>`;
         }).join('');
-        const stat = (label, value, sub, color) => `<span class="whitespace-nowrap">${label} <b class="tabular-nums" style="color:${color}">${value}</b>${sub ? ` <span class="text-slate-600 tabular-nums">${sub}</span>` : ''}</span>`;
-        document.getElementById('tl-readout').innerHTML = `<div class="border border-slate-800 bg-slate-900">
-            <div class="flex flex-wrap gap-x-4 gap-y-0.5 px-2 py-1 border-b border-slate-800 text-[10px] text-slate-500">
+        const stat = (label, value, sub, color) => `<span class="whitespace-nowrap">${label} <b class="tabular-nums" style="color:${color}">${value}</b>${sub ? ` <span class="text-slate-500 tabular-nums">${sub}</span>` : ''}</span>`;
+        document.getElementById('tl-readout').innerHTML = `<div>
+            <div class="flex flex-wrap gap-x-5 gap-y-0.5 px-4 py-2 border-b border-slate-800 text-[11px] text-slate-400">
+                <span class="font-bold text-slate-200">線の位置では</span>
                 ${stat('フラグメント', fragAll.toLocaleString(), `(${diff(fragAll - now.fragSpent)} / ${now.fragMax.toLocaleString()})`, 'var(--mm-cat-violet)')}
                 ${stat('ソルエルダ', erdaAll.toLocaleString(), `(${diff(erdaAll - now.erdaSpent)} / ${now.erdaMax.toLocaleString()})`, 'var(--mm-cat-gold)')}
                 ${now.noFd ? '' : stat(this.mapFdLabel(this.modalClassId), `+${this.mapFdText(this.modalClassId, fd, 1)}%`, `(全取得時の${now.kms ? '伸びの' : ''} ${fdPct.toFixed(1)}%)`, 'var(--mm-cat-green)')}
                 ${stat('進捗', `${pct.toFixed(1)}%`, '(フラグメント換算)', 'var(--mm-accent-soft)')}
             </div>
-            <div class="grid border-l border-slate-800 -ml-px" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${nodes}</div>
+            <div class="grid border-l border-slate-800 -ml-px" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${nodes}</div>
         </div>`;
     },
 
@@ -1944,7 +1874,8 @@ const hexaTracker = {
 
     // Chart geometry, in viewBox units. Kept on the object so the hover handler
     // can invert a mouse position back to a point without re-deriving it.
-    CHART: { W: 760, H: 290, padL: 54, padR: 14, padT: 12, padB: 42 },
+    // W は描くときの幅に合わせて buildCurveChart が決める（文字がいつも 11〜12px で出るように）。
+    CHART: { W: 1220, H: 320, padL: 44, padR: 14, padT: 12, padB: 24 },
     // SVG の fill / stroke と style に入れるだけなので、CSS 変数のまま渡せる。
     CHART_INK: { curve: 'var(--mm-cat-green)', breakEven: 'var(--mm-cat-gold)', you: 'var(--mm-accent-mid)', surface: 'var(--mm-face)' },
 
@@ -1971,9 +1902,9 @@ const hexaTracker = {
         const brkFragPct = curve.totalFrag > 0 ? brk.frag / curve.totalFrag * 100 : 0;
 
         const tile = (label, value, sub, color, hint) => `<div class="flex-1 min-w-[150px] px-3 py-2" title="${this.escHtml(hint)}">
-            <div class="text-[10px] uppercase tracking-wider text-slate-500">${label}</div>
+            <div class="text-[11px] text-slate-400">${label}</div>
             <div class="text-lg font-bold tabular-nums leading-tight" style="color:${color}">${value}</div>
-            <div class="text-[10px] text-slate-500 leading-tight mt-0.5">${sub}</div>
+            <div class="text-[11px] text-slate-400 leading-tight mt-0.5">${sub}</div>
         </div>`;
 
         const summary = `<div class="px-1 py-3">
@@ -1993,16 +1924,12 @@ const hexaTracker = {
             ${summary}
             ${this.buildCurveChart(curve, now)}
             ${this.buildCurveTable(curve, now, per1k)}
-            <section class="mm-sec"><p class="mm-note">
-                未強化の盤面から全ノードLv.30までを、「最終ダメージ / 欠片」が最大の順に振ったときの積み上げです。
-                Lv.10/20/30はコストが跳ね上がるため、壁をまたぐ複数レベルをひとまとめに評価しています。
-                現在地や目標値には影響されないので、職業ごとの伸び方の目安として使えます。
-                消費リソースは正確な値、最終ダメージはノード係数からの推定値です。${this.exclusionSentence(classId)}
-            </p></section>
+            <section class="mm-sec"><p class="mm-note">未強化から全ノードLv.30まで、効率の良い順に振ったときの積み上げです（今の進捗には左右されません）。最終ダメージはノード係数からの推定値です。${this.exclusionSentence(classId)}</p></section>
         </div>`;
     },
 
     buildCurveChart(curve, now) {
+        this.CHART.W = Math.round(Math.min(1220, window.innerWidth * 0.96 - 60));
         const { W, H, padL, padR, padT, padB } = this.CHART;
         const ink = this.CHART_INK;
         const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -2020,18 +1947,19 @@ const hexaTracker = {
             const fd = curve.fdMax * k / 5;
             const gy = y(fd);
             grid += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${padL + plotW}" y2="${gy.toFixed(1)}" stroke="var(--mm-line)" stroke-width="1"/>
-                <text x="${padL - 8}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" fill="var(--mm-tx-faint)" font-size="10">${k * 20}%</text>`;
+                <text x="${padL - 8}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" fill="var(--mm-tx-faint)" font-size="11">${k * 20}%</text>`;
         }
         let ticks = '';
         for (let k = 0; k <= 4; k++) {
             const frag = curve.totalFrag * k / 4;
             const tx = x(frag);
-            ticks += `<text x="${tx.toFixed(1)}" y="${(padT + plotH + 16).toFixed(1)}" text-anchor="middle" fill="var(--mm-tx-faint)" font-size="10">${Math.round(frag / 1000)}k</text>`;
+            ticks += `<text x="${tx.toFixed(1)}" y="${(padT + plotH + 16).toFixed(1)}" text-anchor="middle" fill="var(--mm-tx-faint)" font-size="11">${Math.round(frag / 1000)}k</text>`;
         }
 
         const brk = curve.points[curve.breakIdx];
         const bx = x(brk.frag), by = y(brk.fd);
-        const labelLeft = bx > padL + plotW * 0.62;
+        // ラベルは点の右下に置く（曲線は上に凸なので、点の下側なら線と重ならない）
+        const labelLeft = bx > padL + plotW * 0.8;
 
         // Your own position sits wherever your fragments actually went, which is
         // not necessarily on the optimal curve.
@@ -2041,7 +1969,7 @@ const hexaTracker = {
         return `<div class="mm-sec relative">
             <div class="mm-sec-h">
                 <h3>欠片の投入量と最終ダメージ</h3>
-                <div class="mm-sec-r gap-3 text-[10px] text-slate-400">
+                <div class="mm-sec-r gap-3 text-[11px] text-slate-400">
                     <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5" style="background:${ink.curve}"></span>最適順で振った場合</span>
                     <span class="flex items-center gap-1"><span class="inline-block w-3 border-t border-dashed border-slate-500"></span>全体平均の傾き</span>
                 </div>
@@ -2065,16 +1993,16 @@ const hexaTracker = {
 
                 <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${padT + plotH}" stroke="${ink.breakEven}" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
                 <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="${ink.breakEven}" stroke="${ink.surface}" stroke-width="2"/>
-                <text x="${(labelLeft ? bx - 10 : bx + 10).toFixed(1)}" y="${(by - 10).toFixed(1)}" text-anchor="${labelLeft ? 'end' : 'start'}" fill="var(--mm-cat-gold)" font-size="11" font-weight="bold">分岐点</text>
-                <text x="${(labelLeft ? bx - 10 : bx + 10).toFixed(1)}" y="${(by + 2).toFixed(1)}" text-anchor="${labelLeft ? 'end' : 'start'}" fill="var(--mm-tx-sub)" font-size="10">欠片 ${brk.frag.toLocaleString()} / FD +${brk.fd.toFixed(1)}%</text>
+                <text x="${(labelLeft ? bx - 10 : bx + 10).toFixed(1)}" y="${(by + 18).toFixed(1)}" text-anchor="${labelLeft ? 'end' : 'start'}" fill="var(--mm-cat-gold)" font-size="12" font-weight="bold">分岐点</text>
+                <text x="${(labelLeft ? bx - 10 : bx + 10).toFixed(1)}" y="${(by + 33).toFixed(1)}" text-anchor="${labelLeft ? 'end' : 'start'}" fill="var(--mm-tx-sub)" font-size="11">欠片 ${brk.frag.toLocaleString()} / FD +${brk.fd.toFixed(1)}%</text>
                 ${showYou ? `<circle cx="${yx.toFixed(1)}" cy="${yy.toFixed(1)}" r="5" fill="${ink.you}" stroke="${ink.surface}" stroke-width="2"/>
-                <text x="${(yx + 9).toFixed(1)}" y="${(yy + 14).toFixed(1)}" fill="var(--mm-accent-mid)" font-size="11" font-weight="bold">現在地</text>` : ''}
+                <text x="${(yx + 9).toFixed(1)}" y="${(yy + 14).toFixed(1)}" fill="var(--mm-accent-mid)" font-size="12" font-weight="bold">現在地</text>` : ''}
 
                 <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"
                     onmousemove="hexaTracker.curveHover(event)" onmouseleave="hexaTracker.curveHover(null)"/>
             </svg>
-            <div id="hexa-curve-tip" class="absolute z-10 pointer-events-none hidden rounded-lg border border-slate-700 bg-slate-950/95 px-2.5 py-1.5 text-[10px] leading-relaxed shadow-xl"></div>
-            <div class="flex items-center justify-between text-[10px] text-slate-600 mt-1 px-1">
+            <div id="hexa-curve-tip" class="absolute z-10 pointer-events-none hidden rounded-lg border border-slate-700 bg-slate-950/95 px-2.5 py-1.5 text-[11px] leading-relaxed shadow-xl"></div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1 px-1">
                 <span>縦軸: 全取得時を100%とした最終ダメージ</span>
                 <span>横軸: ソルエルダフラグメントの累計投入量</span>
             </div>
@@ -2147,7 +2075,7 @@ const hexaTracker = {
                 <td class="py-1 px-2 whitespace-nowrap">
                     ${r.mark ? `<span class="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" style="background:${this.CHART_INK.breakEven}"></span>` : ''}
                     <span class="${r.mark ? 'font-bold text-cat-gold' : 'font-bold'}">${r.label}</span>
-                    ${reached ? '<span class="text-[9px] text-ok ml-1">到達済</span>' : ''}
+                    ${reached ? '<span class="text-[11px] text-ok ml-1">到達済</span>' : ''}
                 </td>
                 <td class="py-1 px-2 text-right tabular-nums text-cat-green">+${r.p.fd.toFixed(1)}%</td>
                 <td class="py-1 px-2 text-right tabular-nums text-violet-300">${Math.round(r.p.frag).toLocaleString()}</td>
@@ -2163,7 +2091,7 @@ const hexaTracker = {
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-[11px] border-collapse">
-                    <thead><tr class="text-[9px] uppercase tracking-wider text-slate-500 border-b border-slate-800">
+                    <thead><tr class="text-[11px] text-slate-400 border-b border-slate-800">
                         <th class="py-1 px-2 text-left font-bold">FD進捗</th>
                         <th class="py-1 px-2 text-right font-bold">最終ダメージ</th>
                         <th class="py-1 px-2 text-right font-bold" title="累計のソルエルダフラグメント">必要欠片</th>
@@ -2323,7 +2251,7 @@ const hexaTracker = {
             const icon = this.getSkillIcon(s);
             return `<li class="flex items-center gap-2 py-0.5 ${diff ? '' : 'opacity-60'}">
                 ${icon ? `<img src="${icon}" class="w-5 h-5 object-contain shrink-0" alt="">` : '<span class="w-5 shrink-0"></span>'}
-                <span class="truncate text-[12px] flex-1 min-w-0" title="${this.escHtml(s.name)}">${this.escHtml(s.name)}</span>
+                <span class="text-[12px] leading-[1.25] flex-1 min-w-0" title="${this.escHtml(s.name)}">${this.nameHTML(s)}</span>
                 <span class="font-mono text-[12px] tabular-nums whitespace-nowrap">
                     <span class="text-base-content/50">${now}</span><span class="text-base-content/30 mx-1">→</span>${got === null
                         ? '<span class="text-warning">読めず</span>'
@@ -2336,23 +2264,21 @@ const hexaTracker = {
         const group = id => {
             const t = this.TIERS.find(x => x.id === id);
             const items = cls.skills.filter(s => s.tier === id).map(row).join('');
-            return items ? `<div><h4 class="text-[10px] font-bold tracking-wider uppercase mt-1" style="color:${t.color}">${t.label}</h4><ul>${items}</ul></div>` : '';
+            return items ? `<div><h4 class="flex items-center gap-2 text-[12px] font-bold text-slate-200 mt-1"><span class="mm-mark" style="background:${t.color}"></span>${t.label}</h4><ul>${items}</ul></div>` : '';
         };
         const column = ids => `<div class="flex flex-col">${ids.map(group).join('')}</div>`;
         const cols = column(['skillNodes', 'boost']) + column(['mastery', 'common']);   // counts changed / unread
         const summary = `読み取り結果: 変更 <b class="text-secondary">${changed}</b> 件${unread ? `・読めなかったノード <b class="text-warning">${unread}</b> 件（そのまま）` : ''}`;
-        return `<div class="card card-sm bg-base-100 border border-secondary/40">
-            <div class="card-body gap-1 py-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-[12px]">${summary}</span>
+        return `<section class="mm-sec gap-1">
+                <div class="mm-sec-h" style="align-items:center">
+                    <span>${summary}</span>
                     <div class="ml-auto flex gap-1.5">
                         <button onclick="hexaTracker.discardScan()" class="btn btn-xs btn-ghost">破棄</button>
                         <button id="hexa-scan-apply" onclick="hexaTracker.applyScan()" class="btn btn-xs btn-primary" ${changed ? '' : 'disabled'}>反映して保存</button>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-x-6">${cols}</div>
-            </div>
-        </div>`;
+        </section>`;
     },
 
     setScanMsg(msg, kind) {
@@ -2623,8 +2549,8 @@ const hexaTracker = {
 
     buildModalHeaderStat() {
         const p = this.getProgress(this.modalTrackingId, this.modalClassId);
-        return `<span title="いま出ている最終ダメージ / 全取得時">FD ${p.noFd ? '—' : `<b class="font-['Saira_Condensed'] text-base text-cat-green">+${p.fdNow.toFixed(1)}%</b> / +${p.fdMax.toFixed(1)}%`}</span>
-            <span title="投入済みフラグメント / 全取得に必要なフラグメント">欠片 <b class="font-['Saira_Condensed'] text-base text-violet-300">${p.fragSpent.toLocaleString()}</b> / ${p.fragMax.toLocaleString()}</span>
+        return `<span title="いま出ている最終ダメージ / 全取得時">FD ${p.noFd ? '—' : `<b class="font-['Saira_Condensed'] text-base text-cat-green">+${p.fdNow.toFixed(1)}%</b><span class="hx-hd-max"> / +${p.fdMax.toFixed(1)}%</span>`}</span>
+            <span title="投入済みフラグメント / 全取得に必要なフラグメント">欠片 <b class="font-['Saira_Condensed'] text-base text-violet-300">${p.fragSpent.toLocaleString()}</b><span class="hx-hd-max"> / ${p.fragMax.toLocaleString()}</span></span>
             <b class="font-['Saira_Condensed'] text-lg text-slate-100 w-11 text-right">${p.pct}%</b>`;
     },
 
@@ -2681,11 +2607,11 @@ const hexaTracker = {
         // One header row, laid out like the site's own top bar: who, then the
         // tabs, then the running totals, then close.
         overlay.innerHTML = `
-            <div class="modal-box max-w-[1100px] w-[92vw] h-[94vh] max-h-[94vh] p-0 flex flex-col bg-base-200 border border-base-content/15">
+            <div class="modal-box max-w-[1280px] w-[96vw] h-[94vh] max-h-[94vh] p-0 flex flex-col bg-base-200 border border-base-content/15">
                 <div class="flex items-center gap-3 px-3 h-12 shrink-0 bg-base-100 border-b border-base-content/10">
-                    <div class="flex items-center gap-2 min-w-0 max-w-[260px]">
+                    <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
                         ${portrait ? `<img src="${portrait}" class="${portraitClass} shrink-0">` : ''}
-                        <span class="font-bold text-white truncate">${title}</span>
+                        <span class="font-bold text-white">${title}</span>
                         ${badge}
                         ${this.isProvisional(this.modalClassId) ? '<span class="mm-tent shrink-0" title="元データにまだないため、別の情報源の振り順だけ入れています。最終ダメージは出ません。">暫定の振り順</span>' : ''}
                     </div>
