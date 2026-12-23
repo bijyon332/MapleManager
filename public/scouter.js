@@ -486,15 +486,15 @@ const scouter = (() => {
             <div class="${cur.page ? '' : 'flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3'} flex flex-col gap-3 [&>*]:shrink-0">
                 ${result && cur.live ? `<div class="flex">${actionsHTML()}</div>` : ''}
                 <div class="sc-msg ${cur.msgKind}" id="sc-msg">${esc(cur.msg)}</div>
-                ${result ? `<section class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden"><div class="sc-body sc-resbody">
-                    <div class="sc-side" id="sc-result">${resultHTML(e)}</div>
-                    <div class="sc-cutpage">${cutPageHTML(e) || cutSkeletonHTML()}</div>
-                </div></section>` : tabNow === 'quick' ? quickPageHTML(e) : tabNow === 'hyper' ? hyperPageHTML(e) : tabNow === 'hstat' ? hstatPageHTML(e) : `
-                <section class="card card-sm bg-base-100 border border-base-content/10 sc-input">
-                    ${stepsHTML(inputSteps(), true)}
-                    <div id="sc-reads" class="px-4 pb-3 empty:hidden">${readsHTML()}</div>
+                ${result ? `<div class="mm-face sc-split">
+                    <div class="mm-col" id="sc-result">${resultHTML(e)}</div>
+                    <div class="mm-sec">${cutPageHTML(e) || cutSkeletonHTML()}</div>
+                </div>` : tabNow === 'quick' ? quickPageHTML(e) : tabNow === 'hyper' ? hyperPageHTML(e) : tabNow === 'hstat' ? hstatPageHTML(e) : `
+                <div class="mm-face">
+                    ${stepsHTML(inputSteps())}
+                    ${readsHTML()}
                     ${formHTML(e.form)}
-                </section>`}
+                </div>`}
             </div>
         </div>`;
         bindDrop(veil);
@@ -534,15 +534,15 @@ const scouter = (() => {
 
     // 未入力は空欄＋「—」。0 と入れたときは 0 が見える
     const inp = (path, v, cls = 'w-full') => `<input class="input input-xs font-mono text-right font-bold ${cls}" data-k="${path}" value="${esc(v)}" inputmode="decimal" placeholder="—">`;
-    // 見出しつきのカード。count は右上の「使用 n / m」など。
-    const card = (title, small, body, count) => `<section class="card card-sm bg-base-100 border border-base-content/10"><div class="card-body gap-2">
-        <div class="flex items-baseline gap-2"><h3 class="font-bold text-sm text-white">${title}</h3><span class="text-[11px] text-base-content/50">${small || ''}</span>${count ? `<span class="ml-auto badge badge-sm badge-ghost">${count}</span>` : ''}</div>
-        ${body}</div></section>`;
-    // 入力の面の中の1区切り。見出しは1種類の書式。small は特殊な入力の補足だけに使う（UI で分かることは書かない）。
-    const sec = (title, small, body, count) => `<section class="sc-sec">
-        <div class="sc-sec-h"><h3>${title}</h3>${small ? `<span>${small}</span>` : ''}${count ? `<em>${count}</em>` : ''}</div>
+    // 面の中の1区切り。5つのタブとも、見出しはこの1種類の書式。small は特殊な入力の補足だけに使う（UI で分かることは書かない）。
+    // right は見出しの右に置くボタン。
+    const sec = (title, small, body, count, right) => `<section class="mm-sec">
+        <div class="mm-sec-h"><h3>${title}</h3>${small ? `<span>${small}</span>` : ''}${count ? `<em>${count}</em>` : ''}${right ? `<div class="mm-sec-r">${right}</div>` : ''}</div>
         ${body}</section>`;
-    const grid4 = (html) => `<div class="grid grid-cols-4 gap-1">${html}</div>`;
+    // タイルの並び。列の数は幅から決める（名前を「…」で切らないため、狭いときは列を減らす）。
+    // 名前。2行になるときは「ダメージ」「フォース」「（」の前で折り、単語の途中では切らない。
+    const nm = (t) => `<span class="sc-nm">${esc(t).replace(/(?!^)(ダメージ|フォース|（[^）]*）)/g, '<wbr><span class="whitespace-nowrap">$1</span>')}</span>`;
+    const tileGrid = (html) => `<div class="sc-tiles">${html}</div>`;
 
     function formHTML(f) {
         const opts = Object.entries(window.CLASS_DATA || {}).map(([g, list]) => `<optgroup label="${esc(g)}">${
@@ -567,35 +567,34 @@ const scouter = (() => {
                 </div>
                 <div class="flex items-center gap-x-3 gap-y-1 flex-wrap">${chk('reboot', 'リブート（Heroic）')}${chk('genesis', 'ジェネシス解放')}${chk('destiny', 'デスティニー（最初の遺産）')}</div>
             </div>`;
-        const main = f.classId ? `<div class="overflow-x-auto"><table class="table table-sm table-zebra border border-base-content/10 [&_th]:px-1.5 [&_td]:px-1.5">
+        const main = f.classId ? `<div class="overflow-x-auto"><table class="sc-main">
                 <thead><tr><th></th><th class="text-right">Base Value</th><th class="text-right">% Value</th><th class="text-right">% Not Applied</th><th class="text-right">最終値</th><th class="text-right">画面の値</th></tr></thead>
                 <tbody>${statRows}</tbody>
             </table></div>` : '<p class="text-xs text-base-content/50">先に職業を選んでください。</p>';
         const filled = DETAIL.filter(([k]) => num(f[k])).length;
-        const detail = `<div class="grid grid-cols-2 gap-x-4 gap-y-1">${DETAIL.map(([k, label, unit]) => `<label class="flex items-center gap-2">
-                <span class="text-xs flex-1 min-w-0 truncate ${num(f[k]) ? 'text-base-content/75' : 'text-base-content/40'}">${esc(label)}</span>${inp(k, f[k], 'w-16')}<span class="w-4 text-[11px] text-base-content/40">${unit}</span></label>`).join('')}</div>`;
+        // 右の HEXA・バフのマスと同じ高さの枠にそろえる。オンオフではなく値なので、入れても藍には点けない。
+        const detail = tileGrid(DETAIL.map(([k, label, unit]) => `<label class="sc-field ${num(f[k]) ? 'is-in' : ''}">
+                ${nm(label)}${inp(k, f[k], 'w-13')}<small>${unit}</small></label>`).join(''));
         const links = LINKS.filter(([, , , only]) => !only || only === f.classId);
-        const linkBody = grid4(links.map(([k, label, icon]) => lvTile(label, icon, 'link.' + k, f.link[k])).join(''));
+        const linkBody = tileGrid(links.map(([k, label, icon]) => lvTile(label, icon, 'link.' + k, f.link[k])).join(''));
         // Wild Hunter のユニオン効果は、ユニオンに置いた Wild Hunter のレベルで決まる。
-        const whBody = `<div class="w-48">${tileLv(img('link/wildhunter_union.png'), 'Wild Hunter', 'wildhunterUnion', f.wildhunterUnion, 'Wild Hunter のレベル')}</div>`;
-        const seedBody = `<div class="grid grid-cols-2 gap-1">${SEEDS.map(([k, label, icon]) => lvTile(label, icon, 'seed.' + k, f.seed[k])).join('')}</div>`;
+        const whBody = tileGrid(tileLv(img('link/wildhunter_union.png'), 'Wild Hunter', 'wildhunterUnion', f.wildhunterUnion, 'Wild Hunter のレベル'));
+        const seedBody = tileGrid(SEEDS.map(([k, label, icon]) => lvTile(label, icon, 'seed.' + k, f.seed[k])).join(''));
         const allBuffs = BUFFS.flatMap((g) => g.items);
         const buffOn = allBuffs.filter((it) => buffIsOn(f, it)).length;
-        const buffBody = BUFFS.map((g) => `<div class="text-[11px] text-base-content/50 mt-1">${esc(g.title)}</div>${grid4(g.items.map((it) => buffTile(f, it)).join(''))}`).join('');
-        const note = 'ゲーム内の値は MapleScouter の前提の状態で入れます: 秘薬・外部バフ・ギルドスキルなし、リンクスキル装着（スタックなし）、シードリング装着、召喚獣（ソル・ヘカテなど）On、コンバットオーダーズ・シャープアイズ使用、ソウルゲージ初期化、ファミリア召喚。ボス戦で使うバフは「バフアイテム」で選びます。';
+        const buffBody = BUFFS.map((g) => `<div class="text-[11px] text-base-content/50 mt-1">${esc(g.title)}</div>${tileGrid(g.items.map((it) => buffTile(f, it)).join(''))}`).join('');
         return `<div class="sc-cols">
-            <div class="sc-col">
-                ${sec('基本・主ステータス', 'ステータス画面で STR などをクリックすると出る STAT INFO の値', basic + main)}
+            <div class="mm-col">
+                ${sec('基本・主ステータス', 'STR などをクリックすると出る STAT INFO の値（秘薬・外部バフ・ギルドスキルなしで）', basic + main)}
                 ${sec('詳細ステータス', '', detail, `入力済み ${filled} / ${DETAIL.length}`)}
                 ${sec('リンクスキル', '全キャラ共通のレベル', linkBody)}
                 ${sec('Wild Hunter（ユニオン）', 'Wild Hunter のレベルを入力（全キャラ共通）', whBody)}
                 ${sec('シードリング', 'このキャラのレベル', seedBody)}
             </div>
-            <div class="sc-col">
+            <div class="mm-col">
                 ${hexaHTML(f)}
                 ${sec('バフアイテム', 'ボス戦で使うもの', buffBody, `使用 ${buffOn} / ${allBuffs.length}`)}
                 ${symbolHTML(f)}
-                <section class="sc-sec"><p class="text-[11px] leading-relaxed text-base-content/60">${esc(note)}</p></section>
             </div>
         </div>`;
     }
@@ -606,7 +605,7 @@ const scouter = (() => {
     function tileLv(ico, label, path, v, title) {
         const on = num(v) > 0;
         return `<label class="mm-chip is-tile is-ico ${on ? 'is-on' : ''}" title="${esc(title || label)}">
-            ${ico}<span class="truncate">${esc(label)}</span>${inp(path, v, 'w-9 px-1 ml-auto shrink-0')}</label>`;
+            ${ico}${nm(label)}${inp(path, v, 'w-9 px-1 ml-auto shrink-0')}</label>`;
     }
     function lvTile(label, icon, path, v) { return tileLv(img(icon), label, path, v); }
     function buffIsOn(f, [k, , , opt = {}]) {
@@ -629,7 +628,7 @@ const scouter = (() => {
         }
         const on = !!d[k];
         return `<button type="button" class="mm-chip is-tile is-ico" aria-pressed="${on}" data-sc="buff" data-key="${k}" title="${esc(label)}">
-            ${img(icon)}<span class="truncate">${esc(label)}</span><span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
+            ${img(icon)}${nm(label)}<span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
     }
 
     // オーセンティックシンボル Lv11 以上の地域。ボタンにカーソルを合わせると効くボスが出る。
@@ -639,9 +638,9 @@ const scouter = (() => {
             const on = !!f.symbol[k];
             const names = bosses.map((b) => { const m = bossOf(b); return m ? (m.short || m.ja) : b; }).join('・');
             return `<button type="button" class="mm-chip is-tile is-ico" aria-pressed="${on}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上でダメージ +${SYMBOL_DMG}%`)}">
-                ${img(`symbol/${k}.png`)}<span class="truncate">${esc(region)}</span><span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
+                ${img(`symbol/${k}.png`)}<span class="sc-nm">${esc(region)}</span><span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
         }).join('');
-        return sec('オーセンティックシンボル', `Lv11 以上の地域。そのボスにだけダメージ +${SYMBOL_DMG}%`, grid4(tiles), `Lv11 ${n} / ${SYMBOLS.length}`);
+        return sec('オーセンティックシンボル', `Lv11 以上の地域。そのボスにだけダメージ +${SYMBOL_DMG}%`, tileGrid(tiles), `Lv11 ${n} / ${SYMBOLS.length}`);
     }
 
     // HEXA。手で入れる。キャラは HEXA Tracker の今のレベルをボタンで取り込める。
@@ -653,11 +652,11 @@ const scouter = (() => {
             const s = cls && cls.skills.find((x) => x.key === hk);
             const src = s && (s.iconSrc || (s.icon ? `assets/hexa_icons/gms/${s.icon}.png` : ''));
             const ico = src ? `<img class="w-6 h-6 shrink-0 object-contain" src="${esc(src)}" alt="" loading="lazy">`
-                : `<span class="w-6 h-6 shrink-0 grid place-items-center border border-base-content/20 text-[10px] font-bold">${esc(label.slice(0, 2))}</span>`;
+                : `<span class="w-6 h-6 shrink-0 grid place-items-center border border-base-content/20 text-[11px] font-bold">${esc(label.slice(0, 2))}</span>`;
             return tileLv(ico, label, 'hexa.' + k, f.hexa[k], s ? s.name : label);
         }).join('');
         const imp = canImport ? '<button data-sc="hexa" class="btn btn-xs"><i data-lucide="download" class="w-3 h-3"></i>HEXA Tracker から取り込む</button>' : '';
-        return sec('HEXA', '', (imp ? `<div>${imp}</div>` : '') + grid4(tiles), `使用 ${used} / ${HEXA_KEYS.length}`);
+        return sec('HEXA', '', (imp ? `<div>${imp}</div>` : '') + tileGrid(tiles), `使用 ${used} / ${HEXA_KEYS.length}`);
     }
     /* ---------- ハイパーステータス ---------- */
     const hyperLv = (f) => Object.fromEntries(HYPER_KEYS.map((k) => [k, num(f.hyper && f.hyper[k])]));
@@ -666,6 +665,8 @@ const scouter = (() => {
         const it = HY() && HY().ITEMS.find((x) => x.key === k);
         return it && it.eff && lv ? `+${it.eff(lv)}${it.unit}` : '';
     };
+    // 伸びの数字（Hyper Stat・HEXA Stat）。計算する前も同じ場所に「—」で出す。
+    const gainNum = (v) => `<div class="sc-num ${v ? '' : 'is-none'}"><b>${v || '—'}</b><span>最終ダメージ（ボス防御率 380%）</span></div>`;
     // ハイパー最適化タブ。
     function hyperPageHTML(e) {
         const f = e.form, o = e.hyperOpt, H = HY();
@@ -720,27 +721,27 @@ const scouter = (() => {
             : `<p class="text-[11px] text-base-content/50">${ENGINE_NAME} で確かめています。いま出ているのは手元の計算の見込みです。</p>`;
         const staleNote = stale ? '<p class="text-[11px] text-warning">計算したあとに入力や条件が変わりました。もう一度「ハイパーを計算する」を押してください。</p>' : '';
         const effNote = r && !r.byEff ? '<p class="text-[11px] text-warning">「Input」で一度「計算する」をしてから押すと、計算元のスペック効率で振り方を選びます（今は手元の式で、防御率無視を高めに見ています）。</p>' : '';
-        const gainBox = r && !why ? card('伸び', same ? '今の振り方が一番です' : '今の振り方と比べた最終ダメージ', `
-                    ${staleNote}
-                    <div class="sc-big"><span>最終ダメージ（ボス防御率 380%）</span><b>${pct(g380)}</b></div>
+        const gainBox = r && !why ? sec('伸び', same ? '今の振り方が一番です' : '今の振り方と比べた最終ダメージ', `
+                    ${staleNote}${gainNum(pct(g380))}
                     ${srcNote}${effNote}`)
-            : card('伸び', '', `<div class="sc-res-empty ${err && !why ? 'sc-err' : ''}">${esc(err || '上の「ハイパーを計算する」を押すと、一番伸びる振り方と、最終ダメージが何％上がるかが出ます。')}</div>${err && !why ? '' : staleNote}`);
-        return `${stepsHTML(['hyper'])}
-            <div id="sc-reads">${readsHTML()}</div>
-            <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] gap-3 items-start">
-            ${card('ハイパーステータス', '「今」に今のレベルを入れると、ボス相手のダメージが一番伸びる振り方を出します', `<div class="overflow-x-auto"><table class="table table-sm table-zebra sc-hytbl border border-base-content/10">
+            : sec('伸び', '', `${gainNum('')}<p class="mm-note ${err && !why ? 'sc-err' : ''}">${esc(err || '「ハイパーを計算する」を押すと出ます。')}</p>${err && !why ? '' : staleNote}`);
+        return `<div class="mm-face">
+            ${stepsHTML(['hyper'])}
+            ${readsHTML()}
+            <div class="sc-cols is-tbl">
+            <div class="mm-col">${sec('ハイパーステータス', '', `<div class="overflow-x-auto"><table class="table table-sm table-zebra sc-hytbl">
                 <thead><tr><th></th><th class="text-right">今</th><th class="text-right">おすすめ</th><th class="text-right">差</th><th class="text-right">pt</th><th class="text-center">固定</th></tr></thead>
                 <tbody>${rows}</tbody>
                 <tfoot><tr><th>合計</th><td class="text-right font-mono">${fmt(used)}pt</td><td class="text-right font-mono font-bold text-white">${r ? fmt(r.used) + 'pt' : ''}</td><td></td><td class="text-right font-mono text-base-content/60">${total ? fmt(total) + 'pt 中' : ''}</td><td></td></tr></tfoot>
-            </table></div>${mismatch}`)}
-            <div class="flex flex-col gap-3">
+            </table></div>${mismatch}`)}</div>
+            <div class="mm-col">
                 ${gainBox}
-                ${card('条件', '', `<div class="flex flex-col gap-2 text-xs">
+                ${sec('条件', '', `<div class="flex flex-col gap-2 text-xs">
                     <label class="flex items-center gap-2"><span class="w-40 text-base-content/60">クリティカル率に振る Lv</span><select class="select select-xs w-14 font-mono font-bold" data-ho="crLv">${opts(crLv)}</select><small class="text-base-content/50">${esc(effText('cr', crLv) || '+0%')}</small></label>
-                    <p class="text-[11px] text-base-content/50 leading-relaxed">ダメージにかからない項目（一般モンスターダメージ・獲得経験値・アーケインフォースなど）は固定しない限り 0 にします。${total ? `所持ポイントは Lv${esc(f.level)} から出しています（${fmt(total)}pt）。` : ''}</p>
+                    ${total ? `<div class="flex items-center gap-2"><span class="w-40 text-base-content/60">所持ポイント</span><b class="font-mono">${fmt(total)}pt</b><small class="text-base-content/50">Lv${esc(f.level)} から</small></div>` : ''}
                 </div>`)}
             </div>
-        </div>`;
+        </div></div>`;
     }
     function toggleLock(k) {
         const L = cur.e.hyperOpt.locked;
@@ -805,21 +806,19 @@ const scouter = (() => {
         const staleNote = stale ? '<p class="text-[11px] text-warning">計算したあとに入力や条件が変わりました。もう一度「HEXAステを計算する」を押してください。</p>' : '';
         // 置き方は計算元のスペック効率で選ぶ。まだ「計算する」をしていないと手元の式になり、防御率無視を高く見がち。
         const effNote = r && !r.byEff ? '<p class="text-[11px] text-warning">「Input」で一度「計算する」をしてから押すと、計算元のスペック効率で置き方を選びます（今は手元の式で、防御率無視を高めに見ています）。</p>' : '';
-        const gainBox = r && !why ? card('伸び', same ? '今の置き方が一番です' : `選び直すコア ${r.changed} 個`, `
-                    ${staleNote}
-                    <div class="sc-big"><span>最終ダメージ（ボス防御率 380%）</span><b>${pct(g380)}</b></div>
-                    ${srcNote}${effNote}`)
-            : card('伸び', '', `<div class="sc-res-empty ${err && !why ? 'sc-err' : ''}">${esc(err || '「HEXAステを計算する」を押すと、一番伸びる置き方と、最終ダメージが何％上がるかが出ます。')}</div>${err && !why ? '' : staleNote}`);
-        return `<div class="flex">${actionsHTML()}</div>
-            <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] gap-3 items-start">
-            ${card('HEXAステータス', '', `<div class="overflow-x-auto"><table class="table table-sm sc-hytbl sc-hxtbl border border-base-content/10">
+        const gainBox = r && !why ? sec('伸び', same ? '今の置き方が一番です' : `選び直すコア ${r.changed} 個`, `
+                    ${staleNote}${gainNum(pct(g380))}
+                    ${srcNote}${effNote}`, '', actionsHTML())
+            : sec('伸び', '', `${gainNum('')}<p class="mm-note ${err && !why ? 'sc-err' : ''}">${esc(err || '「HEXAステを計算する」を押すと出ます。')}</p>${err && !why ? '' : staleNote}`, '', actionsHTML());
+        return `<div class="mm-face"><div class="sc-cols is-tbl">
+            <div class="mm-col">${sec('HEXAステータス', '', `<div class="overflow-x-auto"><table class="table table-sm sc-hytbl sc-hxtbl">
                 <thead><tr><th>コア</th><th></th><th>今（種類・Lv）</th><th>おすすめ</th></tr></thead>
                 <tbody>${rows}</tbody>
-            </table></div>${bad ? `<p class="text-[11px] text-warning">${esc(bad)}</p>` : ''}`)}
-            <div class="flex flex-col gap-3">
+            </table></div>${bad ? `<p class="text-[11px] text-warning">${esc(bad)}</p>` : ''}`)}</div>
+            <div class="mm-col">
                 ${gainBox}
             </div>
-        </div>`;
+        </div></div>`;
     }
     function hstatSig(e) {
         const f = e.form;
@@ -984,14 +983,19 @@ const scouter = (() => {
         const s = SYMBOLS.find(([, , b]) => b.includes(ko));
         return s ? `<img class="sc-bc-sym" src="${ICON}symbol/${s[0]}.png" alt="" title="${esc(s[1])} シンボル Lv11（ダメージ +${SYMBOL_DMG}%）">` : '';
     }
-    function cutCell(c) {
-        if (!c) return '<td class="sc-bc-none"></td>';
+    // そのボスにある難易度。先方の表（scouter_bosscut.js の GMS_BOSSES）から出す。
+    const diffOf = (ko, ds) => ((typeof scouterBossCut !== 'undefined' && scouterBossCut.GMS_BOSSES) || []).find((b) => b.boss === ko && ds.includes(b.difficulty));
+    // 値の無いマス。「その難易度が無い」は空けておき、「500%超で省いた」は文字で書いて見分けられるようにする。
+    const cutNone = (ko, ds) => (diffOf(ko, ds)
+        ? `<td class="sc-bc-none"><span title="${esc(ds.join(' / '))}: 500% を超えているので省いています">${CUT_HIDE * 100}%超</span></td>` : '<td class="sc-bc-none"></td>');
+    function cutCell(c, ko, ds) {
+        if (!c) return cutNone(ko, ds);
         const [txt, cls] = CUT_LABEL[c.v] || [c.v, 'c-no'];
         const bar = Math.max(0, Math.min(100, c.r / (c.p ? 5.1 : 2) * 100));
         return `<td class="sc-bc ${cls}" title="${esc(DIFF_NAME[c.d] || c.d)}: ボスカットに対して ${pctText(c.r)}${c.p ? '（パーティ前提のボス。最大' + c.l + '人）' : ''}${c.e ? '（GMS の値が無いので推測値）' : ''}">
             <div class="sc-bc-in">
                 <span class="sc-bc-ic"><img src="${ICON}boss/${esc(c.d.toLowerCase())}_${esc(c.n)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${c.p ? '<i>PT</i>' : ''}${c.e ? '<i class="sc-bc-est">推測</i>' : ''}<small class="df-${esc(c.d.toLowerCase())}">${esc(DIFF_NAME[c.d] || c.d)}</small></span>
-                <span class="sc-bc-t"><b>${pctText(c.r)}</b><em>${esc(txt)}</em></span>
+                <span class="sc-bc-t"><b>${pctText(c.r)}</b><em>${txt.startsWith('パーティー') ? `<span class="sc-long">${txt}</span><span class="sc-short">${txt.replace('パーティー', 'PT')}</span>` : esc(txt)}</em></span>
             </div>
             <span class="sc-bc-bar"><span style="width:${bar.toFixed(1)}%"></span></span>
         </td>`;
@@ -1087,44 +1091,50 @@ const scouter = (() => {
                 ${c ? `<b class="sc-calib-x">×${c.scale.toFixed(2)}</b>${on ? `<span class="sc-calib-p">EXスウ ${pctText(base.r)} → <b>${pctText(base.r * c.scale)}</b></span>` : ''}` : ''}
             </div>`;
     }
+    // 結果タブと簡易換算タブで共通の見出し。
+    const cutHeadHTML = () => `<div class="mm-sec-h"><h3>ボスカット</h3><div class="mm-sec-r"><button data-sc="cutcopy" class="btn btn-xs" title="コンパクトな表を画像にしてクリップボードへ"><i data-lucide="copy" class="w-3 h-3"></i>画像をコピー</button><button data-sc="cutsave" class="btn btn-xs" title="コンパクトな表を PNG で保存"><i data-lucide="download" class="w-3 h-3"></i>画像を保存</button></div></div>`;
     const CUT_LEGEND = [['c-solo2', 'ソロ余裕'], ['c-solo1', 'ソロ可'], ['c-solo0', 'ソロ最低'], ['c-pt1', 'パーティー可'], ['c-pt0', 'パーティー最低'], ['c-no', '不可']];
     function cutPageHTML(e) {
         const r = e.result;
         if (!r || r.error) return '';
         if (!r.cuts) return `<div class="sc-res-empty">もう一度「計算する」を押すと出ます（ボスカットを足す前の計算結果です）。</div>`;
         const { legend, table } = cutTableHTML(shownCuts(e));
-        return `<h3 class="sc-bc-h"><i data-lucide="skull"></i>ボスカット
-                <span class="sc-bc-out"><button data-sc="cutcopy" class="btn btn-xs" title="コンパクトな表を画像にしてクリップボードへ"><i data-lucide="copy" class="w-3 h-3"></i>画像をコピー</button><button data-sc="cutsave" class="btn btn-xs" title="コンパクトな表を PNG で保存"><i data-lucide="download" class="w-3 h-3"></i>画像を保存</button></span></h3>
+        return `${cutHeadHTML()}
             ${calibHTML(e)}
             <div class="sc-bc-head">
                 ${legend}
-                <p>％は MapleScouter のボスカット（そのボスに必要な火力）に対する今の火力です。100% 前後でソロの最低ライン。<i>PT</i> はパーティ前提のボスで、人数ごとの目安を出しています。レベル・フォース不足も反映しています。500% を超えたものは出していません。<i class="sc-bc-est">推測</i> は MapleScouter に GMS の値が無いボス（ベローナ）で、KMS の値から推し量ったものです。</p>
+                <p>100% 前後でソロの最低ライン。<i>PT</i> はパーティ前提${(r.cuts || []).some((c) => c.e) ? '、<i class="sc-bc-est">推測</i> は KMS の値から推し量ったもの' : ''}</p>
             </div>
             ${table}`;
     }
     // 計算前（結果が無い・失敗した）ときのボスカット。表の形だけ出して、どこに何が出るか分かるようにする。
     function cutSkeletonHTML() {
         const list = window.BOSS_MASTER || [];
-        const names = CUT_ORDER.map((en) => { const b = list.find((x) => x.en === en); return b ? (b.short || b.ja) : en; });
-        return `<h3 class="sc-bc-h"><i data-lucide="skull"></i>ボスカット</h3>
+        const kos = (typeof scouterBossCut !== 'undefined' && scouterBossCut.GMS_BOSSES || []).map((b) => b.boss);
+        const rows = CUT_ORDER.map((en) => { const b = list.find((x) => x.en === en); return { name: b ? (b.short || b.ja) : en, ko: b && kos.find((k) => bossOf(k) === b) }; });
+        // あるところだけ難易度の名前を薄く出す
+        const cell = (ko, ds) => { const d = ko && diffOf(ko, ds); return `<td class="sc-bc-none">${d ? `<span>${esc(d.difficulty)}</span>` : ''}</td>`; };
+        return `<div class="mm-sec-h"><h3>ボスカット</h3></div>
             <table class="sc-bctbl sc-bc-skel">
                 <thead><tr><th></th>${CUT_COLS.map((ds) => `<th>${ds.join(' / ')}</th>`).join('')}</tr></thead>
-                <tbody>${names.map((n) => `<tr><th><b>${esc(n)}</b></th>${CUT_COLS.map(() => '<td class="sc-bc-none"></td>').join('')}</tr>`).join('')}</tbody>
+                <tbody>${rows.map((x) => `<tr><th><b>${esc(x.name)}</b></th>${CUT_COLS.map((ds) => cell(x.ko, ds)).join('')}</tr>`).join('')}</tbody>
             </table>`;
     }
     // ボスカットの凡例（判定ごとの数）と表。結果タブと簡易換算タブで使う。
     function cutTableHTML(cuts) {
         const rows = cutRows(cuts || []);
+        // どのボスにも値が無い難易度は、列ごと出さない（画像の書き出しと同じ）。
+        const cols = CUT_COLS.filter((ds) => rows.some((x) => x.cuts.some((c) => ds.includes(c.d))));
         const count = {};
         for (const x of rows) for (const c of x.cuts) { const cls = (CUT_LABEL[c.v] || [, 'c-no'])[1]; count[cls] = (count[cls] || 0) + 1; }
         const body = rows.map(({ ko, boss, cuts: cs }) => `<tr>
             <th><b>${esc(boss ? (boss.short || boss.ja) : ko)}</b>${cs.some((c) => c.sym) ? symbolMark(ko) : ''}</th>
-            ${CUT_COLS.map((ds) => cutCell(cs.find((c) => ds.includes(c.d)))).join('')}
+            ${cols.map((ds) => cutCell(cs.find((c) => ds.includes(c.d)), ko, ds)).join('')}
         </tr>`).join('');
         return {
             legend: `<div class="sc-bc-legend">${CUT_LEGEND.map(([cls, t]) => `<span class="${cls}"><i></i>${t}<b>${count[cls] || 0}</b></span>`).join('')}</div>`,
             table: `<table class="sc-bctbl">
-                <thead><tr><th></th>${CUT_COLS.map((ds) => `<th>${ds.join(' / ')}</th>`).join('')}</tr></thead>
+                <thead><tr><th></th>${cols.map((ds) => `<th>${ds.join(' / ')}</th>`).join('')}</tr></thead>
                 <tbody>${body}</tbody>
             </table>`,
         };
@@ -1187,8 +1197,7 @@ const scouter = (() => {
         const q = quickCuts(e.form, min);
         if (!q) return `<div class="sc-res-empty">計算できませんでした。</div>`;
         const { legend, table } = cutTableHTML(q.cuts);
-        return `<h3 class="sc-bc-h"><i data-lucide="skull"></i>ボスカット
-                <span class="sc-bc-out"><button data-sc="cutcopy" class="btn btn-xs" title="コンパクトな表を画像にしてクリップボードへ"><i data-lucide="copy" class="w-3 h-3"></i>画像をコピー</button><button data-sc="cutsave" class="btn btn-xs" title="コンパクトな表を PNG で保存"><i data-lucide="download" class="w-3 h-3"></i>画像を保存</button></span></h3>
+        return `${cutHeadHTML()}
             <div class="sc-bc-head">${legend}</div>
             ${table}`;
     }
@@ -1199,23 +1208,22 @@ const scouter = (() => {
             const on = !!f.symbol[k];
             const names = bosses.map((b) => { const m = bossOf(b); return m ? (m.short || m.ja) : b; }).join('・');
             return `<button type="button" class="mm-chip is-tile is-ico" aria-pressed="${on}" data-sc="sym" data-key="${k}" title="${esc(`${region}（${names}）: Lv11 以上で最終ダメージ +${QUICK_SYM_FD}% として計算`)}">
-                ${img(`symbol/${k}.png`)}<span class="truncate">${esc(region)}</span><span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
+                ${img(`symbol/${k}.png`)}<span class="sc-nm">${esc(region)}</span><span class="mm-onoff">${on ? 'ON' : 'OFF'}</span></button>`;
         }).join('');
-        return `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden"><div class="sc-body sc-resbody">
-                <div class="sc-side sc-q-side">
-                    <h3><i data-lucide="timer"></i>EXスウのソロタイムから</h3>
+        return `<div class="mm-face sc-split">
+                <div class="mm-col">
+                    <section class="mm-sec"><div class="mm-sec-h"><h3>EXスウのソロタイムから</h3></div>
                     <div class="sc-q-grid">
                         ${field('Lv', inp('level', f.level))}
                         ${field('EXスウ ソロ（秒）', `<input data-sc="qmin" inputmode="numeric" class="input input-xs w-full font-mono text-right ${min ? 'font-bold' : 'text-base-content/35'}" value="${min ? fmtSeconds(min) : ''}" placeholder="秒" title="EXスウをソロで倒した時間を秒数で（例 10分30秒なら 630）">`)}
                         ${field('アーケイン', inp('arcane', f.arcane))}
                         ${field('オーセンティック', inp('sacred', f.sacred))}
                     </div>
-                    <div id="sc-quick-sum">${quickSumHTML(e)}</div>
-                    <h3 class="mt-3"><i data-lucide="gem"></i>シンボル Lv11 以上<small>最終ダメージ +${QUICK_SYM_FD}%</small></h3>
-                    <div class="grid grid-cols-2 gap-1">${tiles}</div>
+                    <div id="sc-quick-sum">${quickSumHTML(e)}</div></section>
+                    ${sec('シンボル Lv11 以上', `最終ダメージ +${QUICK_SYM_FD}%`, `<div class="sc-tiles2">${tiles}</div>`)}
                 </div>
-                <div class="sc-cutpage" id="sc-quick-out">${quickOutHTML(e)}</div>
-            </div></div>`;
+                <div class="mm-sec" id="sc-quick-out">${quickOutHTML(e)}</div>
+            </div>`;
     }
     // 打っている間は表と左の数字だけ書き換える（入力欄を作り直すとフォーカスが外れる）。
     function refreshQuick() {
@@ -1387,10 +1395,10 @@ const scouter = (() => {
     function resultHTML(e) {
         const r = e.result;
         const f = e.form;
-        if (!r) return `<div class="sc-big sc-big-empty"><span>HEXA換算（防御率380%）</span><b>—</b></div>
-            <table class="sc-kv"><tr><th>換算戦闘力</th><td>—</td></tr><tr><th>戦闘力（計算）</th><td>—</td></tr></table>
-            <p class="text-xs text-base-content/50">「Input」で「計算する」を押すと出ます。</p>`;
-        if (r.error) return `<div class="sc-res-empty sc-err">${esc(r.error)}</div>`;
+        const head = (num380, kv, foot) => sec('HEXA換算', '防御率380%', `<div class="sc-num ${num380 ? '' : 'is-none'}"><b>${num380 || '—'}</b></div>
+            <table class="sc-kv">${kv.map(([n, v]) => `<tr><th>${n}</th><td>${v || '—'}</td></tr>`).join('')}</table>${foot}`);
+        if (!r) return head('', [['換算戦闘力'], ['戦闘力（計算）']], '<p class="mm-note">「Input」で「計算する」を押すと出ます。</p>');
+        if (r.error) return head('', [['換算戦闘力'], ['戦闘力（計算）']], `<p class="mm-note sc-err">${esc(r.error)}</p>`);
         const eff = r.eff || {};
         // 各スペックが主ステ（Base に足す主ステ 1）いくつ分かで出す。
         const base = eff.mainStateff1;
@@ -1404,21 +1412,11 @@ const scouter = (() => {
         ].filter(([, v]) => typeof v === 'number' && v > 0);
         const hist = (e.history || []).filter((h) => h.b380h > 0).slice(-6).reverse();
         const cpGame = f.screen && f.screen.combatPower;
-        return `
-            <div class="sc-big">
-                <span>HEXA換算（防御率380%）</span>
-                <b>${fmt(r.b380h)}</b>
-            </div>
-            <table class="sc-kv">
-                <tr><th>換算戦闘力</th><td>${fmt(r.xp)}</td></tr>
-                <tr><th>戦闘力（計算）</th><td>${r.cp ? fmt(r.cp) : '—'}</td></tr>
-                ${cpGame ? `<tr><th>戦闘力（画面）</th><td>${fmt(cpGame)}</td></tr>` : ''}
-            </table>
-            ${r.src === 'kinokohub' ? '<p class="text-[11px] text-base-content/50 mt-1 mb-3">計算元: kinokohub（MapleScouter 互換の計算を GMS・Heroic に寄せた推定値。MapleScouter との差はおおむね ±0.5%）</p>' : ''}
-            ${rows.length && base ? `<h3>スペック効率 <small>${esc(label)}いくつ分か</small></h3>
-            <table class="sc-kv sc-eff">${rows.map(([n, v]) => `<tr><th>${esc(n)}</th><td>${esc(label)} <b>${(v / base).toFixed(2)}</b></td></tr>`).join('')}</table>
-            <button data-sc="togear" class="btn btn-xs w-full mt-1.5" title="この値を Upgrade Priority のスコア重みに入れる${cur.char ? '（このキャラ）' : '（サイドバーの仮入力）'}"><i data-lucide="arrow-right-left" class="w-3 h-3"></i>Upgrade Priority のスコア重みに反映</button>` : ''}
-            ${hist.length > 1 ? `<h3>履歴</h3><table class="sc-kv">${hist.map((h) => `<tr><th>${esc((h.at || '').replace('T', ' ').slice(0, 16))}</th><td>${fmt(h.b380h)}</td></tr>`).join('')}</table>` : ''}`;
+        return head(fmt(r.b380h), [['換算戦闘力', fmt(r.xp)], ['戦闘力（計算）', r.cp ? fmt(r.cp) : ''], ...(cpGame ? [['戦闘力（画面）', fmt(cpGame)]] : [])],
+            r.src === 'kinokohub' ? '<p class="mm-note">推定値（MapleScouter と ±0.5% ほど）</p>' : '')
+            + (rows.length && base ? sec('スペック効率', `${esc(label)}いくつ分か`, `<table class="sc-kv sc-eff">${rows.map(([n, v]) => `<tr><th>${esc(n)}</th><td>${esc(label)} <b>${(v / base).toFixed(2)}</b></td></tr>`).join('')}</table>
+            <button data-sc="togear" class="btn btn-xs w-full" title="この値を Upgrade Priority のスコア重みに入れる${cur.char ? '（このキャラ）' : '（サイドバーの仮入力）'}"><i data-lucide="arrow-right-left" class="w-3 h-3"></i>Upgrade Priority の重みに反映</button>`) : '')
+            + (hist.length > 1 ? sec('履歴', '', `<table class="sc-kv">${hist.map((h) => `<tr><th>${esc((h.at || '').replace('T', ' ').slice(0, 16))}</th><td>${fmt(h.b380h)}</td></tr>`).join('')}</table>`) : '');
     }
 
     function setMsg(text, kind = '') {
@@ -1690,7 +1688,7 @@ const scouter = (() => {
         if (cur.step && steps.includes(cur.step)) return cur.step;
         return steps.find((x) => !stepDone(x)) || null;
     }
-    function stepsHTML(steps, bare) {
+    function stepsHTML(steps) {
         const now = curStep();
         const needClass = steps.length > 1 && !cur.e.form.classId;
         const btns = steps.map((st, i) => {
@@ -1700,13 +1698,13 @@ const scouter = (() => {
         }).join('');
         const help = needClass ? '先に下の「職業」を選ぶと、主ステ・副ステの段階が出ます。'
             : now ? stepHelp(now) : '全部取れました。内容を確かめて「反映して保存」を押してください。';
-        return `<div class="${bare ? 'sc-sec sc-steps' : 'card card-sm bg-base-100 border border-base-content/10'}"><div class="${bare ? 'grid gap-2' : 'card-body gap-2'}">
-            <div class="flex items-center gap-1.5 flex-wrap"><b class="text-sm text-white mr-2">読み取りの手順</b><span class="mm-seg">${btns}</span>${actionsHTML()}</div>
+        return `<section class="mm-sec">
+            <div class="mm-sec-h sc-steps-h"><h3>読み取りの手順</h3><div class="mm-seg">${btns}</div>${actionsHTML()}</div>
             <div class="flex items-baseline gap-3 flex-wrap">
                 <p class="text-xs ${now ? 'text-base-content/80' : 'text-success'}">${now ? `<b class="text-primary">${esc(stepLabel(now))}:</b> ` : ''}${esc(help)}</p>
                 <span class="ml-auto text-[11px] text-base-content/50">${cur.live ? 'ライブ中は今の段階の値だけ、同じ値が2回続けて読めたら受け付けます' : 'スクショは貼り付け・ドロップでも読めます'}</span>
             </div>
-        </div></div>`;
+        </section>`;
     }
     // 読み取りのあと、今の段階が取れていたら次のまだの段階へ。
     function advanceStep() {
@@ -1726,12 +1724,12 @@ const scouter = (() => {
         const missing = statsOf(f.classId).concat([['atk', isMagic(f.classId) ? 'matt' : 'att']])
             .filter(([slot, label]) => !Object.keys(splits).some((s) => slotOf(s, f.classId) === slot)).map(([, label]) => label === 'att' ? 'Attack Power' : label === 'matt' ? 'Magic ATT' : label);
         const hy = cur.reads.hyper ? `<span><em>ハイパー</em>${esc(HYPER_KEYS.filter((k) => cur.reads.hyper.levels[k]).map((k) => `${HYPER_JA[k]} ${cur.reads.hyper.levels[k]}`).join('・') || 'すべて 0')}${cur.reads.hyper.point !== undefined ? `（残り ${cur.reads.hyper.point}pt）` : ''}</span>` : '';
-        return `<div class="sc-reads">
+        return `<section class="mm-sec sc-reads">
             <div class="sc-reads-h"><b>読み取り結果</b>
                 <span>${missing.length && f.classId && cur.tab !== 'hyper' ? `まだ内訳がない: ${esc(missing.join('・'))}（ステータス画面でクリックして STAT INFO を出した状態で読み取り）` : ''}</span>
                 <button data-sc="apply" class="sc-go">反映して保存</button><button data-sc="discard">捨てる</button></div>
             <div class="sc-reads-v">${vals}${sp}${hy}</div>
-        </div>`;
+        </section>`;
     }
     // 読み取りは入力タブとハイパータブで見せる（結果タブなら入力タブへ）。手順の表示も変わるので描き直す。
     function showReads() {

@@ -136,26 +136,27 @@ const partyScouter = (() => {
         if (cur && !cur.diffs.includes(state.diff)) state.diff = cur.diffs[cur.diffs.length - 1];
         const field = (label, html) => `<label class="sc-q-f"><span>${label}</span>${html}</label>`;
         const inp = (key, ph = '—') => `<input data-ps="${key}" inputmode="numeric" class="input input-xs w-full font-mono text-right font-bold" value="${esc(state[key])}" placeholder="${ph}">`;
-        rootEl.innerHTML = `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden"><div class="sc-body sc-resbody">
-                <div class="sc-side">
-                    <h3><i data-lucide="users"></i>3人PTの討伐タイム</h3>
+        rootEl.innerHTML = `<div class="mm-face sc-split">
+                <div class="mm-col">
+                    <section class="mm-sec"><div class="mm-sec-h"><h3>3人PTの討伐タイム</h3></div>
                     <div class="sc-q-grid">
                         ${field('ボス', `<select data-ps="boss" class="select select-xs w-full">${choices.map((c) => `<option value="${esc(c.name)}" ${c.name === state.boss ? 'selected' : ''}>${esc(bossName(c.ko))}</option>`).join('')}</select>`)}
                         ${field('難易度', `<select data-ps="diff" class="select select-xs w-full">${(cur ? cur.diffs : []).map((d) => `<option value="${d}" ${d === state.diff ? 'selected' : ''}>${d}</option>`).join('')}</select>`)}
                         ${field('討伐時間（秒）', inp('sec', '秒'))}
                         <div class="sc-q-f"><span>&nbsp;</span><b class="ps-mmss" id="ps-mmss">${mmssText()}</b></div>
                     </div>
-                    <h3 class="mt-3"><i data-lucide="sliders-horizontal"></i>PT の Lv・フォース<small>一番低い人の値</small></h3>
+                    </section>
+                    <section class="mm-sec"><div class="mm-sec-h"><h3>PT の Lv・フォース</h3><span>一番低い人の値</span></div>
                     <div class="sc-q-grid">
                         ${field('Lv', inp('level'))}
                         <span></span>
                         ${field('アーケイン', inp('arcane'))}
                         ${field('オーセンティック', inp('sacred'))}
                     </div>
-                    <div id="ps-sum">${sumHTML()}</div>
+                    <div id="ps-sum">${sumHTML()}</div></section>
                 </div>
-                <div class="sc-cutpage" id="ps-out">${outHTML()}</div>
-            </div></div>`;
+                <div class="mm-sec" id="ps-out">${outHTML()}</div>
+            </div>`;
         if (window.lucide) lucide.createIcons();
     }
     const mmssText = () => { const sec = num(state.sec); return sec > 0 ? fmtTime(sec / 60) : ''; };
@@ -173,16 +174,16 @@ const partyScouter = (() => {
         if (q.error) return `<div class="sc-res-empty">${esc(q.error)}</div>`;
         const L = q.limit;
         const cls = (c) => (c.lv || c.t > L ? 'c-no' : c.t <= L / 2 ? 'c-solo2' : c.t <= L * 0.75 ? 'c-solo1' : 'c-solo0');
-        const by = {};
+        const by = {}, cut = {};   // cut: 省いたマス。難易度が無いマス（空）と見分けられるように、理由を文字で出す
         for (const c of q.cells) {
-            if (!c.ref && !c.lv && (c.t < HIDE_UNDER_MIN || c.t > L * HIDE_OVER_LIMIT)) continue;
+            if (!c.ref && !c.lv && (c.t < HIDE_UNDER_MIN || c.t > L * HIDE_OVER_LIMIT)) { cut[c.ko + c.d] = c.t < HIDE_UNDER_MIN ? `${HIDE_UNDER_MIN}分未満` : '時間切れ'; continue; }
             (by[c.ko] = by[c.ko] || []).push(c);
         }
         const count = {};
         for (const cs of Object.values(by)) for (const c of cs) if (!c.lv) count[cls(c)] = (count[cls(c)] || 0) + 1;   // Lv不足は数えない
         const legend = [['c-solo2', `〜${L / 2}分`], ['c-solo1', `〜${L * 0.75}分`], ['c-solo0', `〜${L}分`], ['c-no', '時間切れ']];
-        const cell = (c) => {
-            if (!c) return '<td class="sc-bc-none"></td>';
+        const cell = (c, ko, ds) => {
+            if (!c) { const d = ds.find((x) => cut[ko + x]); return `<td class="sc-bc-none">${d ? `<span>${cut[ko + d]}</span>` : ''}</td>`; }
             const k = cls(c), over = !c.lv && c.t > L;
             const bar = c.lv ? 0 : Math.max(0, Math.min(100, c.t / L * 100));
             const tip = `${c.d}: 3人で約 ${fmtTime(c.t)}${c.ref ? '（入力したボス）' : ''}${c.party ? `（パーティ前提のボス。最大${c.limitN}人）` : ''}${c.est ? '（GMS の値が無いので推測値）' : ''}`;
@@ -196,9 +197,9 @@ const partyScouter = (() => {
         };
         const body = Object.keys(by).sort((x, y) => rank(x) - rank(y)).map((ko) => `<tr>
                 <th><b>${esc(bossName(ko))}</b></th>
-                ${COLS.map((ds) => cell(by[ko].find((c) => ds.includes(c.d)))).join('')}
+                ${COLS.map((ds) => cell(by[ko].find((c) => ds.includes(c.d)), ko, ds)).join('')}
             </tr>`).join('');
-        return `<h3 class="sc-bc-h"><i data-lucide="timer"></i>3人PTの推定討伐時間</h3>
+        return `<div class="mm-sec-h"><h3>3人PTの推定討伐時間</h3></div>
             <div class="sc-bc-head"><div class="sc-bc-legend">${legend.map(([c, t]) => `<span class="${c}"><i></i>${t}<b>${count[c] || 0}</b></span>`).join('')}</div></div>
             <table class="sc-bctbl ps-tbl">
                 <thead><tr><th></th>${COLS.map((ds) => `<th>${ds.join(' / ')}</th>`).join('')}</tr></thead>
@@ -207,8 +208,10 @@ const partyScouter = (() => {
     }
     // 入力する前も表の形（ボスの行と難易度の列）を見せる。時間の所は空のまま。
     function skeletonHTML() {
-        const rows = bossChoices().map((c) => `<tr><th><b>${esc(bossName(c.ko))}</b></th>${COLS.map(() => '<td class="sc-bc-none"></td>').join('')}</tr>`).join('');
-        return `<h3 class="sc-bc-h"><i data-lucide="timer"></i>3人PTの推定討伐時間</h3>
+        // あるところだけ難易度の名前を薄く出す（Scouter のボスカットの骨組みと同じ）
+        const cell = (c, ds) => { const d = c.diffs.find((x) => ds.includes(x)); return `<td class="sc-bc-none">${d ? `<span>${esc(d)}</span>` : ''}</td>`; };
+        const rows = bossChoices().map((c) => `<tr><th><b>${esc(bossName(c.ko))}</b></th>${COLS.map((ds) => cell(c, ds)).join('')}</tr>`).join('');
+        return `<div class="mm-sec-h"><h3>3人PTの推定討伐時間</h3></div>
             <table class="sc-bctbl sc-bc-skel ps-tbl">
                 <thead><tr><th></th>${COLS.map((ds) => `<th>${ds.join(' / ')}</th>`).join('')}</tr></thead>
                 <tbody>${rows}</tbody>
