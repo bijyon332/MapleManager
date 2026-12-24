@@ -598,6 +598,7 @@ const app = {
             open() { this.navigate('dashboard'); }
         },
         jobart: {
+            noGuide: true,
             view: 'view-jobart',
             skel: 'split',
             scripts: ['job_art_tool.js'],
@@ -677,9 +678,14 @@ const app = {
         },
         guide: {
             view: 'view-guide',
-            skel: 'read',
+            skel: 'split',
+            nav: 'guide-nav',
             scripts: ['guide.js'],
-            init() { guide.init('view-guide'); }
+            // #guide/<アプリのキー>（各アプリの「使い方」から来る）・#guide/basics・#guide/faq。中身は guide.js
+            init() { guide.init('view-guide', this.hashRoute().sub); },
+            reopen() { guide.route(this.hashRoute().sub); },
+            route(sub) { if (this._started.guide) guide.route(sub); },
+            subpath() { return typeof guide !== 'undefined' ? guide.subpath() : ''; }
         },
         ranks: {
             view: 'view-ranks',
@@ -731,6 +737,7 @@ const app = {
             reopen() { expPlan.render(); }
         },
         cost: {
+            noGuide: true,
             view: 'view-cost-calc',
             skel: 'split',
             scripts: ['cost_calc.js'],
@@ -745,12 +752,14 @@ const app = {
             reopen() { hexaTracker.syncPageNav(); }
         },
         usage: {
+            noGuide: true,
             view: 'view-usage',
             scripts: ['usage_stats.js'],
             init() { usageStats.init('view-usage'); },
             reopen() { usageStats.load(); }
         },
         liberation: {
+            noGuide: true,
             view: 'view-liberation-calc',
             skel: 'split',
             nav: 'liberation-nav',
@@ -862,10 +871,13 @@ const app = {
 
         document.querySelectorAll('[id^="app-"]').forEach(e => e.classList.remove('menu-active'));
         const appBtn = document.getElementById(`app-${appName}`);
-        if (appBtn) appBtn.classList.add('menu-active');
+        // 縦に狭い画面ではサイドバーが送られるので、今のアプリが隠れていたら見える所まで動かす
+        if (appBtn) { appBtn.classList.add('menu-active'); appBtn.scrollIntoView({ block: 'nearest' }); }
 
         document.querySelectorAll('[id^="view-"]').forEach(e => e.classList.add('hidden-page'));
         this.applyChrome(entry.chrome === 'planner');
+        // Guide に説明があるアプリだけ「使い方」を出す（説明が無いアプリは APPS に noGuide）
+        document.getElementById('header-help').classList.toggle('hidden', !!entry.noGuide || appName === 'guide');
 
         // アプリ専用サブナビ（APPS の nav）は、そのアプリのときだけ出す。
         Object.values(this.APPS).map(a => a.nav).filter(Boolean).forEach(id => {
@@ -883,16 +895,17 @@ const app = {
         }
     },
 
+    // 上部バー右の「使い方」。今のアプリの説明を Guide で開く（ブラウザの戻るで元のアプリに戻れる）
+    openGuide() { location.hash = `guide/${this.currentApp}`; },
+
     // 上部バーの並び。planner は自前のサブナビとダッシュボード統計を出し、
-    // 他のアプリはそれを畳んで時計を右端に寄せる。
+    // 他のアプリはそれを畳む。
     applyChrome(isPlanner) {
         const display = isPlanner ? '' : 'none';
         const headerNav = document.querySelector('header nav');
         const dashStats = document.getElementById('dashboard-stats-container');
-        const clockEl = document.querySelector('header > div:last-child');
         if (headerNav) headerNav.style.display = display;
         if (dashStats) dashStats.style.display = display;
-        if (clockEl) clockEl.classList.toggle('ml-auto', !isPlanner);
     },
 
     // ---------------------------------------------------------

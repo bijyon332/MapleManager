@@ -781,6 +781,10 @@
    ページに合わせて止めるだけだと、左が画面より長いとき右の強化順の最後まで送らないと左の下が出てこない。 */
 .gp{--gp-stick:calc(100dvh - 48px - 48px)}
 #gp-char-overlay .gp{--gp-stick:calc(94vh - 76px)}
+/* 2列だと1マスが約90pxしかない幅では、部位名を1段目いっぱいに出し、絵と値を下に置く（名前も★も切らない） */
+@media(min-width:1280px) and (max-width:1499px){.gp-cell{display:grid!important;grid-template-columns:24px minmax(0,1fr);gap:0 4px!important;align-content:start}
+.gp-cell>span:first-child{grid-row:2/4;width:24px}.gp-cell>span:last-child{display:contents}.gp-cell b.truncate{grid-column:1/-1;grid-row:1;font-size:11px;letter-spacing:-.02em}.gp-cell .gp-lv{display:none}}
+@media(min-width:1280px) and (max-width:1365px){.gp-cell{grid-template-columns:20px minmax(0,1fr);gap:0 2px!important}.gp-cell>span:first-child{width:20px}.gp-cell img{width:20px;height:20px}}
 @media (min-width:1280px){.gp .gp-in{position:sticky;top:0;max-height:var(--gp-stick);overflow-y:auto;overscroll-behavior:contain}}
 .gp,.gp-veil{--bg:var(--mm-bg);--sf:var(--mm-face);--sf2:var(--mm-inset);--ln:var(--mm-line);--tx:var(--mm-tx);--mu:var(--mm-tx-sub);--acc:var(--mm-accent);
 --gold:var(--mm-cat-gold);--cyan:var(--mm-cat-teal);--red:var(--mm-danger);--violet:var(--mm-cat-violet);
@@ -1152,7 +1156,7 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                     <button type="button" class="btn btn-xs" data-gp="all-off">すべて無効</button>
                 </div>
             </div>
-            <div class="overflow-x-auto"><div id="gp-rack" class="grid grid-cols-5 gap-1 min-w-[440px]"></div></div>
+            <div class="overflow-x-auto"><div id="gp-rack" class="grid grid-cols-5 gap-1 min-w-[430px]"></div></div>
             <div class="rd pt-2 border-t border-base-content/10">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" class="btn btn-sm" data-gp="rd-file">スクショから読み取る</button>
@@ -1624,15 +1628,15 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
                     : '<i class="not-italic text-info">潜在なし</i>';
                 const lit = flameScore(v.flame, this.state.w) > 0;
                 const flame = hasPot(id) ? (lit ? ' <u class="no-underline text-cat-green">転生</u>' : '') : (lit ? '<u class="no-underline text-cat-green">転生</u>' : '<i class="not-italic text-info">転生なし</i>');
-                const line1 = `Lv${L}` + (hasStar(id) ? ` · <em class="not-italic text-cat-gold">${v.star}★</em>` : '');
+                const line1 = `<span class="gp-lv">Lv</span>${L}` + (hasStar(id) ? ` · <em class="not-italic text-cat-gold">${v.star}★</em>` : '');
                 const line2 = (hasPot(id) ? pot : '') + flame + (hasStar(id) && v.mode ? ` <b class="font-normal text-base-100 bg-base-content/60 px-0.5">${esc(v.mode)}</b>` : '');
                 const name = it ? it.name : s.label;
                 const st = 'font-mono text-[10.5px] leading-snug text-base-content/55 whitespace-nowrap';
                 return `<div class="relative ${v.on && !covered ? '' : 'opacity-40'}">
-                    <button type="button" class="flex gap-1.5 items-center w-full h-full p-1 pr-5 text-left bg-base-200 border border-base-content/10 rounded-box hover:border-primary/60 cursor-pointer ${inert ? 'border-dashed' : ''}" data-gp="edit" data-id="${id}" title="${esc(name)}" ${covered ? 'disabled' : ''}>
+                    <button type="button" class="gp-cell flex gap-1.5 items-center w-full h-full p-1 text-left bg-base-200 border border-base-content/10 rounded-box hover:border-primary/60 cursor-pointer ${inert ? 'border-dashed' : ''}" data-gp="edit" data-id="${id}" title="${esc(name)}" ${covered ? 'disabled' : ''}>
                         <span class="w-7 h-7 shrink-0 grid place-items-center">${iconImg(v.item, 26)}</span>
                         <span class="flex flex-col min-w-0">
-                            <b class="text-xs truncate">${esc(s.label)}</b>
+                            <b class="text-xs truncate mr-4" title="${esc(s.label)}">${esc(s.label)}</b>
                             ${covered ? `<span class="${st}">上が一体型</span>`
                             : inert ? `<span class="${st}">計算対象外</span>`
                             : `<span class="${st}">${line1}</span><span class="${st}">${line2}</span>`}

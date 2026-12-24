@@ -319,6 +319,12 @@
                     </button>
                 </nav>
             </div>
+            <!-- Guide の Apps／Basics／FAQ（Guide のときだけ出す）。押したときの切り替えは guide.js -->
+            <nav id="guide-nav" role="tablist" class="tabs tabs-box tabs-sm flex-nowrap hidden mr-3 shrink-0">
+                <button type="button" data-tab="apps" role="tab" class="tab tab-active gap-1.5"><i data-lucide="layout-list" class="w-3.5 h-3.5"></i>Apps</button>
+                <button type="button" data-tab="basics" role="tab" class="tab gap-1.5"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>Basics</button>
+                <button type="button" data-tab="faq" role="tab" class="tab gap-1.5"><i data-lucide="message-circle-question" class="w-3.5 h-3.5"></i>FAQ</button>
+            </nav>
             <!-- EXP Simulator の 1キャラ／アカウント計画／イベントバフ と、計画のときだけ Kronos／Challenger（EXP Simulator のときだけ出す）。押したときの切り替えは exp_plan.js -->
             <div id="exp-nav" class="hidden items-center gap-4 mr-3 shrink-0">
                 <nav role="tablist" class="tabs tabs-box tabs-sm flex-nowrap shrink-0">
@@ -445,13 +451,15 @@
             <div id="dashboard-stats-container"
                 class="flex items-center self-stretch flex-1 min-w-0 overflow-hidden"></div>
             <!-- サーバーの切り替えは、上の収入欄の Kronos / Challenger を押して行う（headerStatsHTML）。 -->
-            <!-- Clock -->
-            <div
-                class="flex items-center gap-2 text-[11px] font-mono ml-2 shrink-0">
-                <div class="flex gap-1.5"><span class="text-slate-500">UTC</span><span id="clock-utc"
-                        class="text-indigo-300 font-bold">--:--:--</span></div>
-                                <div class="flex gap-1.5"><span class="text-slate-500">JST</span><span id="clock-jst"
-                        class="text-emerald-300 font-bold">--:--:--</span></div>
+            <!-- 右端: 今のアプリの説明（Guide）を開くボタンと時計 -->
+            <div id="header-right">
+                <button type="button" id="header-help" onclick="app.openGuide()" class="btn btn-sm btn-ghost" title="このアプリの使い方（Guide）を開く">
+                    <i data-lucide="circle-help" class="w-3.5 h-3.5"></i>使い方
+                </button>
+                <div class="mm-clock">
+                    <div><span>UTC</span><b id="clock-utc" class="text-indigo-300">--:--:--</b></div>
+                    <div><span>JST</span><b id="clock-jst" class="text-emerald-300">--:--:--</b></div>
+                </div>
             </div>
         </header>
 

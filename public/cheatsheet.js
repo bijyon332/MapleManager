@@ -118,7 +118,7 @@ const cheatsheet = {
         return `<section class="bg-base-100 border border-base-content/10 rounded-box p-3">
             <div class="flex items-baseline gap-2 mb-2 flex-wrap">
                 <h2 class="text-sm font-bold text-white">${title}</h2>
-                ${sub ? `<span class="text-[10px] text-slate-500">${sub}</span>` : ''}
+                ${sub ? `<span class="text-[11px] text-slate-500">${sub}</span>` : ''}
             </div>
             ${body}
         </section>`;
@@ -128,8 +128,8 @@ const cheatsheet = {
     heatGrid(cols, rows, { labelWidth = '3.5rem', mark = null } = {}) {
         const tmpl = `grid-template-columns:${labelWidth} repeat(${cols.length},minmax(0,1fr))`;
         const head = `<div></div>` + cols.map((c, i) =>
-            `<div class="text-center text-[10px] leading-4 ${mark === i ? 'text-white font-bold' : 'text-slate-500'} whitespace-nowrap overflow-hidden">${c}</div>`).join('');
-        const body = rows.map(r => `<div class="text-[10px] text-slate-400 self-center pr-1 whitespace-nowrap">${r.label}</div>` +
+            `<div class="text-center text-[11px] leading-4 ${mark === i ? 'text-white font-bold' : 'text-slate-500'} whitespace-nowrap flex justify-center">${c}</div>`).join('');
+        const body = rows.map(r => `<div class="text-[11px] text-slate-400 self-center pr-1 whitespace-nowrap">${r.label}</div>` +
             r.values.map((v, i) => `<div class="text-center text-[11px] leading-5 tabular-nums text-slate-100 ${mark === i ? 'font-bold ring-1 ring-inset ring-slate-400/60' : ''}"
                 style="${this.heat(v, r.opts)}" ${r.titles ? `title="${r.titles[i]}"` : ''}>${this.fmtNum(v)}</div>`).join('')).join('');
         return `<div class="grid gap-px" style="${tmpl}">${head}${body}</div>`;
@@ -182,21 +182,21 @@ const cheatsheet = {
                 ${cols.map(c => `<th colspan="3" class="text-center px-1 font-bold text-slate-400 border-l border-base-content/10">${c.label}</th>`).join('')}
             </tr>
             <tr>${cols.map(() => sub.map((s, i) =>
-                `<th class="text-right px-1 pb-1 font-normal ${i === 0 ? 'border-l border-base-content/10' : ''}">${s}</th>`).join('')).join('')}</tr>`;
+                `<th class="text-right px-1 pb-1 font-normal whitespace-nowrap ${i === 0 ? 'border-l border-base-content/10' : ''}">${s}</th>`).join('')).join('')}</tr>`;
         const rows = list.map(b => `<tr class="border-t border-base-content/10">
             <td class="px-1.5 py-1 whitespace-nowrap">
                 <span class="text-slate-100 font-bold text-[12px]">${b.boss}</span>
-                <span class="text-slate-500 ml-1">入場${b.entry}</span>${b.sub ? `<div class="text-[10px] text-slate-500 leading-3">${b.sub}</div>` : ''}
+                <span class="cs-entry">入場${b.entry}${b.sub ? `<i>${b.sub}</i>` : ''}</span>
             </td>
             ${cols.map(col => {
                 const c = b[col.key];
                 if (!c) return `<td colspan="3" class="px-1.5 py-1 text-center text-slate-700 border-l border-base-content/10">—</td>`;
                 return cells.call(this, c).map((v, i) =>
-                    `<td class="px-1 py-1 text-right ${i === 0 ? 'border-l border-base-content/10' : ''}">${v}</td>`).join('');
+                    `<td class="cs-n ${i === 0 ? 'border-l border-base-content/10' : ''}">${v}</td>`).join('');
             }).join('')}
         </tr>`).join('');
         return `<div class="overflow-x-auto"><table class="w-full text-[12px] tabular-nums">
-            <thead class="text-[10px] text-slate-500 border-b border-base-content/20">${head}</thead><tbody>${rows}</tbody>
+            <thead class="text-[11px] text-slate-500 border-b border-base-content/20">${head}</thead><tbody>${rows}</tbody>
         </table></div>`;
     },
 
@@ -226,12 +226,12 @@ const cheatsheet = {
 
     // シンボル1個のLvとフォースの対応。
     renderSymbols() {
-        const row = (label, n, fn, cls) => `<div class="text-[10px] text-slate-400 self-center pr-1 whitespace-nowrap">${label}</div>`
+        const row = (label, n, fn, cls) => `<div class="text-[11px] text-slate-400 self-center pr-1 whitespace-nowrap">${label}</div>`
             + Array.from({ length: 20 }, (_, i) => i < n
                 ? `<div class="text-center text-[11px] leading-5 tabular-nums ${cls} bg-slate-800/60">${fn(i + 1)}</div>`
                 : '<div></div>').join('');
-        const head = `<div class="text-[10px] text-slate-500">Lv</div>` + Array.from({ length: 20 }, (_, i) =>
-            `<div class="text-center text-[10px] leading-4 text-slate-500">${i + 1}</div>`).join('');
+        const head = `<div class="text-[11px] text-slate-500">Lv</div>` + Array.from({ length: 20 }, (_, i) =>
+            `<div class="text-center text-[11px] leading-4 text-slate-500">${i + 1}</div>`).join('');
         return this.card('シンボル1個のLvとフォース', '',
             `<div class="grid gap-px" style="grid-template-columns:3.5rem repeat(20,minmax(0,1fr))">
                 ${head}${row('アーケイン', 20, lv => 20 + 10 * lv, 'text-indigo-300')}${row('オーセン', 11, lv => 10 * lv, 'text-cyan-300')}
@@ -240,8 +240,8 @@ const cheatsheet = {
 
     renderSacredDiff() {
         const ds = this.SACRED_DIFFS;
-        return this.card('オーセンティックフォース差', '自分AUT − 必要AUT',
-            this.heatGrid(ds.map(d => d === -95 ? '≤−95' : d === 50 ? '+50≤' : this.fmtDiff(d)), [
+        return this.card('オーセンティックフォース差', '自分AUT − 必要AUT（両端は、その先も同じ値）',
+            this.heatGrid(ds.map(d => this.fmtDiff(d)), [
                 { label: '与ダメ%', values: ds.map(d => this.sacredDealt(d)), opts: { up: 25 } },
                 { label: '被ダメ%', values: ds.map(d => this.sacredTaken(d)), opts: { invert: true } },
             ], { mark: ds.indexOf(0) }));
@@ -264,13 +264,13 @@ const cheatsheet = {
 
         // ±40 は色だけの帯。数字はマウスを載せると出る。
         const tmpl = `grid-template-columns:3.5rem repeat(${far.length},minmax(0,1fr))`;
-        const bars = kinds.map(k => `<div class="text-[10px] text-slate-400 self-center pr-1">${k.label}</div>` +
+        const bars = kinds.map(k => `<div class="text-[11px] text-slate-400 self-center pr-1">${k.label}</div>` +
             far.map(d => {
                 const v = k.fn(d);
                 return `<div class="h-3" style="${this.heat(v, k.opts)}" title="${this.fmtDiff(d)}: ${this.fmtNum(v)}%"></div>`;
             }).join('')).join('');
         const ticks = `<div></div>` + far.map(d => `<div class="relative h-3">${d % 10 === 0
-            ? `<span class="absolute left-1/2 -translate-x-1/2 text-[10px] ${d === 0 ? 'text-white' : 'text-slate-500'} whitespace-nowrap">${this.fmtDiff(d)}</span>` : ''}</div>`).join('');
+            ? `<span class="absolute left-1/2 -translate-x-1/2 text-[11px] ${d === 0 ? 'text-white' : 'text-slate-500'} whitespace-nowrap">${this.fmtDiff(d)}</span>` : ''}</div>`).join('');
         const farGrid = `<div class="grid gap-y-px mt-2" style="${tmpl}">${bars}${ticks}</div>`;
 
         return this.card('レベル差', '自分Lv − 相手Lv', nearGrid + farGrid);
@@ -331,17 +331,17 @@ const cheatsheet = {
                 <th class="text-right px-1.5 pb-1 font-normal">1人分</th>`).join('')}</tr>`;
         const rows = list.map(b => `<tr class="border-t border-base-content/10">
             <td class="px-1.5 py-0.5 whitespace-nowrap"><span class="text-slate-100 font-bold">${b.name}</span>
-                <span class="text-[10px] text-slate-500 ml-1">${b.party}人</span>${b.monthly ? '<span class="ml-1 text-[10px] text-month">月</span>' : ''}${b.unknown ? '<span class="ml-1 text-[10px] text-warning" title="上のボスの表に要求フォースが無いので、オーセンティックの先頭に仮置きしている">要求未登録</span>' : ''}</td>
+                <span class="text-[11px] text-slate-500 ml-1">${b.party}人</span>${b.monthly ? '<span class="ml-1 text-[11px] text-month">月</span>' : ''}${b.unknown ? '<span class="ml-1 text-[11px] text-warning" title="上のボスの表に要求フォースが無いので、オーセンティックの先頭に仮置きしている">要求未登録</span>' : ''}</td>
             ${cols.map(c => {
                 const x = b[c.key];
                 if (!x) return '<td colspan="2" class="px-1.5 py-0.5 text-center text-slate-700 border-l border-base-content/10">—</td>';
                 return `<td class="px-1.5 py-0.5 text-right border-l border-base-content/10" title="${x.meso.toLocaleString()}">
-                        ${x.chaos ? '<span class="text-[10px] text-slate-500 mr-1">C</span>' : ''}<b class="text-white">${this.fmtM(x.meso)}</b></td>
+                        ${x.chaos ? '<span class="text-[11px] text-slate-500 mr-1">C</span>' : ''}<b class="text-white">${this.fmtM(x.meso)}</b></td>
                     <td class="px-1.5 py-0.5 text-right text-slate-300" title="${Math.floor(x.meso / b.party).toLocaleString()}">${this.fmtM(x.meso / b.party)}</td>`;
             }).join('')}
         </tr>`).join('');
         return `<table class="w-full text-[12px] tabular-nums">
-            <thead class="text-[10px] text-slate-500 border-b border-base-content/20">${head}</thead><tbody>${rows}</tbody></table>`;
+            <thead class="text-[11px] text-slate-500 border-b border-base-content/20">${head}</thead><tbody>${rows}</tbody></table>`;
     },
 
     renderCrystal() {
@@ -358,8 +358,8 @@ const cheatsheet = {
     render() {
         const sources = this.SOURCES.map(s =>
             `<a href="${s.url}" target="_blank" rel="noopener" class="text-indigo-300 hover:text-indigo-200 underline decoration-slate-700">${s.label}</a>`).join('<span class="text-slate-700"> / </span>');
-        return `<div class="max-w-[1500px] mx-auto space-y-3">
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
+        return `<div class="space-y-3">
+            <div class="cs-cols">
                 <div class="space-y-3">
                     ${this.renderSacred()}
                     ${this.renderSacredDiff()}
@@ -372,7 +372,7 @@ const cheatsheet = {
             </div>
             ${this.renderLevel()}
             ${this.renderCrystal()}
-            <div class="text-[10px] text-slate-500 leading-relaxed">
+            <div class="text-[11px] text-slate-500 leading-relaxed">
                 <span class="text-slate-400">GMS基準（2026-09-24 時点）</span><span class="text-slate-700"> ・ </span><span class="text-slate-400">出典</span> ${sources}
             </div>
         </div>`;

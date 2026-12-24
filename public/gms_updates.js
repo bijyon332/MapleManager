@@ -160,7 +160,7 @@ const gmsUpdates = {
                 <i data-lucide="chevron-right" class="w-5 h-5 text-base-content/40 shrink-0"></i>
             </button></li>`).join('');
         this.root.innerHTML = `
-            <div class="max-w-4xl mx-auto">
+            <div class="max-w-4xl">
                 <h2 class="text-lg font-bold text-white mb-1">Journal <span class="${this.region === 'COLUMN' ? 'text-cat-gold' : 'text-primary'}">${this.tabLabel(this.region)}</span></h2>
                 <p class="text-xs text-base-content/60 mb-4">${this.listIntro(this.region)}</p>
                 ${list.length ? `<ul class="news-list">${rows}</ul>`
@@ -194,7 +194,7 @@ const gmsUpdates = {
         }
         if (this.current !== id) return;   // 読み込み中に一覧へ戻った
         this.root.innerHTML = `
-            <div class="gms-update max-w-5xl mx-auto">
+            <div class="gms-update max-w-5xl">
                 <button type="button" onclick="gmsUpdates.showRegion('${u.region}')" class="news-back btn btn-ghost btn-sm gap-1.5 -ml-3 mb-2 text-base-content/70">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>${this.esc(this.tabLabel(u.region))} の一覧へ
                 </button>

@@ -901,16 +901,16 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 #sidebar .menu { padding: 6px; font-size: var(--mm-fs-md); }
 #sidebar .menu .nav-item { position: relative; gap: 12px; padding-inline: 12px; height: 34px; flex-wrap: nowrap; align-content: center; }
 #sidebar .menu .nav-item > svg { flex-shrink: 0; }
-#sidebar .menu .nav-item:not(.menu-active) { color: var(--mm-tx-sub); }
-#sidebar .menu .nav-item:not(.menu-active):hover { color: var(--mm-tx); }
+#sidebar .menu .nav-item:not(.menu-active) { color: var(--mm-tx-body); }
+#sidebar .menu .nav-item:not(.menu-active):hover { color: var(--mm-tx-strong); }
 #sidebar .menu .menu-active { color: var(--mm-tx-strong); font-weight: 700; background: var(--mm-sel-bg); box-shadow: inset 0 0 0 1px var(--mm-sel-line); }
 #sidebar .menu .menu-active > svg { color: var(--mm-accent-soft); }
-#sidebar .menu-title { padding: 10px 12px 2px; white-space: nowrap; }
+/* 見出しは小さく太く。アプリ名より控えめだが、暗さではなく大きさで差をつける（暗い灰だと読めないため） */
+#sidebar .menu-title { padding: 10px 12px 2px; font-size: var(--mm-fs-xs); color: var(--mm-tx-sub); white-space: nowrap; }
 #sidebar .menu-title:first-child { padding-top: 2px; }
 .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 開発中アプリ: 選択していないときは薄く、アイコンの右上に灰の点。DEV の見出しもほかと同じ灰（橙の差し色は使わない。黄〜橙は警告に見えるため）。 */
-#sidebar .dev-app:not(.menu-active) { opacity: 0.45; }
-#sidebar .dev-app:not(.menu-active):hover { opacity: 1; }
+#sidebar .menu .dev-app:not(.menu-active):not(:hover) { color: var(--mm-tx-faint); }
 .dev-dot { position: absolute; top: 5px; left: 28px; width: 6px; height: 6px; border-radius: 9999px; background: var(--mm-tx-faint); }
 /* 今うまく使えないアプリ（APPS の unavailable）。名前の右に琥珀色の△、畳んだときはアイコンの右上に小さく。 */
 .nav-alert { margin-left: auto; display: inline-flex; color: var(--mm-warn); }
@@ -987,15 +987,6 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .news-thumb { width: 160px; height: 90px; object-fit: cover; object-position: 50% 75%; border-radius: 6px; flex-shrink: 0; background: var(--color-base-300); }
 /* サムネのないコラムの回は、金（カテゴリ色）のペンのアイコン（パッチ情報の藍色と見分ける） */
 .news-thumb-column { display: flex; align-items: center; justify-content: center; color: var(--mm-cat-gold); background: color-mix(in oklab, var(--mm-cat-gold) 12%, var(--color-base-300)); }
-
-/* Guide。見出しへ飛んだときに少し上を空ける。箇条書きは daisyUI で消えている印を戻す。 */
-.guide .guide-sec, .guide #guide-faq { scroll-margin-top: 1rem; }
-.guide .guide-ul { list-style: disc; padding-left: 1.3rem; }
-.guide .guide-ol { list-style: decimal; padding-left: 1.4rem; }
-.guide .guide-ul li, .guide .guide-ol li { margin: .3rem 0; line-height: 1.75; font-size: .875rem; }
-.guide .guide-ol li::marker { color: var(--color-primary); font-weight: 700; }
-.guide .guide-table th, .guide .guide-table td { padding-top: 7px; padding-bottom: 7px; }
-.guide .guide-table th, .guide .guide-table td { vertical-align: top; }
 
 /* Quanah Tools: 長いスキル名が選択欄の矢印にかからないように（daisyUI の select は utilities 層なので層の外で上書き） */
 .lg-root select.select { padding-inline-end: 1.75rem; overflow: hidden; text-overflow: ellipsis; }
@@ -1537,3 +1528,68 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 .hx-ck > button { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--mm-line-strong); border-radius: var(--radius-field); color: var(--mm-tx-sub); cursor: pointer; }
 .hx-ck > button:hover { border-color: var(--mm-sel-line); background: var(--mm-sel-bg); color: var(--mm-tx-strong); }
 .hx-tbl.is-ct td { height: 38px; }
+
+/* ---------- 上部バーの右端（使い方・時計）と、狭い画面での詰め方 ----------
+   幅が足りなくなったら、時計を2段に → タブの絵と「使い方」の字を隠す → サーバーの合計を細くする、の順に詰める。
+   合計の桁とタブの名前は最後まで切らない（1024px まで重ならない）。 */
+#header-right { display: flex; align-items: center; gap: 8px; margin-left: auto; padding-left: 8px; flex-shrink: 0; }
+#header-help { padding-inline: 8px; color: var(--mm-tx-sub); font-weight: 600; } #header-help:hover { color: var(--mm-tx-strong); }
+#header-help.hidden { display: none; }
+.mm-clock { display: flex; gap: 8px; font: 11px/1.3 "IBM Plex Mono", ui-monospace, monospace; }
+.mm-clock > div { display: flex; gap: 6px; } .mm-clock span { color: var(--mm-tx-faint); }
+@media (max-width: 1365px) { .mm-clock { flex-direction: column; gap: 1px; } }
+@media (max-width: 1199px) {
+    header .tabs > .tab > svg { display: none; }
+    header .tabs > .tab { padding-inline: 8px; }
+    header nav.mr-3, header > div.mr-3 { margin-right: 4px; }
+    .mm-srv { min-width: 0; padding-inline: 8px 6px; column-gap: 8px; } .mm-srv-v { min-width: 0; font-size: 16px; }
+    #header-help { width: 28px; padding: 0; font-size: 0; }
+    #quanah-hexa-head select { width: 8.5rem; padding-inline-end: 1.75rem; overflow: hidden; text-overflow: ellipsis; } #quanah-hexa-head img { display: none; }
+}
+
+/* 入力欄の例（プレースホルダー）は、初期値だと地に沈んで読めないので「控えめ」の灰にそろえる */
+:is(.input, .textarea)::placeholder, .input > input::placeholder { color: var(--mm-tx-faint); opacity: 1; }
+
+/* ---------- Guide ---------- */
+.gd { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 16px; align-items: start; }
+.gd-side { position: sticky; top: 0; max-height: calc(100vh - 96px); overflow-y: auto; scrollbar-width: thin; }
+.gd-index { gap: 0; padding-inline: 8px; }
+.gd-index h3 { margin: 10px 8px 2px; font-size: var(--mm-fs-xs); font-weight: 700; color: var(--mm-tx-sub); }
+.gd-index a { display: block; padding: 4px 8px; border-radius: var(--radius-field); font-size: var(--mm-fs-md); color: var(--mm-tx-body); }
+.gd-index a:hover { color: var(--mm-tx-strong); background: color-mix(in srgb, var(--mm-tx) 4%, transparent); }
+.gd-index a[aria-current] { color: var(--mm-tx-strong); font-weight: 700; background: var(--mm-sel-bg); box-shadow: inset 0 0 0 1px var(--mm-sel-line); }
+.gd-main { min-width: 0; line-height: 1.75; font-size: var(--mm-fs-base); color: var(--mm-tx-body); }
+.gd-list { width: 100%; font-size: var(--mm-fs-md); line-height: 1.6; }
+.gd-list th, .gd-list td { padding: 7px 16px 7px 0; vertical-align: top; text-align: left; }
+.gd-list th { font-weight: 400; color: var(--mm-tx-sub); white-space: nowrap; } .gd-list th > span { display: inline-flex; align-items: center; gap: 6px; }
+.gd-list td { border-top: 1px solid var(--mm-line); } .gd-list tr.is-first > * { border-top: 1px solid var(--mm-line-strong); }
+.gd-list tr.is-first:first-child > * { border-top: none; }
+.gd-list td a { font-weight: 700; color: var(--mm-tx-strong); white-space: nowrap; } .gd-list td a:hover { text-decoration: underline; }
+.gd-app .gd-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.gd-head > h3 { font-size: var(--mm-fs-lg); font-weight: 700; color: var(--mm-tx-strong); }
+.gd-head > p, .gd-head > .mm-warn { grid-column: 1 / -1; } .gd-head > p { max-width: 90ch; }
+.gd-ol { list-style: decimal; padding-left: 1.6em; max-width: 90ch; } .gd-ol.is-ul { list-style: disc; }
+.gd-ol li { margin: 5px 0; padding-left: 2px; } .gd-ol li::marker { color: var(--mm-tx-faint); font-weight: 700; font-size: var(--mm-fs-sm); }
+.gd-tip { display: flex; gap: 8px; } .gd-tip svg { flex-shrink: 0; margin-top: 4px; color: var(--mm-accent-soft); }
+.gd-shots figure { margin: 0 0 12px; } .gd-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--mm-line-strong); }
+.gd-shots a:hover img { border-color: var(--mm-sel-line); } .gd-shots figcaption { margin-top: 4px; font-size: var(--mm-fs-sm); line-height: 1.5; color: var(--mm-tx-sub); }
+.gd-faq { display: grid; gap: 14px; max-width: 90ch; } .gd-faq dt { font-weight: 700; color: var(--mm-tx-strong); }
+.gd-res { padding: 10px 0 6px; border-top: 1px solid var(--mm-line); } .gd-res h4 a { font-weight: 700; color: var(--mm-tx-strong); }
+.gd-res li a { display: block; padding: 5px 10px; border-left: 2px solid var(--mm-line-strong); margin: 4px 0; font-size: var(--mm-fs-md); line-height: 1.65; max-width: 100ch; }
+.gd-res a:hover { background: color-mix(in srgb, var(--mm-tx) 4%, transparent); }
+.gd-res mark { background: color-mix(in srgb, var(--mm-accent) 45%, transparent); color: var(--mm-tx-strong); border-radius: 2px; }
+.gd-main .is-hit { background: var(--mm-sel-bg); box-shadow: 0 0 0 4px var(--mm-sel-bg); border-radius: 2px; }
+/* 広い画面では、説明の右に画面を並べて見比べられるようにする */
+@media (min-width: 1500px) {
+    .gd-app.has-shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .gd-app.has-shots > .gd-head { grid-column: 1 / -1; }
+    .gd-app.has-shots > .gd-shots { border-left: 1px solid var(--mm-line); }
+}
+
+/* ---------- Cheat Sheet ---------- */
+.cs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.cs-n { padding: 4px 4px; text-align: right; }
+.cs-entry { margin-left: 6px; font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); } .cs-entry i { display: block; font-style: normal; line-height: 1.2; }
+/* 2列だとボスの表が入りきらない幅では、入場Lv を名前の下へ。それでも足りなければ1列に積む（右の難易度を横スクロールに隠さない） */
+@media (max-width: 1499px) { .cs-entry { display: block; margin-left: 0; line-height: 1.3; } .cs-n { padding-inline: 3px; } }
+@media (max-width: 1340px) { .cs-cols { grid-template-columns: minmax(0, 1fr); } .cs-entry { display: inline; margin-left: 6px; } }

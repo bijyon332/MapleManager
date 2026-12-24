@@ -402,7 +402,7 @@ const symbolPlanner = (() => {
                 </div>
                 <div class="overflow-x-auto">
                     <table class="table table-sm sp-table">
-                        <colgroup><col style="width:180px"><col style="width:80px"><col style="width:132px"><col style="width:124px"><col style="width:124px"><col style="width:120px"><col style="width:80px"><col style="width:176px"><col></colgroup>
+                        <colgroup><col style="width:166px"><col style="width:80px"><col style="width:132px"><col style="width:124px"><col style="width:124px"><col style="width:120px"><col style="width:80px"><col style="width:176px"><col></colgroup>
                         <thead><tr><th>シンボル</th><th>Lv</th><th>経験値</th><th>デイリー</th><th>${hasWeekly ? '週課' : ''}</th><th>進み具合</th><th class="text-right">${D.short(at)}の Lv</th><th>最大になる日</th><th class="text-right">残り・メル</th></tr></thead>
                         <tbody>${rs.map(rowHTML).join('')}</tbody>
                     </table>
@@ -675,13 +675,13 @@ const symbolPlanner = (() => {
             <tr class="${live ? 'spe-live' : ''}">
                 <td><select class="select select-sm w-48" onchange="symbolPlanner.setEvent('${ev.id}','target',this.value)">${groupOpt(ev.target)}</select></td>
                 <td><label class="input input-sm w-28 font-mono"><span class="text-base-content/40">+</span><input type="number" min="0" value="${num(ev.amount)}" onchange="symbolPlanner.setEvent('${ev.id}','amount',this.value)"><span class="text-base-content/40">個</span></label></td>
-                <td class="min-w-[160px] whitespace-nowrap"><div class="mm-seg">
+                <td class="min-w-[150px] whitespace-nowrap"><div class="mm-seg">
                     <button aria-pressed="${!once}" onclick="symbolPlanner.setEvent('${ev.id}','mode','day')">1日ごと</button>
                     <button aria-pressed="${once}" onclick="symbolPlanner.setEvent('${ev.id}','mode','once')">1回</button>
                 </div></td>
                 <td><input type="date" class="input input-sm w-36 font-mono" value="${esc(ev.start || '')}" onchange="symbolPlanner.setEvent('${ev.id}','start',this.value)"></td>
                 <td>${once ? '<span class="text-base-content/30 text-xs px-2">開始日に1回</span>' : `<input type="date" class="input input-sm w-36 font-mono" value="${esc(ev.end || '')}" onchange="symbolPlanner.setEvent('${ev.id}','end',this.value)">`}</td>
-                <td class="min-w-[160px]"><input type="text" class="input input-sm w-full" placeholder="イベント名など" value="${esc(ev.memo)}" onchange="symbolPlanner.setEvent('${ev.id}','memo',this.value)"></td>
+                <td class="min-w-[150px]"><input type="text" class="input input-sm w-full" placeholder="イベント名など" value="${esc(ev.memo)}" onchange="symbolPlanner.setEvent('${ev.id}','memo',this.value)"></td>
                 <td class="w-[20%] min-w-[110px]">
                     <div class="expb-track"><div class="expb-bar" style="left:${l}%;width:${Math.max(w, 1.2)}%;background:${t.color}" title="${esc(t.label)} +${num(ev.amount)}${once ? '' : '/日'}"></div></div>
                 </td>
