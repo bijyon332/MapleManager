@@ -521,7 +521,6 @@
     const memberColor = (m) => (m ? MEMBER_COLORS[(m.colorIdx || 0) % MEMBER_COLORS.length] : "var(--mm-tx-off)");
 
     const diffLabel   = (d) => (window.DIFFICULTY_LABEL || {})[d] || d || "";
-    const diffLabelJa = (d) => (window.DIFFICULTY_LABEL_JA || {})[d] || d || "";
     const diffLabelEn = (d) => (window.DIFFICULTY_LABEL || {})[d] || d || "";
     const diffClass   = (d) => (window.DIFFICULTY_BADGE_CLASS || {})[d] || "badge-easy";
     const diffColor   = (d) => DIFF_COLOR[d] || "var(--mm-line-strong)";
@@ -606,6 +605,7 @@
         const url = b && window.bossImageUrl ? window.bossImageUrl(b) : "";
         const fallback = () => icon((b && b.icon) || "flame", size === "sm" ? "w-3 h-3" : "w-4 h-4");
         if (url) {
+            wrap.title = bossHint(b);
             const img = el("img", { src: url, alt: b.name });
             img.addEventListener("error", () => {
                 wrap.textContent = "";
@@ -632,6 +632,25 @@
         return wrap;
     }
 
+    // ボス名は英語で出し、日本語名はホバーに残す（bi 決定 2026-12-22）。
+    const bossHint = (b) => (b && b.nameJa ? b.nameJa : "");
+
+    // メンバーの表示名は、決めていなければメインキャラの名前になる。同じ名前を2つ並べると
+    // 幅が足りずに両方とも切れるので、キャラ名と違うときだけ出す。
+    function ownerName(c, m) {
+        const n = displayName(m);
+        return c && c.name === n ? "" : n;
+    }
+    const withOwner = (c) => {
+        if (!c) return "(不明)";
+        const o = ownerName(c, memberById(c.memberId));
+        return c.name + (o ? "（" + o + "）" : "");
+    };
+
+    // 名前の左の線の意味。線を使う画面の見出しの横に置く
+    const lineLegend = () => el("span", { class: "line-legend" },
+        el("i", { class: "main" }), "メイン", el("i", { class: "sub" }), "サブ");
+
     const diffBadge = (d) => el("span", { class: "badge " + diffClass(d), text: diffLabel(d) });
 
     function cpBlock(c, cls) {
@@ -653,6 +672,79 @@
     }
 
     // ============================================================
+    //  やり残し（行き先が決まっていない人・希望を出していない人）
+    // ============================================================
+    // 未配置の希望者（キャラ×ボス単位、難易度は希望の最上位）
+    function unplacedList() {
+        const placedKeys = new Set(seasonParties().flatMap((p) => p.slots.map((id) => id + "|" + p.bossId)));
+        const seen = new Set();
+        const out = [];
+        state.wishes.forEach((w) => {
+            const key = w.characterId + "|" + w.bossId;
+            if (seen.has(key)) return;
+            seen.add(key);
+            if (placedKeys.has(key)) return;
+            const c = charById(w.characterId);
+            if (!c || !c.isActive) return;
+            // サブは出さない。ここは「行き先が決まっていないメイン」を数える場所で、
+            // 予備のキャラまで並べると取りこぼしの実数が読めなくなる。
+            if (!c.isMain) return;
+            const m = memberById(c.memberId);
+            if (!m || !m.isActive) return;
+            const top = hardestWish(c.id, w.bossId);
+            if (!top) return;
+            out.push({ c, m, bossId: w.bossId, difficulty: top });
+        });
+        return out.sort((a, b) =>
+            bossList().findIndex((x) => x.id === a.bossId) - bossList().findIndex((x) => x.id === b.bossId) ||
+            diffRank(b.bossId, b.difficulty) - diffRank(a.bossId, a.difficulty) ||
+            (b.c.combatPower || 0) - (a.c.combatPower || 0));
+    }
+
+    // ボス×難易度ごとにまとめる（1人1行だと、同じボスの行が何十も続くため）
+    function groupUnplaced(list) {
+        const groups = [];
+        list.forEach((u) => {
+            const g = groups[groups.length - 1];
+            if (g && g.bossId === u.bossId && g.difficulty === u.difficulty) g.rows.push(u);
+            else groups.push({ bossId: u.bossId, difficulty: u.difficulty, rows: [u] });
+        });
+        return groups;
+    }
+
+    const hasWish = (m) => m.characters.some((c) => state.wishes.some((w) => w.characterId === c.id));
+    const noWishMembers = () => state.members.filter((m) => m.isActive && !hasWish(m));
+
+    // Discord に貼る声かけ用の文。見出しと名前だけにして、宛名や文面は貼る人が足す
+    function todoText(unplaced, noWish) {
+        const lines = [];
+        const season = currentSeason().name ? "（" + currentSeason().name + "）" : "";
+        if (unplaced.length) {
+            lines.push("■ 週ボスの行き先が決まっていない人" + season);
+            groupUnplaced(unplaced).forEach((g) => lines.push(
+                "【" + bossById(g.bossId).name + " " + diffLabelEn(g.difficulty) + "】" + g.rows.map((u) => withOwner(u.c)).join("、")));
+        }
+        if (noWish.length) {
+            if (lines.length) lines.push("");
+            lines.push("■ 参加希望をまだ出していない人" + season, noWish.map(displayName).join("、"));
+        }
+        return lines.join("\n");
+    }
+
+    // 警告の帯＋コピーのボタン。やり残しが無ければ出さない。閲覧用のリンクでは出さない（組む人向けなので）
+    function todoBand(unplaced, noWish) {
+        if (VIEW_ONLY || (!unplaced.length && !noWish.length)) return null;
+        const people = new Set(unplaced.map((u) => u.c.memberId)).size;
+        return el("div", { class: "mm-warn todo-band" },
+            unplaced.length > 0 && el("span", { text: "行き先が決まっていない人 " + people + "人（" + unplaced.length + "件）" }),
+            noWish.length > 0 && el("span", {}, "参加希望をまだ出していない人 " + noWish.length + "人",
+                el("small", { text: noWish.map(displayName).join("、") })),
+            el("span", { class: "spacer" }),
+            el("button", { class: "btn btn-xs", title: "名前の一覧を Discord に貼れる形でコピーします",
+                onclick: () => copyText(todoText(unplaced, noWish)) }, icon("copy", "w-3 h-3"), "Discord用にコピー"));
+    }
+
+    // ============================================================
     //  ① メンバーと希望
     // ============================================================
     function renderMembers() {
@@ -663,6 +755,8 @@
 
     function memberListView() {
         const wrap = el("div", { class: "fade-in" });
+        const band = state.members.length ? todoBand([], noWishMembers()) : null;
+        if (band) wrap.appendChild(band);
         const panel = el("section", { class: "panel" });
 
         // 追加はインライン入力。ダイアログはiframe内で出せないため使わない。
@@ -693,7 +787,7 @@
                 const top = m.characters.reduce((mx, c) => Math.max(mx, c.combatPower || 0), 0);
 
                 const card = el("button", {
-                    class: "member-card" + (m.isActive ? "" : " inactive"),
+                    class: "member-card" + (m.isActive ? (wishCount ? "" : " no-wish") : " inactive"),
                     onclick: () => { state.ui.editorMemberId = m.id; state.ui.editorCharId = null; saveState(); render(); }
                 },
                     el("div", { class: "mc-name" },
@@ -706,7 +800,6 @@
                         el("span", { text: "配置 " + placed + "PT" })),
                     el("div", { class: "mc-cp", text: m.characters.length ? "最高 " + formatCp(top) : "キャラが未登録です" })
                 );
-                card.style.setProperty("--member-color", memberColor(m));
                 grid.appendChild(card);
             });
             body.appendChild(grid);
@@ -937,13 +1030,14 @@
             }, "すべて解除")
         ));
 
-        const rows = el("div", { class: "wish-rows" });
-        bossList().forEach((b) => {
-            const row = el("div", { class: "wish-row" });
+        const half = Math.ceil(bossList().length / 2);
+        const rows = el("div", { class: "wish-rows", style: "--n:" + half });
+        bossList().forEach((b, i) => {
+            const row = el("div", { class: "wish-row" + (i >= half ? " col2" : "") });
             row.appendChild(el("div", { class: "wr-boss" },
                 bossIconNode(b, "sm"),
                 el("div", {},
-                    el("div", { class: "wr-boss-name", text: b.name }),
+                    el("div", { class: "wr-boss-name", title: bossHint(b), text: b.name }),
                     el("span", { class: "wr-cap", text: "最大 " + b.maxMembers + "人" }))
             ));
 
@@ -994,12 +1088,11 @@
         bar.textContent = "";
         const b = bossById(state.ui.bossId);
 
-        bar.appendChild(el("span", { class: "bar-label", text: "ボス" }));
         const chips = el("div", { class: "boss-chip-list" });
         bossList().forEach((x) => {
             const n = partiesOf(x.id, null).length;
             const chip = el("button", {
-                class: "mm-chip is-ico boss-chip", "aria-pressed": String(x.id === state.ui.bossId),
+                class: "mm-chip is-ico boss-chip", "aria-pressed": String(x.id === state.ui.bossId), title: bossHint(x),
                 onclick: () => {
                     state.ui.bossId = x.id;
                     // 難しい方から組めるよう、初期選択は最も難しい難易度にする
@@ -1013,32 +1106,39 @@
         });
         bar.appendChild(chips);
 
-        bar.appendChild(el("span", { class: "builder-sep" }));
-        bar.appendChild(el("span", { class: "bar-label", text: "難易度" }));
         const diffs = el("div", { class: "mm-seg diff-select" });
         b.difficulties.forEach((d) => {
-            const cands = candidateRows(b.id, d).length;
+            // 他の難易度に入っている人は今は入れられないので、数に入れない
+            const cands = candidateRows(b.id, d).filter((x) => !x.elsewhere).length;
             diffs.appendChild(el("button", {
                 "aria-pressed": String(d === state.ui.difficulty),
-                title: "希望者 " + cands + "人 / PT " + partiesOf(b.id, d).length,
+                title: "PT " + partiesOf(b.id, d).length + " / 希望していて、まだどのPTにも入っていない人 " + cands + "人",
                 onclick: () => { state.ui.difficulty = d; state.ui.selectedCharId = null; saveState(); render(); }
-            }, diffLabelEn(d), el("span", { class: "dcount", text: partiesOf(b.id, d).length + "PT・希望" + cands })));
+            }, diffLabelEn(d), el("span", { class: "dcount", text: partiesOf(b.id, d).length + "PT" + (cands ? " 残り" + cands + "人" : "") })));
         });
         bar.appendChild(diffs);
+    }
 
-        bar.appendChild(el("span", { class: "spacer" }));
-        bar.appendChild(el("span", { class: "bar-label", text: "最大 " + b.maxMembers + "人" }));
-        bar.appendChild(el("button", {
-            class: "btn btn-sm btn-primary", onclick: () => {
-                const list = partiesOf(state.ui.bossId, state.ui.difficulty);
-                state.parties.push({
-                    id: uid("p"), seasonId: currentSeason().id,
-                    bossId: state.ui.bossId, difficulty: state.ui.difficulty,
-                    label: "PT" + (list.length + 1), slots: [], status: "draft", memo: "", createdAt: now()
-                });
-                saveState(); render();
-            }
-        }, icon("plus"), "PT枠を追加"));
+    // 右の列の見出し。何を組んでいるかと、その場で使うボタンをPTの真上に置く
+    // （上の帯はボスと難易度を選ぶだけにして、1段に収める）
+    function partyPaneHead() {
+        const b = bossById(state.ui.bossId);
+        const list = partiesOf(state.ui.bossId, state.ui.difficulty);
+        return el("div", { class: "pane-head" },
+            el("h2", { title: bossHint(b), text: b.name }), diffBadge(state.ui.difficulty),
+            el("span", { class: "sub", text: "最大 " + b.maxMembers + "人" }),
+            lineLegend(),
+            el("span", { class: "spacer" }),
+            el("button", {
+                class: "btn btn-sm btn-primary", onclick: () => {
+                    state.parties.push({
+                        id: uid("p"), seasonId: currentSeason().id,
+                        bossId: state.ui.bossId, difficulty: state.ui.difficulty,
+                        label: "PT" + (list.length + 1), slots: [], status: "draft", memo: "", createdAt: now()
+                    });
+                    saveState(); render();
+                }
+            }, icon("plus"), "PT枠を追加"));
     }
 
     // 候補（選択中の Boss × 難易度 に希望を出しているキャラ）
@@ -1079,14 +1179,14 @@
         const b = bossById(state.ui.bossId);
         const d = state.ui.difficulty;
 
-        pane.appendChild(el("div", { class: "col-header", text: "希望を出している人" }));
+        pane.appendChild(el("div", { class: "pane-head" }, el("h2", { text: "希望を出している人" }), lineLegend()));
 
         // 検索欄はここで作り直されるため、入力中だったらフォーカスとカーソル位置を戻す
         const searchWasFocused = document.activeElement && document.activeElement.id === "cand-search";
         pane.appendChild(el("div", { class: "row", style: "margin-bottom:7px" },
             el("input", {
                 type: "text", id: "cand-search", value: state.ui.candSearch || "",
-                placeholder: "キャラ名・メンバー名で検索",
+                placeholder: "名前で検索", "aria-label": "キャラ名・メンバー名で検索",
                 style: "flex:1;min-width:110px",
                 oninput: (e) => { state.ui.candSearch = e.target.value; renderCandidatePane(); if (window.lucide) window.lucide.createIcons(); }
             }),
@@ -1103,7 +1203,9 @@
         if (!rows.length) {
             list.appendChild(emptyNode(b.name + " " + diffLabelEn(d) + " に希望を出している人がいません。", "rows"));
         }
-        rows.forEach(({ c, m, elsewhere, upper }) => {
+        // 同じボスの別の難易度に入っている人は、今は入れられないので下に1行ずつまとめる（理由は右に）
+        const free = rows.filter((x) => !x.elsewhere), taken = rows.filter((x) => x.elsewhere);
+        free.forEach(({ c, m, elsewhere, upper }) => {
             const card = el("div", {
                 class: "cand " + (c.isMain ? "main" : "sub")
                     + (state.ui.selectedCharId === c.id ? " selected" : "") + (elsewhere ? " placed-elsewhere" : ""),
@@ -1129,13 +1231,20 @@
                 el("div", { class: "cand-name" },
                     c.name,
                     !c.isMain && el("span", { class: "role-tag", text: "サブ" })),
-                el("div", { class: "cand-meta", text: displayName(m) + (classById(c.jobId) ? " / " + classById(c.jobId).name : "") }),
-                upper && el("div", {}, el("span", { class: "upper-badge", text: diffLabelEn(upper) + " にも希望" })),
-                elsewhere && el("div", { class: "cand-meta warn", text: diffLabelEn(elsewhere.difficulty) + " の " + (elsewhere.label || "PT") + " に配置済み" })
+                el("div", { class: "cand-meta", text: [ownerName(c, m), (classById(c.jobId) || {}).name].filter(Boolean).join(" / ") || "職業なし" }),
+                upper && el("div", { class: "cand-meta" }, el("b", { style: "color:" + diffColor(upper), text: diffLabelEn(upper) }), " にも希望")
             ));
             card.appendChild(cpBlock(c));
             list.appendChild(card);
         });
+        if (taken.length) {
+            list.appendChild(el("div", { class: "cand-sep", text: "別の難易度に配置済み（" + taken.length + "）" }));
+            taken.forEach(({ c, m, elsewhere }) => list.appendChild(el("div", {
+                class: "cand-taken", title: withOwner(c) + " は " + diffLabelEn(elsewhere.difficulty) + " の " + (elsewhere.label || "PT") + " に入っています"
+            }, el("span", { class: "ct-name" }, c.name, !c.isMain && el("span", { class: "role-tag", text: "サブ" })),
+                el("span", { class: "ct-to" }, el("b", { style: "color:" + diffColor(elsewhere.difficulty), text: diffLabelEn(elsewhere.difficulty) }),
+                    " " + (elsewhere.isSolo ? SOLO_SHORT : (elsewhere.label || "PT"))))));
+        }
         pane.appendChild(list);
 
         const back = el("div", { class: "drop-back", text: "PTから外すにはここへドラッグ" });
@@ -1164,6 +1273,7 @@
         const pane = $("#party-pane");
         pane.textContent = "";
         const list = partiesOf(state.ui.bossId, state.ui.difficulty);
+        pane.appendChild(partyPaneHead());
         if (!list.length) {
             pane.appendChild(emptyNode("PT枠がありません。右上の「PT枠を追加」から作ります。", "cards"));
         } else {
@@ -1224,7 +1334,7 @@
                 chip.appendChild(el("div", { class: "solo-body" },
                     el("div", { class: "solo-name" }, c ? c.name : "(不明)",
                         c && !c.isMain && el("span", { class: "role-tag", text: "サブ" })),
-                    el("div", { class: "solo-owner", text: displayName(m) })));
+                    ownerName(c, m) && el("div", { class: "solo-owner", text: ownerName(c, m) })));
                 chip.appendChild(el("span", { class: "solo-cp", text: formatCp(c && c.combatPower) }));
                 chip.appendChild(el("button", {
                     class: "slot-x", title: SOLO_LABEL + "から外す",
@@ -1317,7 +1427,7 @@
                             target: "_blank", rel: "noopener noreferrer", text: c ? c.name : "(不明)"
                         }),
                         c && !c.isMain && el("span", { class: "role-tag", text: "サブ" })),
-                    el("div", { class: "slot-owner", text: displayName(m) })));
+                    el("div", { class: "slot-owner", text: ownerName(c, m) || (classById(c && c.jobId) || {}).name || "" })));
                 li.appendChild(cpBlock(c, "slot-cp"));
                 li.appendChild(el("button", {
                     class: "slot-x", title: "PTから外す", onclick: () => removeFromParty(id, p.id)
@@ -1344,7 +1454,7 @@
             el("span", {}, "合計 ", el("strong", { text: formatCp(total) }),
                 p.slots.length ? " / 平均 " + formatCp(Math.round(total / p.slots.length)) : ""),
             el("input", {
-                class: "party-memo", type: "text", value: p.memo || "", placeholder: "周知メモ（集合場所・時間など）",
+                class: "party-memo", type: "text", value: p.memo || "", placeholder: "周知メモ（集合場所・時間など）", "aria-label": "周知メモ",
                 onchange: (e) => { p.memo = e.target.value; saveState(); render(); }
             }),
             el("button", {
@@ -1417,11 +1527,10 @@
                     const b = bossById(p.bossId);
                     const myChar = charById(p.slots.find((id) => myIds.includes(id)));
                     const mates = p.slots.filter((id) => id !== myChar.id).map((id) => {
-                        const c = charById(id);
-                        return c ? c.name + "（" + displayName(memberById(c.memberId)) + "）" : "?";
+                        return withOwner(charById(id));
                     });
                     const box = el("div", { class: "mine" },
-                        el("div", { class: "mine-boss" }, bossIconNode(b, "sm"), b.name, diffBadge(p.difficulty),
+                        el("div", { class: "mine-boss" }, bossIconNode(b, "sm"), el("span", { title: bossHint(b), text: b.name }), diffBadge(p.difficulty),
                             p.status === "draft" ? el("span", { class: "badge badge-soft", text: "下書き" }) : null),
                         el("div", { class: "mine-who", text: (p.isSolo ? SOLO_LABEL : (p.label || "PT")) + " / " + myChar.name + " で参加" }),
                         el("div", { class: "mine-mates", text: p.isSolo ? "PTを組まずに消化する予定です" : (mates.length ? "一緒に行く人: " + mates.join("、") : "他のメンバーは未定") }),
@@ -1434,10 +1543,15 @@
         }
         root.appendChild(hero);
 
+        const unplaced = unplacedList();
+        const band = todoBand(unplaced, noWishMembers());
+        if (band) root.appendChild(band);
+
         // ---- B. 編成全体 ----
         const all = el("section", { class: "panel" });
         const allHead = el("div", { class: "panel-head" },
             el("h2", { text: "編成全体" }),
+            lineLegend(),
             el("span", { class: "spacer" }),
             !VIEW_ONLY && el("label", { class: "check" },
                 el("input", {
@@ -1461,7 +1575,7 @@
         bossList().forEach((b) => {
             const n = shown.filter((p) => p.bossId === b.id && !p.isSolo).length;
             const chip = el("button", {
-                class: "mm-chip is-ico boss-chip", "aria-pressed": String(ui.dashBossIds.includes(b.id)),
+                class: "mm-chip is-ico boss-chip", "aria-pressed": String(ui.dashBossIds.includes(b.id)), title: bossHint(b),
                 onclick: () => {
                     ui.dashBossIds = ui.dashBossIds.includes(b.id)
                         ? ui.dashBossIds.filter((x) => x !== b.id)
@@ -1476,7 +1590,7 @@
 
         const visibleBosses = bossList().filter((b) => !ui.dashBossIds.length || ui.dashBossIds.includes(b.id));
         if (!shown.length) {
-            allBody.appendChild(emptyNode("表示できる編成がありません。編成編集でPTを組み、「下書き」を押して公開してください。", "cards"));
+            allBody.appendChild(emptyNode("表示できる編成がありません。Builder でPTを組み、「下書き」を押して公開してください。", "cards"));
         } else {
             const grid = el("div", { class: "boss-grid" });
             visibleBosses.forEach((b) => {
@@ -1490,7 +1604,7 @@
         root.appendChild(all);
 
         // ---- C. 空き枠と未配置の希望者 ----
-        root.appendChild(gapPanel(shown));
+        root.appendChild(gapPanel(shown, unplaced));
 
         // ---- D. テキスト出力 ----
         root.appendChild(textPanel());
@@ -1587,9 +1701,8 @@
             const ps = all.filter((p) => !p.isSolo);
             // ソロ/サブ枠はPT枠ではないので、ボス見出しの下に1行の名簿として書く
             const soloLines = all.filter((p) => p.isSolo && p.slots.length).map((p) =>
-                diffLabelJa(p.difficulty) + " " + SOLO_SHORT + ": " + p.slots.map((id) => {
-                    const c = charById(id);
-                    return (c ? c.name : "(不明)") + "（" + displayName(c && memberById(c.memberId)) + "）";
+                diffLabelEn(p.difficulty) + " " + SOLO_SHORT + ": " + p.slots.map((id) => {
+                    return withOwner(charById(id));
                 }).join("、"));
             const rows = Math.ceil(ps.length / cols);
             const cardH = IMG.cardHead + b.maxMembers * IMG.rowH + IMG.cardFoot
@@ -1824,7 +1937,7 @@
         card.appendChild(el("div", { class: "boss-head" },
             bossIconNode(b, "lg"),
             el("div", { class: "boss-head-info" },
-                el("div", { class: "boss-title" }, el("span", { class: "boss-title-name", text: b.name })),
+                el("div", { class: "boss-title" }, el("span", { class: "boss-title-name", title: bossHint(b), text: b.name })),
                 el("div", { class: "boss-subtitle" },
                     el("span", { text: parties.length + " PT · " + filled + "/" + cap + "人 · 上限 " + b.maxMembers + "人" }),
                     solos.length ? el("span", { text: SOLO_SHORT + " " + solos.reduce((s2, p) => s2 + p.slots.length, 0) + "人" }) : null)),
@@ -1866,8 +1979,10 @@
                         title: c ? (c.isMain ? "メイン" : "サブ") + "：" + c.name : ""
                     },
                         charIconNode(c, "mini-icon"),
-                        el("span", { class: "pmm-name" }, c ? c.name : "(不明)", c && !c.isMain && el("span", { class: "role-tag", text: "サブ" })),
-                        el("span", { class: "pmm-owner", text: displayName(m) }),
+                        // 名前と持ち主は1行に並べ、入りきらないときだけ持ち主を下の行へ送る（どちらも切らない）
+                        el("span", { class: "pmm-who" },
+                            el("span", { class: "pmm-name" }, c ? c.name : "(不明)", c && !c.isMain && el("span", { class: "role-tag", text: "サブ" })),
+                            ownerName(c, m) && el("span", { class: "pmm-owner", text: ownerName(c, m) })),
                         state.ui.includeCp && el("span", { class: "pmm-cp", text: formatCp(c && c.combatPower) }));
                     body.appendChild(row);
                 } else {
@@ -1892,10 +2007,9 @@
             const names = el("div", { class: "solo-line-names" });
             p.slots.forEach((id) => {
                 const c = charById(id);
-                const m = c ? memberById(c.memberId) : null;
                 names.appendChild(el("span", {
                     class: "solo-name-chip" + (c && !c.isMain ? " sub" : "") + (myIds.includes(id) ? " me" : ""),
-                    text: (c ? c.name : "(不明)") + "（" + displayName(m) + "）"
+                    text: withOwner(c)
                 }));
             });
             row.appendChild(names);
@@ -1904,7 +2018,7 @@
         return card;
     }
 
-    function gapPanel(shown) {
+    function gapPanel(shown, unplaced) {
         const panel = el("section", { class: "panel" });
         panel.appendChild(el("div", { class: "panel-head" },
             el("h2", { text: "空き枠と、まだ入れていない人" })
@@ -1924,7 +2038,7 @@
                 const b = bossById(p.bossId);
                 list.appendChild(el("div", { class: "gap-row" },
                     bossIconNode(b, "sm"),
-                    el("span", { class: "gr-name", text: b.name }),
+                    el("span", { class: "gr-name", title: bossHint(b), text: b.name }),
                     diffBadge(p.difficulty),
                     el("span", { class: "gr-sub", text: (p.label || "PT") + " / あと " + (b.maxMembers - p.slots.length) + "人" }),
                     el("span", { class: "spacer" }),
@@ -1939,54 +2053,33 @@
         }
         grid.appendChild(left);
 
-        // --- 未配置の希望者（キャラ×ボス単位、難易度は希望の最上位） ---
+        // --- 行き先が決まっていない人。ボス×難易度ごとに1行にまとめ、名前を押すとその人を選んだ状態で Builder が開く ---
         const right = el("div");
-        const placedKeys = new Set(seasonParties().flatMap((p) => p.slots.map((id) => id + "|" + p.bossId)));
-        const seen = new Set();
-        const unplaced = [];
-        state.wishes.forEach((w) => {
-            const key = w.characterId + "|" + w.bossId;
-            if (seen.has(key)) return;
-            seen.add(key);
-            if (placedKeys.has(key)) return;
-            const c = charById(w.characterId);
-            if (!c || !c.isActive) return;
-            // サブは出さない。ここは「行き先が決まっていないメイン」を数える場所で、
-            // 予備のキャラまで並べると取りこぼしの実数が読めなくなる。
-            if (!c.isMain) return;
-            const m = memberById(c.memberId);
-            if (!m || !m.isActive) return;
-            const top = hardestWish(c.id, w.bossId);
-            if (!top) return;
-            unplaced.push({ c, m, bossId: w.bossId, difficulty: top });
-        });
-        unplaced.sort((a, b) =>
-            bossList().findIndex((x) => x.id === a.bossId) - bossList().findIndex((x) => x.id === b.bossId) ||
-            diffRank(b.bossId, b.difficulty) - diffRank(a.bossId, a.difficulty) ||
-            (b.c.combatPower || 0) - (a.c.combatPower || 0));
-
         right.appendChild(el("div", { class: "col-header",
             text: "希望を出しているのに、行き先が決まっていない人（" + unplaced.length + "）" }));
         if (!unplaced.length) {
             right.appendChild(emptyNode("取りこぼしはありません。"));
         } else {
             const list = el("div", { class: "gap-list" });
-            unplaced.forEach(({ c, m, bossId, difficulty }) => {
-                const b = bossById(bossId);
-                list.appendChild(el("div", { class: "gap-row" },
-                    bossIconNode(b, "sm"),
-                    el("span", { class: "gr-sub", style: "flex:0 0 auto", text: b.name }),
-                    diffBadge(difficulty),
-                    el("span", { class: "gr-name", style: "flex:1;min-width:0", text: c.name }),
-                    el("span", { class: "gr-sub", text: displayName(m) }),
-                    el("span", { class: "gr-cp", text: formatCp(c.combatPower) }),
-                    !VIEW_ONLY && el("button", {
-                        class: "btn btn-xs", onclick: () => {
-                            state.ui.bossId = bossId; state.ui.difficulty = difficulty;
-                            state.ui.selectedCharId = c.id;
-                            switchScreen("builder");
-                        }
-                    }, "編成へ")));
+            groupUnplaced(unplaced).forEach((g) => {
+                const b = bossById(g.bossId);
+                list.appendChild(el("div", { class: "gap-row is-group" },
+                    el("div", { class: "gr-head" },
+                        bossIconNode(b, "sm"),
+                        el("span", { class: "gr-name", title: bossHint(b), text: b.name }),
+                        diffBadge(g.difficulty),
+                        el("span", { class: "gr-sub", text: g.rows.length + "人" })),
+                    el("div", { class: "gr-people" }, g.rows.map(({ c }) => {
+                        const inner = [el("span", { text: withOwner(c) }), el("b", { text: formatCp(c.combatPower) })];
+                        return VIEW_ONLY ? el("span", { class: "un-chip" }, inner) : el("button", {
+                            class: "un-chip", title: "Builder でこの人を選んだ状態で開く", onclick: () => {
+                                state.ui.bossId = g.bossId; state.ui.difficulty = g.difficulty;
+                                switchScreen("builder");
+                                state.ui.selectedCharId = c.id;   // switchScreen は選択を外すので、開いたあとに入れる
+                                render();
+                            }
+                        }, inner);
+                    }))));
             });
             right.appendChild(list);
         }
@@ -1997,6 +2090,8 @@
         return panel;
     }
 
+    // 中身は長いので畳んでおく（コピーは畳んだままできる）。開いたかどうかは覚えない
+    let textOpen = false;
     function textPanel() {
         const ui = state.ui;
         const panel = el("section", { class: "panel" });
@@ -2019,10 +2114,12 @@
                     type: "checkbox", class: "checkbox checkbox-xs", checked: ui.includeDraft,
                     onchange: (e) => { ui.includeDraft = e.target.checked; saveState(); render(); }
                 }), "下書きも含める"),
+            el("button", { class: "btn btn-sm", "aria-expanded": String(textOpen), onclick: () => { textOpen = !textOpen; render(); } },
+                icon(textOpen ? "chevron-up" : "chevron-down"), textOpen ? "中身を閉じる" : "中身を見る"),
             el("button", { class: "btn btn-sm btn-primary", onclick: () => copyText(buildText()) }, icon("copy"), "コピー")
         ));
-        panel.appendChild(el("div", { class: "panel-body" },
-            el("textarea", { class: "out-text", readonly: true }, buildText())));
+        if (textOpen) panel.appendChild(el("div", { class: "panel-body" },
+            el("textarea", { class: "out-text", readonly: true, rows: String(buildText().split("\n").length + 1) }, buildText())));
         return panel;
     }
 
@@ -2036,14 +2133,12 @@
                 const list = ps.filter((p) => p.bossId === b.id && p.difficulty === d);
                 if (!list.length) return;
                 lines.push("");
-                lines.push("【" + b.name + " " + diffLabelJa(d) + "】");
+                lines.push("【" + b.name + " " + diffLabelEn(d) + "】");
                 list.forEach((p) => {
                     if (p.isSolo) {
                         // ソロは人数も空きも無いので、名前を並べるだけにする
                         const names = p.slots.map((id) => {
-                            const c = charById(id);
-                            const m = c ? memberById(c.memberId) : null;
-                            return (c ? c.name : "(不明)") + " (" + displayName(m) + ")";
+                            return withOwner(charById(id));
                         });
                         if (names.length) lines.push(SOLO_LABEL + ": " + names.join("、"));
                         return;
@@ -2053,8 +2148,7 @@
                         const id = p.slots[i];
                         if (!id) { lines.push(" " + (i + 1) + ". 空き"); continue; }
                         const c = charById(id);
-                        const m = c ? memberById(c.memberId) : null;
-                        let line = " " + (i + 1) + ". " + (c ? c.name : "(不明)") + " (" + displayName(m) + ")";
+                        let line = " " + (i + 1) + ". " + withOwner(c);
                         if (ui.includeCp && c && c.combatPower) {
                             line += " " + formatCp(c.combatPower) + (c.hexa ? " / H" + formatCp(c.hexa) : "");
                         }

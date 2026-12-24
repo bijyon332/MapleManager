@@ -7,10 +7,12 @@
 // ---- Bosses (表示順 = リスト順) ----------------------------
 // 実体は boss_master.js（全アプリ共通）。ここでは Party Builder に出すボス（party があるもの）を
 // Party Builder の形に並べ替えるだけ。
+// name: 画面と Discord 用の文に出す英語名（bi 決定 2026-12-22）。短い表記が略語になるボスだけ party.name で決める。
+// nameJa: 日本語名。画面ではボスの絵・名前のホバーに出す。
 // difficulties: 易しい順。難易度の高さはこの配列内の位置で決まる（ボスをまたいだ比較はしない）。
 // image: public/assets/bosses/ のファイル名（拡張子なし）。読み込みに失敗したら icon(lucide) + color にフォールバックする。
 const BOSS_DATA = BOSS_MASTER.filter(b => b.party).map(b => ({
-    id: b.party.id, name: b.short || b.ja, difficulties: b.party.difficulties,
+    id: b.party.id, name: b.party.name || b.shortEn || b.en, nameJa: b.ja, difficulties: b.party.difficulties,
     maxMembers: b.maxMembers, color: b.party.color, icon: b.party.icon, image: b.image
 }));
 
