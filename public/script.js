@@ -614,7 +614,7 @@ const app = {
             view: 'view-scouter',
             skel: 'split',
             nav: 'scouter-nav',
-            scripts: ['hexa_data.js', 'hexa_lethe.js', 'hexa_third.js', 'hexa_tracker.js', 'hexa_reader.js', 'scouter_reader.js', 'scouter_bosscut.js', 'scouter_hyper.js', 'scouter_hexastat.js', 'scouter_kinoko.js', 'scouter.js'],
+            scripts: ['hexa_data.js', 'hexa_third.js', 'hexa_tracker.js', 'hexa_reader.js', 'scouter_reader.js', 'scouter_bosscut.js', 'scouter_hyper.js', 'scouter_hexastat.js', 'scouter_kinoko.js', 'scouter.js'],
             init() { scouter.init('view-scouter'); },
             reopen() { scouter.render(); }
         },
@@ -740,7 +740,7 @@ const app = {
             view: 'view-hexa',
             nav: 'hexa-nav',
             cdn: [CHART_JS],
-            scripts: ['hexa_data.js', 'hexa_lethe.js', 'hexa_third.js', 'hexa_tracker.js', 'hexa_reader.js'],
+            scripts: ['hexa_data.js', 'hexa_third.js', 'hexa_tracker.js', 'hexa_reader.js'],
             init() { hexaTracker.init(); },
             reopen() { hexaTracker.syncPageNav(); }
         },

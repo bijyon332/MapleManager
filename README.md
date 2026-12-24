@@ -151,13 +151,11 @@ HEXA ノードのテーブルとアイコンは外部サイトから生成して
 ```sh
 npm run hexa:gen     # public/hexa_data.js を再生成
 npm run hexa:icons   # データ + 32x32 アイコン一式を取り直す
-npm run hexa:third   # 3rd Skill Core の仮の最終ダメージを public/hexa_third.js に書き直す
 ```
 
-3rd Skill Core（GMS v.273、2026-12-16 実装）は元データにまだ無いので `public/hexa_third.js` で足している。
-必要なフラグメント・エルダは KMS の値、最終ダメージは KMS（MapleScouter）の振り順データ `public/hexa_kms.js` から
-ほかのノードとの比で換算した仮の値（画面に「仮」と出る）。`hexa_kms.js` を取り直したら `npm run hexa:third` も回す。
-元データに Skill Node の3枠目が出たら、その職は `hexa_third.js` が足さず、元データの値になる。
+GMS版（`hexa_data.js`）と KMS版（`hexa_kms.js`、MapleScouter の振り順、取り直しは `/mnt/project-files/hexa-orders-kms/README.md` の手順）は別々に管理し、混ぜない。
+GMS版は元データ（gms-upgrade-tracker）だけから作る。3rd Skill Core（GMS v.273）とレテも元データに入っている（2026-12-19〜）。
+`public/hexa_third.js` は 3rd Skill Core の必要フラグメント・エルダの表と、元データに3枠目が無い職だけの予備ノード（最終ダメージなし）を足す。
 
 ## チェック
 

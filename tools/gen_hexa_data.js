@@ -40,7 +40,7 @@ const ICON_PREFIX = {
   Adele: 'Adele', Khali: 'Khali', Lara: 'Lara', Hoyoung: 'Hoyeong', Hayato: 'Hayato', Kanna: 'Kanna',
   Zero: 'Zero', Kinesis: 'Kinesis', Lynn: 'Lynn', 'Dawn Warrior': 'SoulMaster',
   'Blaze Wizard': 'FlameWizard', 'Wind Archer': 'WindBreaker', 'Night Walker': 'NightWalker',
-  'Thunder Breaker': 'Striker', 'Mo Xuan': 'Moxuan', Sia: 'Sia', Ren: 'Len', Xenon: 'Xenon',
+  'Thunder Breaker': 'Striker', 'Mo Xuan': 'Moxuan', Sia: 'Sia', Ren: 'Len', Xenon: 'Xenon', Lethe: 'Lethe',
 };
 
 // Icon files the source names but never publishes (their own board renders a
@@ -57,7 +57,7 @@ const LOCAL_ICONS = new Set(['Hayato_11', 'Kanna_11', 'Lynn_11', 'Moxuan_11']);
 // Board position -> icon file number, from the same source.
 // common 0/1 always use the shared General_1 / General_2 art.
 const ICON_SLOT = {
-  skillNodes: [1, 10, null, null, null, null],
+  skillNodes: [1, 10, 12, null, null, null],
   mastery: [2, 7, 8, 9],
   boost: [3, 4, 5, 6],
   common: [null, null, 11, null],
@@ -72,7 +72,9 @@ const KEY = {
   common: ['common1', 'common2', 'common3', 'common4'],
 };
 const TYPE = {
-  skillNodes: i => (i === 0 ? 'origin' : 'ascent'),
+  // Slot 2 is the 3rd skill node (GMS v.273): its own cost table (HEXA_COST.skill3,
+  // public/hexa_third.js) and its own row in the tracker.
+  skillNodes: i => (i === 0 ? 'origin' : i === 2 ? 'third' : 'ascent'),
   mastery: () => 'mastery',
   boost: () => 'enhance',
   common: () => 'common',
@@ -82,10 +84,8 @@ const TYPE = {
 const NAME_ALIAS = { firepoison: 'archmagefp', icelightning: 'archmageil' };
 
 // Classes we keep hand-maintained because the source has no HEXA table for them
-// (Erel Light is on the Erda Link system, not the HEXA Matrix). Lethe is not in
-// the source yet; its provisional board lives in public/hexa_lethe.js, which
-// steps aside on its own once a regenerated hexa_data.js carries Lethe.
-const KEEP_LOCAL = ['erellight', 'lethe'];
+// (Erel Light is on the Erda Link system, not the HEXA Matrix).
+const KEEP_LOCAL = ['erellight'];
 
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 

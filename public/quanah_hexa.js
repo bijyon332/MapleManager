@@ -28,7 +28,7 @@ const quanahHexa = (() => {
     const LS = 'mm-quanah-hexa';
     const DEFAULT_END = '2027-02-09';
     const PACE_DAYS = 7;   // ペースを出す期間（直近1週間、bi 指定）
-    const DEPS = ['hexa_data.js', 'hexa_lethe.js', 'hexa_third.js', 'hexa_tracker.js', 'hexa_kms.js'];
+    const DEPS = ['hexa_data.js', 'hexa_third.js', 'hexa_tracker.js', 'hexa_kms.js'];
     const CHART_SRC = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
 
     let store = null;
@@ -138,7 +138,7 @@ const quanahHexa = (() => {
     // 記録の Lv から、強化順マップと同じ順（KMS の振り順。上限・討伐時間・CT・AS0 の補正は HEXA Tracker の設定どおり）に1 Lv ずつ並べる。
     // KMS のデータがない職（シア・エレルライト）だけ、GMS の係数での順（並びも Tracker の設定）
     function chain(classId, skills, levels) {
-        const kms = H().kmsOn(classId) ? H().kmsClass(classId).order : null;
+        const kms = H().kmsClass(classId) ? H().kmsClass(classId).order : null;   // Quanah はいつも KMS の順（地図の GMS／KMS 切替とは別）
         const inKms = kms ? new Set(kms.map((o) => o[0])) : null;
         const ds = kms ? skills.filter((s) => !H().isExcluded(curTid, s) && inKms.has(s.key)) : skills.filter(dmg);
         const from = {}, to = {};
