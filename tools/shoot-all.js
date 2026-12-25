@@ -54,6 +54,17 @@ const FILL_DASHBOARD = `(() => { app.saveData = () => {}; const c = app.data.cha
 // Party Builder は自前の「テストデータ」ボタンで入れる（iframe の中）
 const FILL_SCHEDULER = `var pb = [...document.querySelectorAll('iframe')].find((f) => /boss_scheduler/.test(f.src)).contentDocument;
   if (!pb.querySelector('.member-card')) { pb.querySelector('#btn-data').click(); pb.querySelector('#btn-sample').click(); pb.querySelector('#confirm-ok').click(); pb.querySelector('[data-close-data]').click(); }`;
+// Quanah の装備・ピース・ジュエルは「データ」の読み込みから入れる（このブラウザの保存だけ）
+const FILL_QUANAH = `(() => { const S = ['Dimensional Leap', 'Registry', 'White Hole', 'Attack Power & Magic ATT Enhancement', 'Warrior Attack Skill', 'Magician Attack Skill', 'Critical Damage Enhancement'];
+  const slots = ['hat', 'cape', 'top', 'bottom', 'gloves', 'shoes'], gear = {};
+  document.querySelectorAll('#view-quanah [id^=lg-cell-]').forEach((c, i) => { gear[c.id.slice(8)] = { skillLines: [S[i % 7], S[(i + 2) % 7], S[(i + 4) % 7]],
+    sockets: [{ color: ['red', 'blue', 'purple', 'green', 'gray', 'prismatic'][i % 6], jewelLevel: 1 + i % 5, abilities: ['', ''] }, { color: 'red', jewelLevel: 2, abilities: ['', ''] }] }; });
+  const ownedPieces = Object.keys(gear).flatMap((slot, i) => [{ slot, skillLines: gear[slot].skillLines, own: i % 2 === 0 }, { slot, skillLines: [S[(i + 1) % 7], S[(i + 3) % 7]], own: false }]);
+  document.querySelector('#mm-hl .mm-hl-act').click(); const inp = document.querySelector('#view-quanah [data-act=import]'), dt = new DataTransfer();
+  dt.items.add(new File([JSON.stringify({ app: 'libae-gear', version: 1, gear, ownedPieces })], 'x.json')); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); })();`;
+const FILL_PLAN = (ns) => `(() => { const p = ${ns}; p.fetchLevel = () => {}; ['c2', 'c5', 'c3'].forEach((id) => { if (!p.cfg(id).on) p.toggleChar(id); const c = p.cfg(id);
+  c.target = Math.min(300, (c.lv || 270) + 10); c.dailyOn = id === 'c5' ? [] : ['r1', 'r2', 'r3']; c.hunt = { kills: 20000, hours: 2, pct: 100 }; c.burn = 'none'; });
+  if (p.state.quanah) { p.state.quanah.char = 'c3'; p.state.quanah.lv = 284; p.state.pass.mp.buy.prime = true; } p.commit(); })();`;
 // [ファイル名, アプリ, 開いたあとに実行する式]
 const SHOTS = [
   ['01-updates', 'updates', ''],
@@ -115,6 +126,13 @@ const SHOTS = [
   ['22-scheduler-members-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('members');`],
   ['22-scheduler-builder-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('builder');`],
   ['22-scheduler-dashboard-filled', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('dashboard');`],
+  ['23-quanah-gear-filled', 'quanah', `libaeGear.setTab('gear'); ${FILL_QUANAH}`],
+  ['23-quanah-pieces-filled', 'quanah', "libaeGear.setTab('pieces')"],
+  ['23-quanah-jewel-filled', 'quanah', "libaeGear.setTab('jewel')"],
+  ['24-ultima-filled', 'ultima', FILL_PLAN('expUltima')],
+  ['24-ultima-open', 'ultima', "expUltima.toggleOpen('c2')"],
+  ['24-exp-plan-filled', 'exp', `expPlan.setTab('plan'); ${FILL_PLAN('expPlan')}`],
+  ['25-ptscouter-filled', 'ptscouter', "[['sec', 900], ['level', 285], ['arcane', 1350], ['sacred', 600]].forEach(([k, v]) => { const el = document.querySelector(`#view-ptscouter [data-ps=${k}]`); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); })"],
   // テストデータを入れた直後の描き直しで一覧に戻るので、少し待ってから開く
   ['22-scheduler-member-detail', 'scheduler', `${FILL_SCHEDULER} app.schedulerTab('members'); setTimeout(() => pb.querySelector('.member-card').click(), 400);`],
 ];

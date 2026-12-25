@@ -135,13 +135,13 @@ const partyScouter = (() => {
         if (!cur && choices.length) { cur = choices[0]; state.boss = cur.name; }
         if (cur && !cur.diffs.includes(state.diff)) state.diff = cur.diffs[cur.diffs.length - 1];
         const field = (label, html) => `<label class="sc-q-f"><span>${label}</span>${html}</label>`;
-        const inp = (key, ph = '—') => `<input data-ps="${key}" inputmode="numeric" class="input input-xs w-full font-mono text-right font-bold" value="${esc(state[key])}" placeholder="${ph}">`;
+        const inp = (key, ph = '—') => `<input data-ps="${key}" inputmode="numeric" class="input input-sm w-full font-mono text-right font-bold" value="${esc(state[key])}" placeholder="${ph}">`;
         rootEl.innerHTML = `<div class="mm-face sc-split">
                 <div class="mm-col">
                     <section class="mm-sec"><div class="mm-sec-h"><h3>3人PTの討伐タイム</h3></div>
                     <div class="sc-q-grid">
-                        ${field('ボス', `<select data-ps="boss" class="select select-xs w-full">${choices.map((c) => `<option value="${esc(c.name)}" ${c.name === state.boss ? 'selected' : ''}>${esc(bossName(c.ko))}</option>`).join('')}</select>`)}
-                        ${field('難易度', `<select data-ps="diff" class="select select-xs w-full">${(cur ? cur.diffs : []).map((d) => `<option value="${d}" ${d === state.diff ? 'selected' : ''}>${d}</option>`).join('')}</select>`)}
+                        ${field('ボス', `<select data-ps="boss" class="select select-sm w-full">${choices.map((c) => `<option value="${esc(c.name)}" ${c.name === state.boss ? 'selected' : ''}>${esc(bossName(c.ko))}</option>`).join('')}</select>`)}
+                        ${field('難易度', `<select data-ps="diff" class="select select-sm w-full">${(cur ? cur.diffs : []).map((d) => `<option value="${d}" ${d === state.diff ? 'selected' : ''}>${d}</option>`).join('')}</select>`)}
                         ${field('討伐時間（秒）', inp('sec', '秒'))}
                         <div class="sc-q-f"><span>&nbsp;</span><b class="ps-mmss" id="ps-mmss">${mmssText()}</b></div>
                     </div>
@@ -153,20 +153,21 @@ const partyScouter = (() => {
                         ${field('アーケイン', inp('arcane'))}
                         ${field('オーセンティック', inp('sacred'))}
                     </div>
-                    <div id="ps-sum">${sumHTML()}</div></section>
+                    </section>
                 </div>
                 <div class="mm-sec" id="ps-out">${outHTML()}</div>
             </div>`;
+        headline();
         if (window.lucide) lucide.createIcons();
     }
     const mmssText = () => { const sec = num(state.sec); return sec > 0 ? fmtTime(sec / 60) : ''; };
-    function sumHTML() {
+    // ヘッダーの右に出す数字
+    function headline() {
         const q = compute(state);
-        const ok = !q.error;
-        return `<div class="sc-q-sum">
-                <div title="20分化（GMS v.272）からは主要ボスの制限時間が20分"><span>制限時間</span><b>${limitMin()}分</b></div>
-                <div title="討伐時間から逆算した、1人あたりの防御率 380% の HEXA換算の目安（3人とも同じ火力とみなす）"><span>1人あたり推定 HEXA換算</span><b class="sc-q-big">${ok ? Math.round(q.stat).toLocaleString() : '—'}</b></div>
-            </div>`;
+        mmUI.headline('ptscouter', [
+            { label: '1人あたり推定 HEXA換算', value: q.error ? '—' : Math.round(q.stat).toLocaleString(), title: '討伐時間から逆算した、1人あたりの防御率 380% の HEXA換算の目安（3人とも同じ火力とみなす）' },
+            { label: '制限時間', value: `${limitMin()}分`, title: '20分化（GMS v.272）からは主要ボスの制限時間が20分' },
+        ]);
     }
     function outHTML() {
         const q = compute(state);
@@ -217,12 +218,12 @@ const partyScouter = (() => {
                 <tbody>${rows}</tbody>
             </table>`;
     }
-    // 打っている間は表と左の数字だけ書き換える（入力欄を作り直すとフォーカスが外れる）。
+    // 打っている間は表とヘッダーの数字だけ書き換える（入力欄を作り直すとフォーカスが外れる）。
     function refresh() {
         if (!rootEl) return;
-        const out = rootEl.querySelector('#ps-out'), sum = rootEl.querySelector('#ps-sum'), mm = rootEl.querySelector('#ps-mmss');
+        const out = rootEl.querySelector('#ps-out'), mm = rootEl.querySelector('#ps-mmss');
         if (out) out.innerHTML = outHTML();
-        if (sum) sum.innerHTML = sumHTML();
+        headline();
         if (mm) mm.textContent = mmssText();
         if (window.lucide) lucide.createIcons();
     }

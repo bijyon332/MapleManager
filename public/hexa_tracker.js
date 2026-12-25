@@ -903,7 +903,10 @@ const hexaTracker = {
     },
 
     buildPageBody() {
-        return this.page === 'tracker' ? this.buildTrackerGrid() : this.buildRanking();
+        this.headItems = [];
+        const body = this.page === 'tracker' ? this.buildTrackerGrid() : this.buildRanking();
+        mmUI.headline('hexa', this.headItems); // ヘッダーの右の数字は、中身を作るときに headItems へ入れる
+        return body;
     },
 
     // ========== Ranking: fragments needed to reach a given share of max FD ==========
@@ -1033,18 +1036,14 @@ const hexaTracker = {
         });
 
         const top = rows[0], bottom = rows[rows.length - 1];
+        this.headItems = [
+            { label: '最高', value: `${top.share.toFixed(1)}%`, sub: top.name },
+            { label: '最低', value: `${bottom.share.toFixed(1)}%`, sub: bottom.name },
+        ];
         return `<div class="mm-face">
             <section class="mm-sec">
-                <div class="flex flex-wrap items-center gap-2">${this.buildRankModeSwitch()}<div class="mm-seg">${steps}</div></div>
-                <p class="mm-note">ソルエルダフラグメントを <b class="text-violet-300">${frag.toLocaleString()}</b> 個使ったときの、全取得時の最終ダメージに対する到達率が高い順です。</p>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-base-content/60">
-                    <span class="badge badge-sm badge-ghost">${rows.length}職</span>
-                    <span>最高 <span class="text-white font-bold">${this.escHtml(top.name)}</span>
-                        <span class="text-violet-300 tabular-nums font-bold">${top.share.toFixed(1)}%</span></span>
-                    <span>最低 <span class="text-white font-bold">${this.escHtml(bottom.name)}</span>
-                        <span class="text-violet-300 tabular-nums font-bold">${bottom.share.toFixed(1)}%</span></span>
-                    <span class="text-base-content/40">差 ${(top.share - bottom.share).toFixed(1)}ポイント</span>
-                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">${this.buildRankModeSwitch()}<div class="mm-seg">${steps}</div>
+                    <p class="mm-note">ソルエルダフラグメントを <b class="text-violet-300">${frag.toLocaleString()}</b> 個使ったときの、全取得時の最終ダメージに対する到達率が高い順</p></div>
             </section>
             <div class="overflow-x-auto border-t border-base-content/10">
                 <table class="table table-sm [&_td]:py-0.5">
@@ -1095,22 +1094,16 @@ const hexaTracker = {
         });
 
         const fastest = rows[0], slowest = rows[rows.length - 1];
+        this.headItems = [
+            { label: '最少', value: `${Math.round(fastest.frag).toLocaleString()}欠片`, sub: fastest.name },
+            { label: '最多', value: `${Math.round(slowest.frag).toLocaleString()}欠片`, sub: slowest.name },
+        ];
         return `<div class="mm-face">
             <section class="mm-sec">
-                <div class="flex flex-wrap items-center gap-2">${this.buildRankModeSwitch()}<div class="mm-seg">${steps}</div></div>
-                <p class="mm-note">
-                            ${isBreak
-                                ? 'コスパの分岐点（1レベルの効率が全体平均まで落ちる地点）に必要なソルエルダフラグメントが少ない順です。'
-                                : `全取得時の最終ダメージの${this.rankStep}%に到達するまでに必要なソルエルダフラグメントが少ない順です。`}
-                        </p>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-base-content/60">
-                    <span class="badge badge-sm badge-ghost">${rows.length}職</span>
-                    <span>最少 <span class="text-white font-bold">${this.escHtml(fastest.name)}</span>
-                        <span class="text-violet-300 tabular-nums font-bold">${Math.round(fastest.frag).toLocaleString()}</span> 欠片</span>
-                    <span>最多 <span class="text-white font-bold">${this.escHtml(slowest.name)}</span>
-                        <span class="text-violet-300 tabular-nums font-bold">${Math.round(slowest.frag).toLocaleString()}</span> 欠片</span>
-                    <span class="text-base-content/40">差 ${Math.round(slowest.frag - fastest.frag).toLocaleString()} 欠片（${(slowest.frag / Math.max(1, fastest.frag)).toFixed(1)}倍）</span>
-                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">${this.buildRankModeSwitch()}<div class="mm-seg">${steps}</div>
+                    <p class="mm-note">${isBreak
+                        ? 'コスパの分岐点（1レベルの効率が全体平均まで落ちる地点）に必要なソルエルダフラグメントが少ない順'
+                        : `全取得時の最終ダメージの${this.rankStep}%に届くまでに必要なソルエルダフラグメントが少ない順`}</p></div>
             </section>
             <div class="overflow-x-auto border-t border-base-content/10">
                 <table class="table table-sm [&_td]:py-0.5">
@@ -1132,7 +1125,7 @@ const hexaTracker = {
     // 高さの半分が見出しになるため）。入力した職業だけ面から浮かせ、未入力は地に沈めて線だけにする。
     buildTrackerGrid() {
         if (!window.CLASS_DATA) return '';
-        let html = '';
+        let html = '', total = 0, filled = 0;
         for (const [groupId, classes] of Object.entries(CLASS_DATA)) {
             const hexaClasses = classes.filter(c => this.getClassSkills(c.id));
             if (!hexaClasses.length) continue;
@@ -1141,6 +1134,8 @@ const hexaTracker = {
             const cards = hexaClasses.map(cls => {
                 const p = this.getProgress(cls.id, cls.id);
                 const started = p.fragSpent > 0;
+                total++;
+                if (started) filled++;
                 return `<button onclick="hexaTracker.openForClass('${cls.id}')" class="hx-card ${started ? 'is-on' : ''}">
                     <img src="${cls.path}" loading="lazy" alt="">
                     <span class="hx-card-b">
@@ -1158,6 +1153,7 @@ const hexaTracker = {
                 <div class="hx-cards">${cards}</div>
             </section>`;
         }
+        this.headItems = [{ label: '入力済み', value: `${filled} / ${total}職` }];
         // 見出しと説明文は置かない（上部のタブが「Tracker」、職業のカードは押せる見た目）。
         return `<div class="mm-face">${html}</div>`;
     },

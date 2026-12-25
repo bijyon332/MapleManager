@@ -160,11 +160,10 @@ const gmsUpdates = {
                 <i data-lucide="chevron-right" class="w-5 h-5 text-base-content/40 shrink-0"></i>
             </button></li>`).join('');
         this.root.innerHTML = `
-            <div class="max-w-4xl">
-                <h2 class="text-lg font-bold text-white mb-1">Journal <span class="${this.region === 'COLUMN' ? 'text-cat-gold' : 'text-primary'}">${this.tabLabel(this.region)}</span></h2>
-                <p class="text-xs text-base-content/60 mb-4">${this.listIntro(this.region)}</p>
+            <div class="mm-face overflow-hidden">
                 ${list.length ? `<ul class="news-list">${rows}</ul>`
-                    : `<div class="news-list text-center py-12 text-sm text-base-content/50">まだありません。</div>`}
+                    : '<p class="mm-empty">まだありません</p>'}
+                <p class="mm-note px-4 py-2">${this.listIntro(this.region)}</p>
             </div>`;
         if (window.lucide) lucide.createIcons();
         this.scrollTop();

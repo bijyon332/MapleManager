@@ -860,6 +860,7 @@ const app = {
         const entry = this.APPS[appName];
         if (!entry) return;
         this.currentApp = appName;
+        mmUI.showHeadline(appName);
         this.trackOpen(appName);
 
         // サイドバーから切り替えたときは履歴に積む（ブラウザの戻るで前のアプリへ）。
@@ -1220,7 +1221,7 @@ const app = {
                 }).join('') + (rest.length ? `<div class="mx-boss mx-boss-more" title="${rest.map(b => `${b.difficulty} ${b.name}`).join('\n')}"><div class="mx-boss-ic">+${rest.length}<span class="mx-boss-df">more</span></div></div>` : '');
             };
             // 消し込み済みは週・月とも「COMPLETE」（枠で囲み、中を沈める。週は紫、月は黄）
-            const completeMark = `<div class="mx-complete"><i data-lucide="check-circle-2"></i><span>COMPLETE</span></div>`;
+            const completeMark = (scope) => `<div class="mx-complete ${this._justDone === `${char.id}:${scope}` ? 'is-new' : ''}"><i data-lucide="check-circle-2"></i><span>COMPLETE</span></div>`;
             const art = char.classImage ? this.jobArtFor(char) : null;
 
             return `
@@ -1243,10 +1244,10 @@ const app = {
                     ${mB.length ? `
                     <div class="mx-mo ${isMonthlyDone ? 'is-done' : ''}" onclick="app.toggleCharDone('${char.id}','monthly')" title="${isMonthlyDone ? 'クリックで消し込みを解除' : 'クリックで月ボスを消し込む'}">
                         <div class="mx-grid mx-grid-mo">${tiles(mB, 2)}</div>
-                        ${isMonthlyDone ? completeMark : ''}
+                        ${isMonthlyDone ? completeMark('monthly') : ''}
                     </div>` : `<div class="mx-mo mx-mo-none"><div class="mx-grid mx-grid-mo"><span>月ボスなし</span></div></div>`}
                     <div class="mx-wk ${isWeeklyDone ? 'is-done' : ''}" ${wkSorted.length ? `onclick="app.toggleCharDone('${char.id}','weekly')" title="${isWeeklyDone ? 'クリックで消し込みを解除' : 'クリックで週ボスをまとめて消し込む'}"` : ''}>
-                        <div class="mx-grid">${tiles(wkSorted, 14)}</div>${wkSorted.length ? (isWeeklyDone ? completeMark : '') : '<div class="mx-none mx-none-wk">週ボスなし</div>'}
+                        <div class="mx-grid">${tiles(wkSorted, 14)}</div>${wkSorted.length ? (isWeeklyDone ? completeMark('weekly') : '') : '<div class="mx-none mx-none-wk">週ボスなし</div>'}
                     </div>
                 </div>
                 <!-- カード下の帯は横幅いっぱい。HEXA は立ち絵の列と同じ幅、残りの3つで右の幅を3等分 -->
@@ -1299,7 +1300,9 @@ const app = {
         if (!c.progress) c.progress = { daily: [], weekly: [], boss: [] };
         const key = scope === 'monthly' ? 'charMonthlyDone' : 'charDone';
         c.progress[key] = !c.progress[key];
+        this._justDone = c.progress[key] ? `${cid}:${scope}` : '';   // 今押した所だけ、ふわっと出す
         this.saveData(); this.renderDashboard();
+        this._justDone = '';
     },
 
     renderCharacters() {

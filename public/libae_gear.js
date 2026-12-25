@@ -107,7 +107,7 @@ const libaeGear = (() => {
     let tab = 'gear';
     let rootEl = null;
     let dustCalc = { colored: 0, prismatic: 0 };
-    let resetAsk = false;
+    let resetAsk = false, dataOpen = false;
     const openFolds = new Set();   // 開いている折りたたみ（描き直しても開いたままにする）
 
     /* ---------- 目標ラインと所有ピース（2026-11-13 公開版で追加） ---------- */
@@ -239,7 +239,8 @@ const libaeGear = (() => {
         const bg = done ? 'var(--color-success)' : color === 'prismatic' ? 'linear-gradient(90deg,var(--mm-cat-pink),var(--mm-cat-purple))' : color ? colorHex(color) : 'var(--color-primary)';
         return `<div class="lg-gauge ${tall ? 'lg-gauge-tall' : ''}" role="img" aria-label="${esc(label)} 使用済み ${spent} / 必要総数 ${total}（${Math.round(p)}%）"><div style="width:${p}%;background:${bg}"></div></div>`;
     }
-    const h3 = (icon, text, right = '') => `<h3 class="lg-h"><i data-lucide="${icon}"></i>${text}${right ? `<span class="ml-auto">${right}</span>` : ''}</h3>`;
+    const head = (title, sub = '', right = '') => `<div class="mm-sec-h"><h3>${title}</h3>${sub ? `<span>${sub}</span>` : ''}${right ? `<div class="mm-sec-r">${right}</div>` : ''}</div>`;
+    const sec = (inner, cls = '') => `<section class="mm-sec ${cls}">${inner}</section>`;
 
     /* ---------- 集計 ---------- */
     function aggregate() {
@@ -542,14 +543,10 @@ const libaeGear = (() => {
     function sideHTML() {
         const agg = aggregate();
         const allAt = (lv) => agg.equippedJewels > 0 && GRID_ORDER.every((slot) => { const it = gear[slot]; return !it || it.sockets.every((s) => s.jewelLevel === 0 || s.jewelLevel === lv); });
-        let h = `<div class="grid grid-cols-2 gap-1.5">
-                <div class="lg-stat"><span>装備</span><b>${agg.gearCount}<small> / 6</small></b></div>
-                <div class="lg-stat"><span>スキルライン</span><b>${agg.lines}<small> / ${MAX_LINES}</small></b></div>
-            </div>`;
-        h += `<section class="mt-4">${h3('layers', 'スキルスタック状況', '<span class="lg-legend-key"><i class="bg-primary"></i>装備<i class="lg-bj"></i>ジュエル</span>')}`;
+        let h = `<section class="mm-sec">${head('スキルスタック', '', '<span class="lg-legend-key"><i class="bg-primary"></i>装備<i class="lg-bj"></i>ジュエル</span>')}`;
         if (!agg.names.length) h += '<p class="lg-empty">スキルライン未登録</p>';
         else {
-            h += '<ul class="flex flex-col gap-1">';
+            h += '<ul class="lg-rows">';
             agg.names.forEach((name) => {
                 const e = agg.equip[name] || 0, j = agg.jewel[name] || 0, total = e + j;
                 const wE = Math.min(100, (Math.min(e, EQUIP_CAP) / MASTER_LEVEL) * 100), wJ = Math.min(100, (j / MASTER_LEVEL) * 100);
@@ -563,17 +560,16 @@ const libaeGear = (() => {
             });
             h += '</ul>';
         }
-        h += `</section>${targetHTML(gearKeyTotals(agg))}<section class="mt-4">${h3('gem', 'ジュエルによるステータス増加')}`;
+        h += `</section>${targetHTML(gearKeyTotals(agg))}<section class="mm-sec">${head('ジュエルのステータス')}`;
         if (!agg.stats.length) h += '<p class="lg-empty">ステータス能力を持つジュエルがありません</p>';
         else h += `<ul class="lg-statlist">${agg.stats.map((x) => `<li><span>${esc(x.ability)}</span><b class="font-mono text-white">+${fmt(x.total)}</b></li>`).join('')}</ul>`;
-        h += `</section><section class="mt-4">${h3('arrow-up-narrow-wide', 'ジュエルを一括でレベル変更', `<span class="text-[11px] text-base-content/50 font-normal">${agg.equippedJewels}個</span>`)}
+        h += `</section><section class="mm-sec">${head('ジュエルの Lv をまとめて変える', `${agg.equippedJewels}個`)}
             <div class="mm-seg is-fill" role="group" aria-label="一括変更先のレベル">`;
         for (let lv = 1; lv <= settings.maxLevel; lv++) {
             const on = allAt(lv);
             h += `<button type="button" data-act="bulk" data-level="${lv}" ${agg.equippedJewels === 0 ? 'disabled' : ''} class="font-mono" aria-pressed="${on}" title="装着中のジュエルを全部 Lv.${lv} にする（空きソケットはそのまま）">Lv.${lv}</button>`;
         }
         h += '</div>';
-        if (agg.equippedJewels === 0) h += '<p class="lg-empty mt-1">装着中のジュエルがありません</p>';
         h += '</section>';
         return h;
     }
@@ -583,15 +579,12 @@ const libaeGear = (() => {
         const t = targetRows(kt), isDef = isDefaultTarget(skillTarget.lines);
         const right = isDef ? '<span class="badge badge-ghost badge-xs font-normal">初期値（最適配分）</span>'
             : '<span class="badge badge-ghost badge-xs font-normal">カスタム</span><button type="button" class="btn btn-ghost btn-xs h-5 min-h-0 px-1.5 font-normal" data-act="t-reset" title="isophi の 3L Set Solver の最適配分（合計18）に戻します">初期値に戻す</button>';
-        let h = `<section class="mt-4">${h3('target', '目標ライン', `<span class="flex items-center gap-1">${right}</span>`)}`;
+        let h = `<section class="mm-sec">${head('目標ライン', '', right)}`;
         const done = t.total > 0 && t.missing === 0;
-        h += `${extra}<div class="lg-inset py-2"><div class="flex items-end justify-between gap-2">
-                <div class="font-mono"><span class="text-[22px] font-black leading-none ${done ? 'text-success' : 'text-white'}">${t.eff}</span><span class="text-base-content/50 font-bold text-[13px]"> / ${t.total} ライン</span></div>
-                ${done ? '<span class="badge badge-success badge-soft badge-sm font-bold">目標達成</span>' : `<div class="font-mono text-[13px] font-bold text-white">あと <span class="text-[20px] font-black">${t.missing}</span> ライン</div>`}
-            </div><div class="mt-1.5">${gaugeHTML(t.eff, t.total, null, '目標ライン', false)}</div></div>`;
-        if (!t.rows.length) h += '<p class="lg-empty mt-1">目標がありません。下で追加するか、初期値に戻してください。</p>';
+        h += `${extra}<div class="lg-goal"><b class="${done ? 'text-success' : ''}">${t.eff}<small> / ${t.total}</small></b>${gaugeHTML(t.eff, t.total, null, '目標ライン', false)}${done ? '<span class="badge badge-success badge-soft badge-sm font-bold">目標達成</span>' : ''}</div>`;
+        if (!t.rows.length) h += '<p class="lg-empty">目標がありません。下で追加するか、初期値に戻してください。</p>';
         else {
-            h += '<ul class="flex flex-col gap-1 mt-1.5">';
+            h += '<ul class="lg-rows">';
             t.rows.forEach((r) => {
                 const ok = r.missing === 0, nm = targetDisplayName(r.name);
                 h += `<li class="lg-trow ${ok ? 'lg-trow-done' : ''}">
@@ -609,12 +602,12 @@ const libaeGear = (() => {
         const cdBossIn = cdBossEither && (has.has(CD_NAME) || has.has(BOSS_NAME));
         const addable = SKILLS.filter((s) => !has.has(s.name) && !(cdBossIn && (s.name === CD_NAME || s.name === BOSS_NAME)));
         if (addable.length || !has.has(ATTACK_TOTAL_NAME)) {
-            h += `<div class="join w-full mt-1.5"><select class="select select-xs join-item flex-1 min-w-0" data-target-add aria-label="目標に追加するスキル"><option value="">目標にスキルを追加</option>
+            h += `<div class="join w-full"><select class="select select-xs join-item flex-1 min-w-0" data-target-add aria-label="目標に追加するスキル"><option value="">目標にスキルを追加</option>
                 ${SKILL_GROUPS.map((g) => { const gs = addable.filter((s) => s.group === g.id); return gs.length ? `<optgroup label="${esc(g.label)}">${gs.map((s) => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}
                 ${has.has(ATTACK_TOTAL_NAME) ? '' : `<option value="${esc(ATTACK_TOTAL_NAME)}">${esc(ATTACK_TOTAL_DISPLAY)}（ジョブ攻撃5種の合計）</option>`}
             </select><button type="button" class="btn btn-xs join-item" data-act="t-add">追加</button></div>`;
         }
-        h += `<label class="lg-own ${cdBossEither ? 'lg-own-on' : ''} mt-2" title="オンにすると Critical Damage Enhancement と Boss Damage Enhancement の目標を合わせて1行にし、どちらのラインでも埋まったと数えます（判定・セットソルバーとも）">
+        h += `<label class="lg-own ${cdBossEither ? 'lg-own-on' : ''}" title="オンにすると Critical Damage Enhancement と Boss Damage Enhancement の目標を合わせて1行にし、どちらのラインでも埋まったと数えます（判定・セットソルバーとも）">
             <input type="checkbox" class="checkbox checkbox-xs" data-act="t-cdboss" ${cdBossEither ? 'checked' : ''}>クリダメ・ボスダメはどちらでもよい</label>`;
         return h + '</section>';
     }
@@ -622,12 +615,12 @@ const libaeGear = (() => {
         curVerdicts = computeLineVerdicts();
         const legend = Object.values(VERDICT).map((v) => `<span class="lg-vkey ${v.cls}"><i></i>${v.label}</span>`).join('');
         return `<div class="lg-gear">
-            <div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
+            <div class="mm-face overflow-hidden">
                 <div class="lg-equip-head"><span>装備<span class="lg-equip-sub">Libae's Supercharged</span></span>
-                    <span class="flex items-center gap-3"><span class="flex items-center gap-2.5 font-normal" title="目標ラインに対するラインの判定。プリズマティックジュエルの分を先に数え、次に 帽子→マント→服（上）→服（下）→手袋→靴 の順に数えます。">${legend}</span><span class="badge badge-sm font-mono" id="lg-count">${filledCount()} / 6</span></span></div>
+                    <span class="flex items-center gap-3"><span class="flex items-center gap-2.5 font-normal" title="目標ラインに対するラインの判定。プリズマティックジュエルの分を先に数え、次に 帽子→マント→服（上）→服（下）→手袋→靴 の順に数えます。">${legend}</span></span></div>
                 <div class="lg-equip-grid">${GRID_ORDER.map(cellHTML).join('')}</div>
             </div>
-            <aside class="card card-sm bg-base-100 border border-base-content/10 p-3" id="lg-side">${sideHTML()}</aside>
+            <aside class="mm-face" id="lg-side">${sideHTML()}</aside>
         </div>`;
     }
     function refreshSide() {
@@ -684,8 +677,8 @@ const libaeGear = (() => {
         Object.values(verdicts).forEach((v) => { counts[v]++; });
         const dup = duplicatePieces(pieces), dupCount = Object.keys(dup).length;
         // 左: 部位ごとの所有ピース
-        let left = `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
-            <div class="lg-equip-head"><span>所有ピース</span><span class="badge badge-sm font-mono">${pieces.length} 件</span></div>
+        let left = `<div class="mm-face overflow-hidden">
+            <div class="lg-equip-head"><span>所有ピース</span></div>
             <div class="lg-equip-grid">`;
         GRID_ORDER.forEach((slot) => {
             const sp = pieces.filter((p) => p.slot === slot), sd = sp.filter((p) => dup[p.id]).length, so = sp.filter((p) => p.own).length;
@@ -700,13 +693,13 @@ const libaeGear = (() => {
         const totalT = lines.reduce((a, l) => a + l.target, 0);
         const card = (key, label, r, emptyMsg) => {
             // 見出しの色はピースの「自前で採用」「全部で採用」の札と同じ（自前のみ＝水色、全部＝緑）
-            const head = `<div class="flex items-center gap-2"><span class="text-[13px] font-black ${key === 'own' ? 'text-cat-sky' : 'text-success'}">${label}</span>
+            const top = `<div class="flex items-center gap-2"><span class="text-[13px] font-black ${key === 'own' ? 'text-cat-sky' : 'text-success'}">${label}</span>
                 ${r ? (r.exact ? '<span class="badge badge-success badge-soft badge-xs font-bold">目標に一致</span>' : '<span class="text-[11px] text-base-content/50">一番近い組み合わせ</span>') : ''}
                 ${r ? `<span class="ml-auto font-mono text-[12px] font-bold ${r.exact ? 'text-success' : 'text-white'}" title="目標ラインの埋まり">${r.matched}<span class="text-base-content/50 font-normal"> / ${totalT}</span></span>` : ''}</div>`;
-            if (!r) return `<div class="lg-inset mt-1.5">${head}<p class="lg-empty mt-1">${emptyMsg}</p></div>`;
+            if (!r) return `<div class="lg-sol">${top}<p class="lg-empty mt-1">${emptyMsg}</p></div>`;
             // ジョブ攻撃5種の揃い（組み合わせで最初に優先する条件）
             const atk = `<div class="flex items-center gap-[3px] mt-1 text-[10px]" title="ジョブ攻撃5種を各1ライン以上にするのを最優先に選んでいます（${r.atkCovered.length} / 5 種）"><span class="text-base-content/50 mr-[3px] whitespace-nowrap shrink-0">ジョブ攻撃</span>${ATTACK_SKILL_NAMES.map((nm) => `<span class="lg-atk ${r.atkCovered.includes(nm) ? 'lg-atk-on' : ''}">${esc(nm.split(' ')[0])}</span>`).join('')}</div>`;
-            return `<div class="lg-inset mt-1.5 ${r.exact ? 'lg-solved' : ''}">${head}${atk}
+            return `<div class="lg-sol">${top}${atk}
                 <ul class="flex flex-col mt-1">${r.picks.map((pk) => `<li class="lg-pick">
                     <span class="lg-pick-slot">${slotIcon(pk.slot, 14)}${esc(SLOT_LABEL[pk.slot])}</span>
                     ${pk.piece ? `<span class="flex flex-col min-w-0 text-[11.5px] font-bold text-white">${pk.piece.skillLines.map((n) => `<span class="truncate">${esc(n)}</span>`).join('')}</span>` : '<span class="text-[11.5px] text-base-content/35">ピースなし</span>'}
@@ -714,7 +707,7 @@ const libaeGear = (() => {
                 ${r.truncated ? '<p class="text-[11px] text-base-content/50 mt-1.5">組み合わせが多いため探索を途中で打ち切り、見つかった中で一番近いものを出しています。</p>' : ''}
             </div>`;
         };
-        let side = h3('puzzle', 'セットソルバー');
+        let side = `<section class="mm-sec">${head('セットソルバー')}`;
         if (!pieces.length) side += '<p class="lg-empty">所有ピースを登録すると、目標ラインに合う組み合わせがここに出ます。</p>';
         else if (!result) side += '<p class="lg-empty">目標ラインがないため、組み合わせを探せません。</p>';
         else {
@@ -722,10 +715,16 @@ const libaeGear = (() => {
             side += card('all', '全部', result, '');
             side += `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-base-content/60">${ownResult ? `<span class="inline-flex items-center gap-1">${ADOPT_BADGE.own}<b class="font-mono text-white">${inOwn.size}</b>件</span>` : ''}<span class="inline-flex items-center gap-1">${ADOPT_BADGE.all}<b class="font-mono text-white">${inAll.size}</b>件</span>${['candidate'].map((k) => `<span class="inline-flex items-center gap-1" title="${esc(PIECE_VERDICT[k].tip)}（自前のピースは自前のみの組み合わせでも判定し、良い方）">${pvBadge(k)}<b class="font-mono text-white">${counts[k]}</b>件</span>`).join('')}${dupCount ? `<span class="inline-flex items-center gap-1">${dupBadge(0)}<b class="font-mono text-white">${dupCount}</b>件</span>` : ''}</div>`;
         }
+        side += '</section>';
         const shown = patView === 'own' ? ownResult : result;
-        const toggle = pieces.length && result ? `<div class="mm-seg is-xs is-fill mb-1.5" role="group" aria-label="目標ラインに出す組み合わせ">${[['own', '自前のみ'], ['all', '全部']].map(([k, l]) => `<button type="button" data-act="pat" data-pat="${k}" aria-pressed="${patView === k}">${l}の組み合わせ</button>`).join('')}</div>` : '';
+        heads = [
+            ownResult && { label: '自前のみ', value: `${ownResult.matched} / ${totalT}`, title: '自前のピースだけの組み合わせで埋まる目標ライン' },
+            result && { label: '全部', value: `${result.matched} / ${totalT}`, title: 'すべてのピースの組み合わせで埋まる目標ライン' },
+            { label: '所有ピース', value: `${pieces.length}件` },
+        ].filter(Boolean);
+        const toggle = pieces.length && result ? `<div class="mm-seg is-xs is-fill" role="group" aria-label="目標ラインに出す組み合わせ">${[['own', '自前のみ'], ['all', '全部']].map(([k, l]) => `<button type="button" data-act="pat" data-pat="${k}" aria-pressed="${patView === k}">${l}の組み合わせ</button>`).join('')}</div>` : '';
         side += targetHTML(shown ? shown.counts : {}, toggle);
-        return `<div class="lg-gear">${left}<aside class="card card-sm bg-base-100 border border-base-content/10 p-3" id="lg-side">${side}</aside></div>`;
+        return `<div class="lg-gear">${left}<aside class="mm-face" id="lg-side">${side}</aside></div>`;
     }
 
     /* ---------- ジュエル強化 ---------- */
@@ -756,36 +755,26 @@ const libaeGear = (() => {
     }
     function jewelHTML() {
         const maxLevel = settings.maxLevel, sum = jewelSummary();
-        let h = '<div class="flex flex-col gap-3">';
+        heads = sum.equipped > 0 ? [
+            { label: '残り', value: `${sum.remaining}個`, color: sum.remaining ? '' : 'var(--mm-ok)', title: `Lv.${maxLevel} までに要る同色素材` },
+            { label: 'Dust で買うと', value: fmt(sum.remainingDust) },
+            { label: '消化', value: `${pct(sum.grandSpent, sum.grandTotal)}%` },
+        ] : [];
+        let h = '<div class="mm-face overflow-hidden">';
         // 全体の進捗
-        h += `<section class="card card-sm bg-base-100 border border-base-content/10 p-4">
-            ${h3('gem', `強化の進捗<span class="text-base-content/50 font-normal ml-1">Lv.${maxLevel}まで</span>`, sum.equipped > 0 ? `<span class="font-mono text-[11px] text-base-content/50 font-normal">全${sum.equipped}個 · 完了${sum.maxed}個 · 空き${sum.emptySockets}個</span>` : '')}`;
-        if (sum.equipped === 0) h += '<p class="lg-empty">装着中のジュエルがまだありません。装備管理タブのソケットにジュエルを入れると、ここに進捗が出ます。</p>';
+        h += `<section class="mm-sec">${head('強化の進捗', `Lv.${maxLevel} まで${sum.equipped > 0 ? `・全${sum.equipped}個・完了${sum.maxed}個・空き${sum.emptySockets}個` : ''}`)}`;
+        if (sum.equipped === 0) h += '<p class="lg-empty">Gear タブのソケットにジュエルを入れると、ここに進捗が出ます。</p>';
         else {
-            const done = sum.remaining === 0;
-            h += `<div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end mt-1">
-                <div>
-                    <div class="flex items-end justify-between gap-3">
-                        <div><div class="lg-k">使用済み / 必要総数</div><div class="font-mono"><span class="lg-big">${sum.grandSpent}</span><span class="text-base-content/50 font-bold text-[15px]"> / ${sum.grandTotal} 個</span></div></div>
-                        <div class="text-right"><div class="lg-k">残り</div><div class="font-mono lg-big ${done ? 'text-success' : 'text-white'}">${sum.remaining}<span class="text-[13px] font-bold"> 個</span></div></div>
-                    </div>
-                    <div class="mt-2">${gaugeHTML(sum.grandSpent, sum.grandTotal, null, '全体', true)}</div>
-                    <div class="flex justify-between mt-1 font-mono text-[11px] text-base-content/50"><span>${pct(sum.grandSpent, sum.grandTotal)}% 消化</span>${done ? doneBadge : `<span>残りを Dust で買うと <b class="text-[14px] text-white">${fmt(sum.remainingDust)}</b> Dust</span>`}</div>
-                </div>
-                <div class="lg-inset">
-                    <div class="lg-k">全てDustで賄う場合（Lv.1 → Lv.${maxLevel} の総量）</div>
-                    <div class="font-mono text-[16px] font-black mt-0.5 text-white">ジェム ${sum.grandTotal}個 <span class="text-base-content/40 font-normal">＝</span> <span class="text-white">${fmt(sum.fullDust)}</span> Dust</div>
-                    <div class="font-mono text-[11px] text-base-content/50 mt-0.5">カラー ${sum.coloredFull}個（${fmt(dustFor(sum.coloredFull, 'red'))} Dust）　プリズマ ${sum.prismaticFull}個（${fmt(dustFor(sum.prismaticFull, 'prismatic'))} Dust）</div>
-                </div>
-            </div>`;
+            h += `<div class="lg-goal"><b class="${sum.remaining === 0 ? 'text-success' : ''}">${sum.grandSpent}<small> / ${sum.grandTotal} 個</small></b>${gaugeHTML(sum.grandSpent, sum.grandTotal, null, '全体', true)}${sum.remaining === 0 ? doneBadge : ''}</div>
+                <p class="mm-note">全部 Dust で買うと <b class="font-mono text-white">${fmt(sum.fullDust)}</b> Dust（カラー ${sum.coloredFull}個 ${fmt(dustFor(sum.coloredFull, 'red'))}、プリズマティック ${sum.prismaticFull}個 ${fmt(dustFor(sum.prismaticFull, 'prismatic'))}）</p>`;
         }
         h += '</section>';
         // 色別
         if (sum.perColor.length) {
-            h += `<section>${h3('palette', '色別の残り<span class="text-base-content/50 font-normal ml-1">同色素材</span>')}<ul class="lg-colorgrid">`;
+            h += `<section><div class="lg-gridh">${head('色別の残り', '同色素材')}</div><ul class="lg-cells" style="--lg-min:190px">`;
             sum.perColor.forEach((c) => {
                 const done = c.remaining === 0;
-                h += `<li class="card card-sm bg-base-100 border border-base-content/10 p-3">
+                h += `<li>
                     <div class="flex items-center gap-1.5">${dot(c.color, 14)}<span class="font-black text-[13px] flex-1 min-w-0 truncate">${esc(c.label)}</span><span class="font-mono text-[11px] text-base-content/50">×${c.count}</span></div>
                     <div class="flex justify-between items-end mt-1.5"><div><div class="lg-k">残り</div><div class="font-mono text-[24px] font-black leading-none ${done ? 'text-success' : 'text-white'}">${c.remaining}<span class="text-[12px] font-bold"> 個</span></div></div>
                         ${done ? doneBadge : `<span class="font-mono text-[11px] text-base-content/50">${pct(c.spent, c.total)}%</span>`}</div>
@@ -806,9 +795,9 @@ const libaeGear = (() => {
             if (jewels.length) groups.push({ slot, jewels, remaining: jewels.reduce((a, j) => a + j.remaining, 0), remainingDust: jewels.reduce((a, j) => a + dustFor(j.remaining, j.socket.color), 0) });
         });
         if (groups.length) {
-            h += `<section>${h3('shirt', '装備ごと')}<ul class="lg-slotgrid">`;
+            h += `<section><div class="lg-gridh">${head('装備ごと')}</div><ul class="lg-cells" style="--lg-min:340px">`;
             groups.forEach((g) => {
-                h += `<li class="card card-sm bg-base-100 border border-base-content/10 px-3 py-2">
+                h += `<li>
                     <div class="flex justify-between items-center gap-2 pb-1"><span class="flex items-center gap-1.5 font-black text-[13px]">${slotIcon(g.slot, 16)}${esc(SLOT_LABEL[g.slot])}<span class="text-base-content/40 font-normal text-[11px]">${SLOT_EN[g.slot]}</span></span>
                         ${g.remaining === 0 ? doneBadge : `<span class="font-mono text-[12px] font-bold whitespace-nowrap">残り ${g.remaining}個 <span class="text-white">${fmt(g.remainingDust)}</span><span class="text-base-content/50 font-normal"> Dust</span></span>`}</div>`;
                 g.jewels.forEach((j) => {
@@ -824,84 +813,89 @@ const libaeGear = (() => {
             h += '</ul></section>';
         }
         // 設定・Dust 計算・表
-        const fold = (key, icon, title, body) => `<details data-fold="${key}" class="collapse collapse-arrow bg-base-100 border border-base-content/10 rounded" ${openFolds.has(key) ? 'open' : ''}>
-                <summary class="collapse-title text-[13px] font-bold min-h-0 py-2.5 flex items-center gap-2"><i data-lucide="${icon}" class="w-3.5 h-3.5 text-indigo-400"></i>${title}</summary>
-                <div class="collapse-content text-[12px]">${body}</div></details>`;
-        h += `<div class="grid gap-3 lg:grid-cols-3 items-start">
-            ${fold('settings', 'settings-2', 'ジュエル設定（コスト編集）', settingsHTML())}
-            ${fold('dust', 'calculator', 'Dust 交換計算', `<div class="grid grid-cols-2 gap-2">
+        const fold = (key, title, sub, body) => `<details data-fold="${key}" class="mm-sec mm-col" ${openFolds.has(key) ? 'open' : ''}>
+                <summary class="mm-sec-h"><i class="mm-caret"></i><h3>${title}</h3>${sub ? `<span>${sub}</span>` : ''}</summary>
+                <div class="text-[12px] pt-1">${body}</div></details>`;
+        h += `<div class="mm-cols lg-3col">
+            ${fold('settings', '強化コストの設定', '', settingsHTML())}
+            ${fold('dust', 'Dust 交換計算', '', `<div class="grid grid-cols-2 gap-2">
                     <label class="lg-field"><span>カラージュエル数</span><input type="number" min="0" max="99" value="${dustCalc.colored}" data-dust="colored" class="input input-xs w-full font-mono text-right"></label>
                     <label class="lg-field"><span>プリズマティック数</span><input type="number" min="0" max="99" value="${dustCalc.prismatic}" data-dust="prismatic" class="input input-xs w-full font-mono text-right"></label>
                 </div>
                 <p class="font-mono text-[16px] font-black mt-3">必要 Dust: <span class="text-white" id="lg-dust-total">${fmt(dustCalc.colored * DUST.colored + dustCalc.prismatic * DUST.prismatic)}</span></p>`)}
-            ${fold('tables', 'table-2', 'レベル別ステータスボーナス（クライアントデータ）', `${statBonusTableHTML()}<div class="lg-k mt-3 mb-1">強化コスト（その Lv に上げる素材数）</div>${costTableHTML()}`)}
+            ${fold('tables', 'レベル別ステータスボーナス', 'クライアントデータ', `${statBonusTableHTML()}<div class="lg-k mt-3 mb-1">強化コスト（その Lv に上げる素材数）</div>${costTableHTML()}`)}
         </div>`;
         return h + '</div>';
     }
 
     /* ---------- 資料 ---------- */
     function referenceHTML() {
-        const box = 'card card-sm bg-base-100 border border-base-content/10';
-        const ul = (items) => `<ul class="${box} list-disc pl-7 pr-4 py-3 text-[12px] leading-relaxed">${items.map((t) => `<li>${t}</li>`).join('')}</ul>`;
-        let h = '<div class="flex flex-col gap-5">';
-        h += `<section>${h3('book-open', 'スキル候補一覧<span class="text-base-content/50 font-normal ml-1">PTS プール</span>')}`;
+        const ul = (items) => `<ul class="list-disc pl-5 text-[12px] leading-relaxed">${items.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+        const cells = (min, list) => `<ul class="lg-cells" style="--lg-min:${min}px">${list.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+        const pair = (a, b) => `<div class="mm-cols"><section class="mm-sec mm-col">${a}</section><section class="mm-sec mm-col">${b}</section></div>`;
+        let h = '<div class="mm-face overflow-hidden">';
         SKILL_GROUPS.forEach((g) => {
-            h += `<div class="mt-2"><div class="text-[12px] font-black text-indigo-300 mb-1">${esc(g.label)}</div><ul class="lg-refgrid">`;
-            SKILLS.filter((s) => s.group === g.id).forEach((s) => {
-                h += `<li class="${box} px-3 py-2"><div class="text-[13px] font-bold text-white">[Hologram] ${esc(s.name)}${s.label !== s.name ? ` <span class="text-[11px] text-base-content/50 font-normal ml-1">${esc(s.label)}</span>` : ''}</div>
-                    <p class="text-[12px] mt-1">${esc(s.effect)}</p>${s.note ? `<p class="text-[11px] text-base-content/50 mt-1">※ ${esc(s.note)}</p>` : ''}</li>`;
-            });
-            h += '</ul></div>';
+            h += `<section><div class="lg-gridh">${head(esc(g.label), 'スキル候補（PTS プール）')}</div>${cells(320, SKILLS.filter((s) => s.group === g.id).map((s) => `<div class="text-[13px] font-bold text-white">[Hologram] ${esc(s.name)}${s.label !== s.name ? ` <span class="text-[11px] text-base-content/50 font-normal ml-1">${esc(s.label)}</span>` : ''}</div>
+                <p class="text-[12px] mt-1">${esc(s.effect)}</p>${s.note ? `<p class="mm-note mt-1">※ ${esc(s.note)}</p>` : ''}`))}</section>`;
         });
-        h += '</section>';
-        // 並びは単体版（仕様書 §9）と同じ: おすすめ配分 → ジュエル仕様 → 強化コスト・ボーナス表 → 装備セット・未確認事項 → 出典。
-        h += `<div class="grid gap-5 lg:grid-cols-2 items-start">
-            <section>${h3('thumbs-up', 'ガイド著者のおすすめ配分<span class="text-base-content/50 font-normal ml-1">意見</span>')}
-                <ul class="${box} px-4 py-2">${RECOMMENDED.map((r) => `<li class="flex justify-between py-0.5 text-[12px]"><span>${esc(r.skill)}</span><b class="font-mono text-white">×${r.count}</b></li>`).join('')}</ul></section>
-        </div>`;
-        h += `<section>${h3('gem', 'ジュエル仕様')}<ul class="lg-refgrid">`;
-        JEWELS.forEach((j) => {
-            h += `<li class="${box} px-3 py-2"><div class="flex items-center gap-2 text-[13px] font-bold text-white">${dot(j.color, 14)}${esc(j.name)}<span class="text-[11px] text-base-content/50 font-normal">${esc(j.archetype)}</span><span class="font-mono text-[11px] ml-auto text-white">${fmt(j.dustPrice)} Dust</span></div>
-                <p class="text-[12px] mt-1">${esc(j.statPool)}</p>${j.example ? `<p class="text-[11px] text-base-content/50 mt-1">${esc(j.example)}</p>` : ''}</li>`;
-        });
-        h += '</ul><p class="text-[11px] text-base-content/50 mt-2">強化は同色の素材のみ・成功率100%。上限は両カテゴリとも Lv.5。装着済みジュエルの取り外しは Dust 化のみ（そのまま回収不可）。</p></section>';
-        h += `<div class="grid gap-5 lg:grid-cols-2 items-start">
-            <section>${h3('table-2', 'ジュエル強化コスト<span class="text-base-content/50 font-normal ml-1">クライアントデータ</span>')}<div class="${box} overflow-x-auto">${costTableHTML()}</div></section>
-            <section>${h3('table-2', 'レベル別ステータスボーナス<span class="text-base-content/50 font-normal ml-1">クライアントデータ・能力1種あたり</span>')}<div class="${box} overflow-x-auto">${statBonusTableHTML()}</div></section>
-        </div>`;
-        h += `<div class="grid gap-5 lg:grid-cols-2 items-start">
-            <section>${h3('shirt', '装備セットについて')}${ul([
+        h += `<section><div class="lg-gridh">${head('ジュエル仕様', '強化は同色の素材だけ・成功率100%・上限 Lv.5。外すと Dust になり、そのままは回収できません')}</div>${cells(320, JEWELS.map((j) => `<div class="flex items-center gap-2 text-[13px] font-bold text-white">${dot(j.color, 14)}${esc(j.name)}<span class="text-[11px] text-base-content/50 font-normal">${esc(j.archetype)}</span><span class="font-mono text-[11px] ml-auto text-white">${fmt(j.dustPrice)} Dust</span></div>
+                <p class="text-[12px] mt-1">${esc(j.statPool)}</p>${j.example ? `<p class="mm-note mt-1">${esc(j.example)}</p>` : ''}`))}</section>`;
+        h += pair(`${head('ジュエル強化コスト', 'クライアントデータ')}<div class="overflow-x-auto">${costTableHTML()}</div>`,
+            `${head('レベル別ステータスボーナス', 'クライアントデータ・能力1種あたり')}<div class="overflow-x-auto">${statBonusTableHTML()}</div>`);
+        h += pair(`${head('ガイド著者のおすすめ配分', '意見')}<ul class="lg-rows">${RECOMMENDED.map((r) => `<li class="flex justify-between text-[12px]"><span>${esc(r.skill)}</span><b class="font-mono text-white">×${r.count}</b></li>`).join('')}</ul>`,
+            `${head('装備セットについて')}${ul([
                 '名称は「Libae\'s Supercharged [部位]」。狩り場と Battlesim ダンジョンでドロップし、トレード不可。',
                 'スターフォース上限は 30。強化はすべて Quanah Crystal を使い、通常のキューブ／フレーム／スクロールは使えません。',
                 'Banhmi ガイドによれば全8部位で、ラインが付くのは6部位（武器・肩を除く）、最大18ライン。',
                 '装備スキルラインは1スキル合計 Lv.3 が上限で、ジュエル込みの Master Level は Lv.8。',
                 'ラインの移動は Orb システム（コスト未公表）。',
-            ])}</section>
-            <section>${h3('circle-help', '未確認事項')}${ul([
+            ])}`);
+        h += pair(`${head('未確認事項')}${ul([
                 'Pirate 強化攻撃の正式名（「Max Cannon R…」までしか写っていない）',
                 'White Hole / Black Hole と Dimensional Leap の効果・数値',
                 'ジョブ攻撃スキルのダメージ%と強化版の発動率',
                 '強化パッシブのファイナルダメージ閾値表（Lv.3 以降）',
                 '以上すべて PTS（10/29〜11/1）時点の情報で、11月11日の正式実装で変わる可能性あり',
-            ])}</section>
-        </div>`;
-        h += `<section>${h3('link', '出典')}<ul class="flex flex-col gap-1.5">${SOURCES.map((s) => `<li class="${box} px-3 py-2"><a href="${esc(s.url)}" target="_blank" rel="noreferrer" class="link link-hover text-indigo-300 text-[13px] font-bold">${esc(s.label)}</a><p class="text-[11px] text-base-content/50 mt-0.5">${esc(s.kind)}（2026-11-08 調査）</p></li>`).join('')}</ul></section>`;
+            ])}`,
+            `${head('出典', '2026-11-08 調査')}<ul class="lg-rows">${SOURCES.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noreferrer" class="link link-hover text-indigo-300 text-[12px] font-bold">${esc(s.label)}</a><span class="mm-note ml-2">${esc(s.kind)}</span></li>`).join('')}</ul>`);
         return h + '</div>';
     }
 
     /* ---------- データ（書き出し・読み込み・初期化） ---------- */
+    // ヘッダーの「データ」で開く小窓。描き直しても開いたままにする（dataOpen）
     function dataHTML() {
-        return `<section class="card card-sm bg-base-100 border border-base-content/10 px-3 py-2 mt-4">
-            <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[12px] font-bold flex items-center gap-1.5 mr-2" title="登録内容はこのブラウザに自動で保存されます。別の端末に移すときは JSON で書き出して読み込みます。"><i data-lucide="database" class="w-3.5 h-3.5 text-indigo-400"></i>データ<span class="text-base-content/45 font-normal">このブラウザに保存</span></span>
-                <button type="button" class="btn btn-xs" data-act="export-dl"><i data-lucide="download" class="w-3 h-3"></i>JSONをダウンロード</button>
-                <button type="button" class="btn btn-xs" data-act="export-copy"><i data-lucide="copy" class="w-3 h-3"></i>JSONをコピー</button>
-                <label class="btn btn-xs"><i data-lucide="upload" class="w-3 h-3"></i>JSONをインポート<input type="file" data-act="import" accept="application/json,.json" hidden></label>
-                <span class="ml-auto flex gap-1.5">${resetAsk
-                    ? '<button type="button" class="btn btn-xs btn-error" data-act="reset-yes">本当にすべて初期化する</button><button type="button" class="btn btn-xs btn-ghost" data-act="reset-no">キャンセル</button>'
-                    : '<button type="button" class="btn btn-xs btn-error btn-outline" data-act="reset" title="登録した装備・ジュエル設定・目標ライン・所有ピースをすべて初期状態に戻します（元に戻せません）"><i data-lucide="rotate-ccw" class="w-3 h-3"></i>設定内容をすべて初期化</button>'}</span>
+        if (!dataOpen) return '';
+        return `<div class="modal modal-open" role="dialog" aria-label="データ">
+            <div class="modal-box max-w-lg p-0">
+                <div class="mm-face border-0">
+                    ${sec(`${head('データ', 'このブラウザに自動で保存', '<button type="button" class="btn btn-ghost btn-xs btn-square" data-act="data-close" aria-label="閉じる"><i data-lucide="x" class="w-4 h-4"></i></button>')}
+                        <p class="mm-note">別の端末に移すときは、JSON で書き出して読み込みます。</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" class="btn btn-sm" data-act="export-dl"><i data-lucide="download" class="w-3.5 h-3.5"></i>JSON をダウンロード</button>
+                            <button type="button" class="btn btn-sm" data-act="export-copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー</button>
+                            <label class="btn btn-sm"><i data-lucide="upload" class="w-3.5 h-3.5"></i>読み込み<input type="file" data-act="import" accept="application/json,.json" hidden></label>
+                        </div>`)}
+                    ${sec(`${head('初期化')}
+                        <p class="mm-note">装備・ジュエルの設定・目標ライン・所有ピースを全部消します。元に戻せません。</p>
+                        <div class="flex gap-1.5">${resetAsk
+                            ? '<button type="button" class="btn btn-sm btn-error" data-act="reset-yes">全部消す</button><button type="button" class="btn btn-sm btn-ghost" data-act="reset-no">やめる</button>'
+                            : '<button type="button" class="btn btn-sm btn-error btn-outline" data-act="reset"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>初期化</button>'}</div>`)}
+                </div>
             </div>
-        </section>`;
+            <div class="modal-backdrop" data-act="data-close"></div>
+        </div>`;
+    }
+    const showData = (open) => { dataOpen = open; resetAsk = false; render(); };
+    // ヘッダーの右。heads は Gear・Pieces・Jewels が描くときに入れる（ほかのタブは空）
+    let heads = [];
+    const headActs = [{ label: 'データ', icon: 'database', title: '書き出し・読み込み・初期化', onClick: () => showData(true) }];
+    function gearHeads() {
+        const agg = aggregate(), t = targetRows(gearKeyTotals(agg));
+        return [
+            { label: '目標まで', value: t.missing ? `あと${t.missing}ライン` : '達成', color: t.missing ? '' : 'var(--mm-ok)' },
+            { label: '装備', value: `${agg.gearCount} / 6` },
+            { label: 'スキルライン', value: `${agg.lines} / ${MAX_LINES}` },
+        ];
     }
     const setMsg = (text, ok = true) => mmUI.toast(text, { kind: ok ? 'ok' : 'err' });
     const exportData = () => ({
@@ -978,6 +972,7 @@ const libaeGear = (() => {
     }
     function render() {
         if (!rootEl) return;
+        if (!['gear', 'pieces', 'jewel'].includes(tab)) { dataOpen = false; mmUI.headline('quanah', []); }
         // 6次進捗（quanah_hexa.js）は自前で描く。キャラの選択はヘッダー（#quanah-hexa-head）
         if (window.quanahHexa) quanahHexa.setActive(tab === 'hexa');
         if (tab === 'hexa' && window.quanahHexa) { syncNav(); quanahHexa.mount(rootEl); return; }
@@ -990,7 +985,8 @@ const libaeGear = (() => {
         else if (tab === 'battlesim') rootEl.innerHTML = `<div class="lg-root">${window.libaeBattlesim ? libaeBattlesim.html() : ''}</div>`;
         else {
             const body = tab === 'jewel' ? jewelHTML() : tab === 'reference' ? referenceHTML() : tab === 'pieces' ? piecesHTML() : gearHTML();
-            rootEl.innerHTML = `<div class="lg-root">${body}${dataHTML()}</div>`;
+            rootEl.innerHTML = `<div class="lg-root">${body}</div>${dataHTML()}`;
+            if (tab !== 'reference') mmUI.headline('quanah', tab === 'gear' ? gearHeads() : heads, headActs);
         }
         syncNav();
         icons();
@@ -1030,7 +1026,7 @@ const libaeGear = (() => {
                 const file = el.files && el.files[0]; if (!file) return;
                 const reader = new FileReader();
                 reader.onload = () => {
-                    try { const note = importData(JSON.parse(String(reader.result || ''))); render(); setMsg(`インポートしました${note ? `（${note}を含む）` : ''}`); }
+                    try { const note = importData(JSON.parse(String(reader.result || ''))); dataOpen = false; render(); setMsg(`インポートしました${note ? `（${note}を含む）` : ''}`); }
                     catch (e) { setMsg('インポートに失敗しました。JSONファイルを確認してください。', false); }
                 };
                 reader.readAsText(file);
@@ -1142,10 +1138,11 @@ const libaeGear = (() => {
                 setMsg('JSONをダウンロードしました');
             } else if (act === 'export-copy') {
                 copyText(JSON.stringify(exportData(), null, 2)).then(() => setMsg('JSONをコピーしました'));
+            } else if (act === 'data-close') { showData(false);
             } else if (act === 'reset') { resetAsk = true; render(); }
             else if (act === 'reset-no') { resetAsk = false; render(); }
             else if (act === 'reset-yes') {
-                resetAsk = false; gear = blankGear(); settings = presetSettings(); skillTarget = presetTarget(); cdBossEither = false; ownedPieces = []; nextPieceId = 1;
+                resetAsk = false; dataOpen = false; gear = blankGear(); settings = presetSettings(); skillTarget = presetTarget(); cdBossEither = false; ownedPieces = []; nextPieceId = 1;
                 saveGear(); saveSettings(); saveTarget(); savePieces(); render(); setMsg('初期化しました');
             }
         });

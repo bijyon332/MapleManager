@@ -283,6 +283,7 @@ const symbolPlanner = (() => {
         const body = cur.tab === 'events' ? eventsHTML() : cur.tab === 'timeline' ? timelineHTML() : progressHTML();
         if (cur.page) {
             host.innerHTML = body;
+            mmUI.headline('symbol', headItems(project(cur.id, entry(cur.id), cur.at), cur.at));
         } else {
             const char = charOf(cur.id.slice(5));
             const portrait = char ? ((char.image && String(char.image).startsWith('http')) ? char.image : (char.classImage || '')) : '';
@@ -301,6 +302,22 @@ const symbolPlanner = (() => {
         if (window.lucide) lucide.createIcons();
     }
 
+    // 一番知りたい「いつ全部最大になるか」と、フォース（今 → 指定日）。
+    // ページではヘッダーの右に出し、ヘッダーのないモーダルでは入力の行の右に出す
+    function headItems(p, at) {
+        const sum = (kind, pick) => p.rows.filter((r) => r.s.kind === kind).reduce((a, r) => a + force(kind, pick(r)), 0);
+        const forceItem = (label, kind, color) => {
+            const now = sum(kind, (r) => r.lv), then = sum(kind, (r) => r.lvAt);
+            return { label, value: then !== now ? `${now.toLocaleString()} → ${then.toLocaleString()}` : now.toLocaleString(), color, title: `今 → ${D.full(at)}` };
+        };
+        const last = p.allReach && p.lastMax, left = last ? D.diff(D.today(), last) : 0;
+        return [
+            { label: '全部最大', value: !p.allReach ? '—' : last ? D.full(last) : '3年以上先', sub: !last ? '' : left > 0 ? `あと${left}日` : '最大', color: last ? 'var(--mm-ok)' : '' },
+            forceItem('アーケインフォース', 'arc', GROUPS[0].color),
+            forceItem('オーセンティックフォース', 'aut', GROUPS[1].color),
+        ];
+    }
+
     /* ----- 進捗タブ ----- */
     function progressHTML() {
         const id = cur.id;
@@ -312,18 +329,7 @@ const symbolPlanner = (() => {
         const today = D.today();
         const at = cur.at;
 
-        // フォース（今 → 指定日）
-        const forceSum = (kind, pick) => p.rows.filter((r) => r.s.kind === kind).reduce((a, r) => a + force(kind, pick(r)), 0);
-        const arcNow = forceSum('arc', (r) => r.lv), arcAt = forceSum('arc', (r) => r.lvAt);
-        const autNow = forceSum('aut', (r) => r.lv), autAt = forceSum('aut', (r) => r.lvAt);
-        const forceBox = (label, now, then, color) => `
-            <div class="sp-stat">
-                <span class="sp-stat-l">${label}</span>
-                <span class="sp-stat-v"><b style="color:${color}">${now.toLocaleString()}</b>${then !== now ? `<i data-lucide="arrow-right" class="w-3.5 h-3.5 text-base-content/40"></i><b class="text-white">${then.toLocaleString()}</b>` : ''}</span>
-            </div>`;
-        const lastMax = p.lastMax;
-        const reachN = p.allReach;
-
+        const stat = (h) => `<div class="sp-stat"><span class="sp-stat-l">${h.label}</span><span class="sp-stat-v"><b class="whitespace-nowrap" style="color:${h.color || 'var(--mm-tx-strong)'}">${h.value}</b>${h.sub ? `<span class="text-xs text-base-content/50">${h.sub}</span>` : ''}</span></div>`;
         const lvField = isChar
             ? `<span class="sp-stat-v"><b class="text-white">Lv ${p.charLv || '?'}</b></span>`
             : `<span class="sp-stat-v"><label class="input input-sm w-24 font-mono"><span class="text-base-content/40">Lv</span><input type="number" min="0" max="300" value="${int(e.charLv, 0, 300)}" onchange="symbolPlanner.setEntry('charLv', this.value)"></label></span>`;
@@ -331,8 +337,11 @@ const symbolPlanner = (() => {
         const dayDone = e.doneDay === e.asOf;
         const weekDone = e.doneWeek === D.week(e.asOf);
 
+        const heads = headItems(p, at);
+        const evNow = events.filter((ev) => D.ok(ev.start) && (ev.mode === 'once' ? ev.start >= e.asOf : (D.ok(ev.end) ? ev.end : ev.start) >= e.asOf));
+        const evLine = evNow.length ? `<div class="mm-note flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>イベント ${evNow.length}件を足しています（${evNow.map((ev) => esc(ev.memo || targetLabel(ev.target))).slice(0, 4).join('、')}${evNow.length > 4 ? ' ほか' : ''}）</div>` : '';
         const head = `
-        <div class="card card-sm bg-base-100 border border-base-content/10">
+        <section class="mm-sec">
             <div class="sp-head">
                 <div class="sp-stat">
                     <span class="sp-stat-l">${isChar ? esc(char ? char.name : '') : '仮入力のキャラ'}</span>
@@ -345,19 +354,14 @@ const symbolPlanner = (() => {
                         ${toggle('week', weekDone, '週課済み', 'この週の週課はもう済ませた（オンにすると、入力した週の週課の分を足しません）')}
                     </span>
                 </div>
-                <span class="flex-1"></span>
-                <div class="sp-stat">
-                    <span class="sp-stat-l">この日の時点</span>
+                <div class="sp-stat ml-auto">
+                    <span class="sp-stat-l">この日の時点の Lv を見る</span>
                     <span class="sp-stat-v"><input type="date" class="input input-sm w-36 font-mono" value="${esc(at)}" onchange="symbolPlanner.setAt(this.value)"></span>
                 </div>
-                ${forceBox('アーケインフォース', arcNow, arcAt, GROUPS[0].color)}
-                ${forceBox('オーセンティックフォース', autNow, autAt, GROUPS[1].color)}
-                <div class="sp-stat">
-                    <span class="sp-stat-l">全部最大</span>
-                    <span class="sp-stat-v">${!reachN ? '<span class="text-base-content/40">—</span>' : lastMax ? `<b class="text-emerald-400 font-mono">${D.full(lastMax)}</b><span class="text-xs text-base-content/50">${D.diff(today, lastMax) > 0 ? `あと${D.diff(today, lastMax)}日` : '最大'}</span>` : '<span class="text-base-content/50 text-xs">3年以内には届かない</span>'}</span>
-                </div>
+                ${cur.page ? '' : heads.map(stat).join('')}
             </div>
-        </div>`;
+            ${evLine}
+        </section>`;
 
         const groupHTML = (g) => {
             const rs = p.rows.filter((r) => r.s.group === g.id);
@@ -392,28 +396,23 @@ const symbolPlanner = (() => {
             const capF = rs.reduce((a, r) => a + force(r.s.kind, r.s.max), 0);
             const mesoSum = rs.reduce((a, r) => a + (r.lv >= r.s.max ? 0 : mesoLeft(r.s, r.lv)), 0);
             return `
-            <div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
-                <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                    <span class="w-1 h-4 rounded-sm" style="background:${g.color}"></span>
-                    <span class="text-sm font-bold text-white">${g.label}</span>
-                    <span class="text-[11px] font-mono text-base-content/50">フォース <b style="color:${g.color}">${arcF}</b> / ${capF}</span>
-                    <span class="flex-1"></span>
-                    ${mesoSum ? `<span class="text-[11px] text-base-content/50">残りのメル <b class="font-mono text-meso">${fmtMeso(mesoSum)}</b></span>` : ''}
+            <section class="sp-group">
+                <div class="mm-sec-h">
+                    <h3>${g.label}</h3>
+                    <span>フォース <b class="font-mono" style="color:${g.color}">${arcF}</b> / ${capF}</span>
+                    ${mesoSum ? `<span class="ml-auto">残りのメル <b class="font-mono text-meso">${fmtMeso(mesoSum)}</b></span>` : ''}
                 </div>
                 <div class="overflow-x-auto">
                     <table class="table table-sm sp-table">
-                        <colgroup><col style="width:166px"><col style="width:80px"><col style="width:132px"><col style="width:124px"><col style="width:124px"><col style="width:120px"><col style="width:80px"><col style="width:176px"><col></colgroup>
+                        <colgroup><col style="width:166px"><col style="width:80px"><col style="width:132px"><col style="width:124px"><col style="width:124px"><col><col style="width:80px"><col style="width:200px"><col style="width:120px"></colgroup>
                         <thead><tr><th>シンボル</th><th>Lv</th><th>経験値</th><th>デイリー</th><th>${hasWeekly ? '週課' : ''}</th><th>進み具合</th><th class="text-right">${D.short(at)}の Lv</th><th>最大になる日</th><th class="text-right">残り・メル</th></tr></thead>
                         <tbody>${rs.map(rowHTML).join('')}</tbody>
                     </table>
                 </div>
-            </div>`;
+            </section>`;
         };
 
-        const evNow = events.filter((ev) => D.ok(ev.start) && (ev.mode === 'once' ? ev.start >= e.asOf : (D.ok(ev.end) ? ev.end : ev.start) >= e.asOf));
-        const evLine = evNow.length ? `<div class="text-[11px] text-base-content/55 flex items-center gap-1.5 px-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>イベント ${evNow.length}件を足しています（${evNow.map((ev) => esc(ev.memo || targetLabel(ev.target))).slice(0, 4).join('、')}${evNow.length > 4 ? ' ほか' : ''}）</div>` : '';
-
-        return `<div class="space-y-3 max-w-[1400px]">${head}${evLine}${GROUPS.map(groupHTML).join('')}</div>`;
+        return `<div class="mm-face">${head}${GROUPS.map(groupHTML).join('')}</div>`;
     }
 
     /* ----- 早見表タブ ----- */
@@ -453,28 +452,26 @@ const symbolPlanner = (() => {
                 <td class="font-mono whitespace-nowrap"><b class="text-white">${D.short(day.d)}</b> <span class="text-[11px] ${wk === 0 ? 'text-red-400' : wk === 1 ? 'text-cyan-400' : 'text-base-content/45'}">${DOW[wk]}</span></td>
                 <td class="font-mono text-right text-[11px] text-base-content/45 whitespace-nowrap">${n > 0 ? `${n}日後` : n === 0 ? '今日' : ''}</td>
                 <td><div class="flex flex-wrap gap-1.5">${chips}</div></td>
-                <td class="font-mono text-right whitespace-nowrap">${dArc ? `<span class="text-[11px] text-base-content/45 mr-1">+${dArc}</span>` : ''}<b style="color:${dArc ? GROUPS[0].color : '#64748b'}">${arc.toLocaleString()}</b></td>
-                <td class="font-mono text-right whitespace-nowrap">${dAut ? `<span class="text-[11px] text-base-content/45 mr-1">+${dAut}</span>` : ''}<b style="color:${dAut ? GROUPS[1].color : '#64748b'}">${aut.toLocaleString()}</b></td>
+                <td class="font-mono text-right whitespace-nowrap">${dArc ? `<span class="text-[11px] text-base-content/45 mr-1">+${dArc}</span>` : ''}<b style="color:${dArc ? GROUPS[0].color : 'var(--mm-tx-faint)'}">${arc.toLocaleString()}</b></td>
+                <td class="font-mono text-right whitespace-nowrap">${dAut ? `<span class="text-[11px] text-base-content/45 mr-1">+${dAut}</span>` : ''}<b style="color:${dAut ? GROUPS[1].color : 'var(--mm-tx-faint)'}">${aut.toLocaleString()}</b></td>
                 <td class="font-mono text-right whitespace-nowrap text-base-content/70">${lvSum}</td>
             </tr>`;
         }).join('');
-        const head = `<div class="flex flex-wrap items-center gap-x-5 gap-y-1 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                <i data-lucide="calendar-days" class="w-4 h-4 text-indigo-400"></i>
-                <span class="text-sm font-bold text-white">Lv が上がる日</span>
-                <span class="text-[11px] text-base-content/50">${D.full(e.asOf)} の入力から${e.estFrom ? '（前回の入力から推定）' : ''}</span>
-                <span class="flex-1"></span>
-                <span class="text-[11px] text-base-content/50">今 アーケインフォース <b class="font-mono" style="color:${GROUPS[0].color}">${startArc}</b>・オーセンティックフォース <b class="font-mono" style="color:${GROUPS[1].color}">${startAut}</b>・シンボル Lv 合計 <b class="font-mono text-white">${startLv}</b></span>
-            </div>`;
-        return `<div class="space-y-3 max-w-[1400px]">
-            <div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
-                ${head}
+        const now = [['アーケインフォース', startArc, GROUPS[0].color], ['オーセンティックフォース', startAut, GROUPS[1].color], ['シンボル Lv 合計', startLv, 'var(--mm-tx-strong)']];
+        return `<div class="mm-face">
+            <section class="sp-group">
+                <div class="mm-sec-h">
+                    <h3>Lv が上がる日</h3>
+                    <span>${D.full(e.asOf)} の入力から${e.estFrom ? '（前回の入力から推定）' : ''}</span>
+                    <span class="ml-auto">今 ${now.map(([label, v, color]) => `${label} <b class="font-mono" style="color:${color}">${v.toLocaleString()}</b>`).join('・')}</span>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="table table-sm sp-tl">
                         <thead><tr><th class="w-24">日付</th><th class="w-16"></th><th>上がるシンボル</th><th class="w-40 text-right">アーケインフォース</th><th class="w-44 text-right">オーセンティックフォース</th><th class="w-28 text-right">シンボル Lv 合計</th></tr></thead>
                         <tbody>${rows || `<tr><td colspan="6" class="text-center text-base-content/40 py-6">${p.allReach ? 'これから上がるシンボルはありません' : '「Progress」でシンボルの Lv を入れてください'}</td></tr>`}</tbody>
                     </table>
                 </div>
-            </div>
+            </section>
         </div>`;
     }
 
@@ -690,19 +687,18 @@ const symbolPlanner = (() => {
             </tr>`;
         };
         return `
-        <div class="space-y-3 max-w-[1400px]">
-            <div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
-                <div class="flex items-center gap-2 px-3 py-2 bg-base-200 border-b border-base-content/10">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
-                    <span class="text-sm font-bold text-white">イベント</span>
-                    <span class="text-[11px] text-base-content/50 flex-1">${lo === hi ? '' : `${D.short(lo)} 〜 ${D.short(hi)}`}</span>
+        <div class="mm-face">
+            <section class="sp-group">
+                <div class="mm-sec-h items-center">
+                    <h3>イベント</h3>
+                    <span class="flex-1">${lo === hi ? '' : `${D.short(lo)} 〜 ${D.short(hi)}`}</span>
                     <span id="spe-msg" class="text-[11px] text-emerald-400">${esc(msg)}</span>
                     <button class="btn btn-xs gap-1" onclick="symbolPlanner.copyExport()" title="一覧を文字にしてコピーします。Discord などに貼って共有できます"><i data-lucide="copy" class="w-3 h-3"></i>共有用にコピー</button>
                     <button class="btn btn-xs btn-square" onclick="symbolPlanner.downloadExport()" title="JSON ファイルで保存"><i data-lucide="download" class="w-3 h-3"></i></button>
                     <button class="btn btn-xs gap-1" aria-expanded="${importOpen}" onclick="symbolPlanner.toggleImport()"><i data-lucide="clipboard-paste" class="w-3 h-3"></i>読み込み</button>
                 </div>
                 ${importOpen ? `
-                <div class="p-3 border-b border-base-content/10 bg-base-200/50 space-y-2">
+                <div class="px-4 pb-3 space-y-2">
                     <textarea id="spe-import-text" class="textarea textarea-sm w-full font-mono h-20" placeholder="共有されたイベントの文字（{&quot;app&quot;:&quot;${SHARE_APP}&quot;,…}）をここに貼る"></textarea>
                     <div class="flex items-center gap-2">
                         <button class="btn btn-sm btn-primary" onclick="symbolPlanner.doImport(false)">今の一覧に追加</button>
@@ -718,10 +714,10 @@ const symbolPlanner = (() => {
                         <tbody>${rows.map(rowHTML).join('') || `<tr class="mm-ghost-row">${'<td>—</td>'.repeat(9)}</tr>`.repeat(3)}</tbody>
                     </table>
                 </div>
-                <div class="p-2 border-t border-base-content/10">
+                <div class="px-4 py-2 border-t border-base-content/10">
                     <button class="btn btn-sm btn-dash w-full gap-1" onclick="symbolPlanner.addEvent()"><i data-lucide="plus" class="w-3.5 h-3.5"></i>イベントを追加</button>
                 </div>
-            </div>
+            </section>
         </div>`;
     }
 

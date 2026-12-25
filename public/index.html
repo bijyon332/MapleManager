@@ -449,6 +449,8 @@
             <!-- Dashboard Stats -->
             <div id="dashboard-stats-container"
                 class="flex items-center self-stretch flex-1 min-w-0"></div>
+            <!-- 今のアプリで一番大事な数字（Character Manager 以外）。中身は各アプリが mmUI.headline で渡す -->
+            <div id="mm-hl" class="mm-hl" aria-live="off"></div>
             <!-- サーバーの切り替えは、上の収入欄の Kronos / Challenger を押して行う（headerStatsHTML）。 -->
             <!-- 右端: 今のアプリの説明（Guide）を開くボタンと時計 -->
             <div id="header-right">
@@ -577,7 +579,7 @@
 
                 <div id="view-system" class="hidden-page fade-in">
                     <!-- 設定は1面に3つの区切りを横に並べる。値は変えたらすぐ保存（app.saveConfig）。 -->
-                    <div class="mm-face mm-row max-w-5xl">
+                    <div class="mm-face mm-row">
                         <section class="mm-sec">
                             <div class="mm-sec-h"><h3>結晶の上限</h3></div>
                             <div class="flex justify-between items-center gap-3">

@@ -93,13 +93,6 @@
 color:var(--tx);font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;font-size:13px;line-height:1.5}
 .cm{padding:0 0 24px}
 .cm *,.cm-veil *{box-sizing:border-box}
-.cm .wrap{max-width:1480px}
-.cm .head{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}
-.cm .cm-stat{margin-left:auto;color:var(--mu);font-size:11.5px;font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
-/* 狭い幅では補足と件数を次の段へ送る（折り返さないと1文字ずつ縦に割れ、右へはみ出す） */
-.cm .meg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 100%;min-width:0;padding-top:6px;border-top:1px solid var(--ln)}
-.cm h1{font-size:18px;font-weight:700;margin:0;color:var(--mm-tx-strong);white-space:nowrap}
-.cm .sub{color:var(--mu);margin:0;font-size:11.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm .spacer{flex:1}
 
 /* 入力欄は daisyUI の input-sm と同じ見た目。:where で強さを0にし、下の個別の幅指定などが勝つようにする */
@@ -118,42 +111,30 @@ background-repeat:no-repeat;background-position:right 7px center;background-size
 .cm .btn-square.btn-ghost{color:var(--mu)}
 .cm .btn-square.btn-ghost:not(.danger):hover{color:var(--tx)}
 
-.cm .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--sf);
-border:1px solid var(--ln);border-radius:var(--mm-r-face);padding:8px 12px;margin-bottom:10px}
-.cm .bar .add{display:flex;gap:6px}
-.cm .bar #cm-new-member{width:130px}
-.cm .bar #cm-new-display{width:120px}
-.cm .bar #cm-q{width:220px}
+/* 名簿の上の1行: 探す・更新（左）と、自分・メンバーの追加（右）。人数と同期の状態はヘッダー */
+.cm .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cm .bar .add{display:flex;gap:8px}
+.cm .bar #cm-new-member,.cm .bar #cm-new-display{width:130px}
+.cm .bar #cm-q{width:240px}
+.cm .bar .melabel{font-size:12px;color:var(--mu);white-space:nowrap}
+.cm .bar #cm-me{width:150px}
+.cm .todo + .todo{border-top:1px solid var(--ln)}
 
-.cm .bar .melabel{font-size:11px;color:var(--mu)}
-.cm .bar #cm-me{min-width:150px}
-.cm .melabel{white-space:nowrap}
-.cm .menote{color:var(--mu);font-size:11px}
-.cm .sync{font-size:11px;color:var(--mu);border:1px solid var(--ln2);border-radius:999px;
-padding:1px 8px;white-space:nowrap}
-.cm .sync.synced{border-color:var(--mm-ok-line);color:var(--mm-ok-soft);background:var(--mm-ok-bg)}
-.cm .sync.saving{border-color:var(--mm-accent);color:var(--mm-accent-pale);background:var(--mm-accent-bg)}
-.cm .sync.local{border-color:var(--ln2);color:var(--mu)}
-.cm .sync.conflict,.cm .sync.needkey,.cm .sync.error{border-color:var(--mm-danger-line);color:var(--mm-danger-soft);background:var(--mm-danger-bg)}
-
-.cm .cm-none{background:var(--sf);border:1px solid var(--ln);border-radius:var(--mm-r-face)}
 .cm .cm-none>.mm-ghost-row{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--ln)}
-.cm .cbody .cm-none{border:0}
-.cm .todo{margin-bottom:12px}
-.cm .todo .eyebrow{font-size:12px;font-weight:700;
-color:var(--tx);margin:0 0 6px;display:flex;align-items:center;gap:8px}
 .cm .todo .cnt{font-family:"IBM Plex Mono",ui-monospace,monospace;color:#241a00;font-size:11px;
 background:var(--warn);border-radius:var(--r);padding:0 6px}
 /* 残りが0なら警告の黄にしない */
 .cm .todo .cnt.zero{color:var(--mm-tx-sub);background:var(--mm-line)}
-.cm .todobar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.cm .todobar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
 .cm .todobar .spacer{flex:1}
+.cm .gfill{margin:0;padding:6px 0;border-top:1px solid var(--ln)}.cm .gfill>b{min-width:120px;color:var(--mm-tx-strong)}
+.cm .gfill .names{flex:1;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px}.cm .gfill small{color:var(--mu)}
 .cm .todobar select,.cm .todobar input{min-width:170px}
 .cm .cfoot select{flex:1;min-width:0;font-size:11px;height:22px;padding:0 20px 0 6px}
 
-/* メンバーのカード。見出しの行とキャラのカードを1枚の枠に入れる */
-.cm .mcard{background:var(--sf);border:1px solid var(--ln);border-radius:var(--mm-r-face);margin-bottom:6px;overflow:hidden}
-.cm .mhead{display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer}
+/* メンバーごとに線1本で区切る。見出しの行の下にキャラのカードを並べる */
+.cm .mcard+.mcard{border-top:1px solid var(--mm-line)}
+.cm .mhead{display:flex;align-items:center;gap:8px;padding:8px 16px;cursor:pointer}
 .cm .mhead:hover{background:color-mix(in srgb, var(--mm-tx) 3%, transparent)}
 .cm .mdot{width:8px;height:8px;border-radius:50%;flex:none}
 .cm .mname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:260px}
@@ -170,13 +151,13 @@ display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .cm .caret{transition:transform .15s ease;color:var(--mu);display:inline-flex}
 .cm .mcard.closed .caret{transform:rotate(-90deg)}
 .cm .mcard.closed .cbody{display:none}
-.cm .cbody{padding:0 8px 8px}
+.cm .cbody{padding:0 16px 12px}
 
 /* メンバーを開いた先はキャラのカードを並べる。キャラ画像を主役にしたいので
    アバターを左に大きく、その右に 名前 / Lv+職 / ギルド / 操作 を積む。 */
-.cm .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px}
+.cm .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .cm .ccard{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;
-background:var(--sf2);border:1px solid var(--ln);border-radius:var(--r);padding:5px}
+background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:5px}
 .cm .ccard:hover{border-color:var(--ln2)}
 .cm .cm-avatar{position:relative;width:56px;height:56px;border-radius:var(--r);background:var(--bg);
 overflow:hidden;flex:none}
@@ -196,13 +177,16 @@ overflow:hidden;flex:none}
 .cm .ccard .cbtns{opacity:.5;transition:opacity .12s ease}
 .cm .ccard:hover .cbtns,.cm .ccard:focus-within .cbtns{opacity:1}
 
-.cm .addrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
-.cm .addrow input[data-cm="nc-name"]{width:160px}
-.cm .addrow input[data-cm="nc-guild"]{width:130px}
-.cm .addrow .hint{color:var(--mu);font-size:11px}
+/* キャラを足すマス（Dashboard の「キャラを追加」と同じ役目）。押すとその場で入力欄に変わる */
+.cm .cadd{display:grid;min-height:68px;border-radius:10px;background:color-mix(in srgb, var(--sf2) 50%, transparent);color:var(--mu)}
+.cm .cadd>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:68px;font-size:12px;font-weight:700;cursor:pointer;list-style:none;border-radius:10px}
+.cm .cadd>summary::-webkit-details-marker,.cm .cadd[open]>summary{display:none}
+.cm .cadd>summary:hover{color:var(--mm-tx-strong);background:var(--sf2)}
+.cm .cadd>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:5px;align-content:center}
+.cm .cadd [data-cm="nc-name"]{grid-column:1 / 3}
 
 /* キャラ一覧。daisyUI の table-sm と同じく行を線で区切る（縞は付けない） */
-.cm .tblwrap{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:var(--mm-r-face)}
+.cm .tblwrap{overflow-x:auto}
 .cm table{width:100%;border-collapse:collapse;min-width:840px}
 .cm th{text-align:left;font-size:11px;color:var(--mm-tx-faint);
 font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
@@ -212,6 +196,7 @@ font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:no
 .cm th .dir{color:var(--mm-accent-soft);margin-left:3px}
 .cm td{padding:2px 8px;height:34px;border-bottom:1px solid var(--ln);vertical-align:middle}
 .cm tbody tr:last-child td{border-bottom:0}
+.cm :is(th,td):first-child{padding-left:16px}.cm :is(th,td):last-child{padding-right:16px}
 .cm tbody tr:hover{background:color-mix(in srgb, var(--mm-inset) 60%, transparent)}
 .cm td.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;color:var(--mm-tx-strong);font-variant-numeric:tabular-nums;text-align:right}
 .cm td .who{display:flex;align-items:center;gap:7px}
@@ -220,16 +205,12 @@ font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:no
 .cm .thumb{position:relative;width:28px;height:28px;border-radius:var(--r);background:var(--bg);overflow:hidden}
 .cm .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 
-/* ギルド別 */
-.cm .gwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
-.cm .gcard{background:var(--sf);border:1px solid var(--ln);border-top:3px solid var(--mm-accent);border-radius:var(--r);padding:7px 10px 9px}
-.cm .gcard h3{margin:0 0 1px;font-size:14px;font-weight:700}
-.cm .gcard .gstat{color:var(--mu);font-size:11.5px;font-family:"IBM Plex Mono",ui-monospace,monospace;margin-bottom:5px}
-.cm .gcard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.cm .gcard li{display:flex;align-items:center;gap:7px;font-size:12px;padding:2px 0;border-top:1px solid var(--ln)}
-.cm .gcard li .lvs{margin-left:auto;font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--mu);font-size:11.5px}
-.cm .gcard li img{width:18px;height:18px;border-radius:var(--r);object-fit:contain;flex:none}
-.cm .gcard li .who{color:var(--mu);font-size:11px}
+/* ギルド別。ギルドごとに線で区切り、中は名前・持ち主・Lv を列にそろえて並べる */
+.cm .glist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px}
+.cm .glist li{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid var(--ln);min-width:0}
+.cm .glist li b{color:var(--mm-tx-strong)}
+.cm .glist li .who{color:var(--mu);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm .glist li .lvs{margin-left:auto;font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--mu);font-size:11.5px}
 
 /* 小窓。daisyUI の modal-box と同じ地・線・角 */
 .cm-veil{position:fixed;inset:0;background:color-mix(in srgb, var(--mm-bg) 80%, transparent);display:flex;align-items:center;
@@ -387,29 +368,24 @@ resize:vertical;white-space:pre;overflow:auto}
         /* ================= render ================= */
         shell() {
             return '<style>' + CSS + '</style>' +
-                '<div class="cm"><div class="wrap">' +
-                '<div class="bar">' +
+                '<div class="cm"><div class="mm-face">' +
+                '<section class="mm-sec"><div class="bar">' +
+                '<input id="cm-q" type="search" placeholder="キャラ名 / 表示名 / ギルド / 職" data-cm="q" autocomplete="off">' +
+                '<select id="cm-guild" data-cm="guild-filter" title="ギルドで絞り込む"></select>' +
+                '<button class="btn btn-sm" data-cm="refresh-all" id="cm-refresh-all" title="登録済みキャラのレベル・職・画像を取り直す">' +
+                '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>全員を更新</button>' +
+                '<span class="spacer"></span>' +
+                // 「自分は誰か」は名簿以外の3アプリ（Planner / Scheduler / Leaderboard）が
+                // 参照する。ここで選ぶとこの端末に覚える。
+                '<span class="melabel">自分</span><select id="cm-me" data-cm="me"></select>' +
                 // Discord名は「誰か」を決める識別子、表示名は各ツールに出る呼び名。
                 // 別物なので入口で両方受け取る（表示名は後から編集でも可）。
                 '<div class="add">' +
                 '<input id="cm-new-member" type="text" placeholder="Discord名" autocomplete="off" spellcheck="false">' +
                 '<input id="cm-new-display" type="text" placeholder="表示名（任意）" autocomplete="off">' +
                 '<button class="btn btn-sm btn-primary" data-cm="add-member"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i>メンバー追加</button>' +
-                '</div>' +
-                '<span class="spacer"></span>' +
-                '<input id="cm-q" type="search" placeholder="キャラ名 / 表示名 / ギルド / 職" data-cm="q" autocomplete="off">' +
-                '<select id="cm-guild" data-cm="guild-filter" title="ギルドで絞り込む"></select>' +
-                '<button class="btn btn-sm" data-cm="refresh-all" id="cm-refresh-all" title="登録済みキャラのレベル・職・画像を取り直す">' +
-                '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>全員を更新</button>' +
-                '<button class="btn btn-sm" data-cm="open-data"><i data-lucide="database" class="w-3.5 h-3.5"></i>データ</button>' +
-                // 「自分は誰か」は名簿以外の3アプリ（Planner / Scheduler / Leaderboard）が
-                // 参照する。ここで選ぶとこの端末に覚える。
-                '<span class="meg"><span class="melabel">自分</span>' +
-                '<select id="cm-me" data-cm="me" title="この端末の持ち主。Planner・Scheduler・Leaderboardの初期選択に使います"></select>' +
-                '<span id="cm-me-note" class="menote"></span>' +
-                '<span class="cm-stat" id="cm-stat"></span>' +
-                '<span id="cm-sync" class="sync"></span></span>' +
-                '</div>' +
+                '</div></div>' +
+                '<p id="cm-me-note" class="mm-note"></p></section>' +
                 '<div id="cm-body"></div>' +
                 '<datalist id="cm-guild-list"></datalist>' +
                 '</div></div>';
@@ -431,10 +407,6 @@ resize:vertical;white-space:pre;overflow:auto}
             const ui = this.state.ui;
             this.syncNav();
             const all = this.allChars();
-            const stat = this.root.querySelector('#cm-stat');
-            if (stat) {
-                stat.textContent = `${this.state.members.length} メンバー / ${all.length} キャラ / ${this.guilds().length} ギルド`;
-            }
             // 未割り当てタブのバッジ（人に未割り当て＋ギルド未設定の合計）
             const badge = document.getElementById('cm-todo-badge');
             if (badge) {
@@ -463,25 +435,35 @@ resize:vertical;white-space:pre;overflow:auto}
         renderMeBar() {
             const cs = CS();
             const meSel = this.root.querySelector('#cm-me');
-            const meNote = this.root.querySelector('#cm-me-note');
             const me = cs ? cs.me() : null;
             if (meSel) {
                 meSel.innerHTML = '<option value="">（未選択）</option>' +
                     this.state.members.map((m) =>
                         `<option value="${m.id}" ${me && me.id === m.id ? 'selected' : ''}>${esc(CS().label(m))}</option>`).join('');
             }
-            if (meNote) {
-                meNote.textContent = me
-                    ? `${me.characters.length}キャラ・Character Manager のデータはこの名前ごとに分かれます`
-                    : '選ぶと Character Manager・Party Builder・EXP Tracker で自分の行が最初に出ます';
+            const why = 'Character Manager・Party Builder・EXP Tracker で自分の行が最初に出ます';
+            if (meSel) meSel.title = why;
+            // まだ選んでいない人にだけ、選ぶとどうなるかをその場に出す
+            const note = this.root.querySelector('#cm-me-note');
+            if (note) { note.textContent = `「自分」を選ぶと、${why}`; note.hidden = !!me || !this.state.members.length; }
+            this.renderHead();
+        },
+
+        // ヘッダーの右: 人数と、共有DBの状態・データの出し入れ
+        renderHead() {
+            const cs = CS();
+            const acts = [{ label: 'データ', icon: 'database', title: '名簿の書き出し・読み込み', onClick: () => this.openData() }];
+            if (cs) {
+                const { mode, message, updatedAt } = cs.sync;
+                const [icon, tone] = { synced: ['cloud', 'ok'], saving: ['cloud-upload', 'busy'], local: ['hard-drive', ''], conflict: ['alert-triangle', 'err'], needkey: ['key', 'warn'] }[mode] || ['cloud-off', 'err'];
+                const more = [message, updatedAt && '最終更新 ' + fmtDate(updatedAt)].filter(Boolean).join('・');
+                acts.unshift({ label: cs.syncLabel(), icon, tone, title: more, onClick: () => this.toast(more || cs.syncLabel(), tone === 'ok' ? 'ok' : 'warn') });
             }
-            const sync = this.root.querySelector('#cm-sync');
-            if (sync && cs) {
-                const mode = cs.sync.mode;
-                sync.className = 'sync ' + mode;
-                sync.textContent = cs.syncLabel() + (cs.sync.message ? ' · ' + cs.sync.message : '');
-                sync.title = cs.sync.updatedAt ? '最終更新 ' + fmtDate(cs.sync.updatedAt) : '';
-            }
+            mmUI.headline('community', [
+                { label: 'メンバー', value: String(this.state.members.length) },
+                { label: 'キャラ', value: String(this.allChars().length) },
+                { label: 'ギルド', value: String(this.guilds().length) }
+            ], acts);
         },
 
         renderBody() {
@@ -558,13 +540,12 @@ resize:vertical;white-space:pre;overflow:auto}
         </span>
     </div>
     <div class="cbody">
-        ${shown.length ? '<div class="cgrid">' + shown.map((c) => this.charCard(c)).join('') + '</div>'
-                        : this.noneHTML('キャラ未登録')}
-        <div class="addrow">
-            <input type="text" data-cm="nc-name" placeholder="キャラ名" autocomplete="off" spellcheck="false">
-            <input type="text" data-cm="nc-guild" placeholder="所属ギルド（任意）" list="cm-guild-list" autocomplete="off">
-            <button class="btn btn-sm" data-cm="add-char"><i data-lucide="plus" class="w-3.5 h-3.5"></i>追加して取得</button>
-            <span class="hint">レベル・職・画像はキャラ名から自動取得</span>
+        <div class="cgrid">${shown.map((c) => this.charCard(c)).join('')}
+            <details class="cadd"><summary title="レベル・職・画像はキャラ名から自動で取ります"><i data-lucide="plus" class="w-4 h-4"></i>キャラを追加</summary><div>
+                <input type="text" data-cm="nc-name" placeholder="キャラ名" autocomplete="off" spellcheck="false">
+                <input type="text" data-cm="nc-guild" placeholder="所属ギルド（任意）" list="cm-guild-list" autocomplete="off">
+                <button class="btn btn-sm" data-cm="add-char">追加</button>
+            </div></details>
         </div>
     </div>
 </div>`;
@@ -621,8 +602,8 @@ resize:vertical;white-space:pre;overflow:auto}
                     `<option value="${m.id}" ${sel === m.id ? 'selected' : ''}>${esc(CS().label(m))}</option>`).join('');
 
             const me = cs && cs.me();
-            const secA = `<section class="todo">
-    <p class="eyebrow">人に未割り当てのキャラ <span class="cnt${pending.length ? '' : ' zero'}">${pending.length}</span></p>
+            const secA = `<section class="mm-sec todo">
+    <div class="mm-sec-h"><h3>人に未割り当てのキャラ</h3><span class="cnt${pending.length ? '' : ' zero'}">${pending.length}</span></div>
     ${pending.length ? `
     <div class="todobar">
         <select data-cm="pend-bulk-member">${memberOpts(me ? me.id : '')}</select>
@@ -651,25 +632,22 @@ resize:vertical;white-space:pre;overflow:auto}
                 if (!byMember.has(c.memberId)) byMember.set(c.memberId, []);
                 byMember.get(c.memberId).push(c);
             });
-            const secB = `<section class="todo">
-    <p class="eyebrow">ギルド未設定のキャラがいる人 <span class="cnt${byMember.size ? '' : ' zero'}">${byMember.size}</span></p>
+            const secB = `<section class="mm-sec todo">
+    <div class="mm-sec-h"><h3>ギルド未設定のキャラがいる人</h3><span class="cnt${byMember.size ? '' : ' zero'}">${byMember.size}</span></div>
     ${byMember.size ? `
     <div class="todobar">
         <input type="text" data-cm="guild-bulk-name" placeholder="設定するギルド名" list="cm-guild-list" value="${esc(this.guilds()[0] || '')}">
         <button class="btn btn-sm" data-cm="guild-fill-all">未設定のキャラすべてに入れる</button>
     </div>
-    <div class="gwrap">${Array.from(byMember.entries()).map(([mid, list]) => {
+    ${Array.from(byMember.entries()).map(([mid, list]) => {
                 const m = this.memberById(mid);
-                return `<div class="gcard" data-mid="${mid}">
-        <h3>${esc(CS().label(m))}</h3>
-        <div class="gstat">ギルド未設定 ${list.length}体 / 全${m.characters.length}体</div>
-        <ul>${list.map((c) => `<li><span>${esc(c.name)}</span><span class="lvs">${c.level > 0 ? 'Lv.' + c.level : 'Lv.--'}</span></li>`).join('')}</ul>
-        <div class="todobar" style="margin-top:9px">
-            <input type="text" data-cm="guild-one-name" placeholder="ギルド名" list="cm-guild-list">
-            <button class="btn btn-sm" data-cm="guild-fill-one">この人に入れる</button>
-        </div>
+                return `<div class="todobar gfill" data-mid="${mid}">
+        <b>${esc(CS().label(m))}</b><span class="mmeta">${list.length} / ${m.characters.length}キャラ</span>
+        <span class="names">${list.map((c) => `<span>${esc(c.name)} <small>${c.level > 0 ? 'Lv.' + c.level : 'Lv.--'}</small></span>`).join('')}</span>
+        <input type="text" data-cm="guild-one-name" placeholder="ギルド名" list="cm-guild-list">
+        <button class="btn btn-sm" data-cm="guild-fill-one">この人に入れる</button>
     </div>`;
-            }).join('')}</div>`
+            }).join('')}`
                     : this.noneHTML('ギルド未設定のキャラはいません。')}
 </section>`;
 
@@ -686,22 +664,17 @@ resize:vertical;white-space:pre;overflow:auto}
                 map.get(g).push(c);
             });
             const groups = Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ja'));
-            return '<div class="gwrap">' + groups.map(([g, list]) => {
+            return groups.map(([g, list]) => {
                 const members = new Set(list.map((c) => c.memberId)).size;
                 const max = list.reduce((a, c) => Math.max(a, c.level || 0), 0);
                 const withLv = list.filter((c) => c.level > 0);
                 const avg = withLv.length ? Math.round(withLv.reduce((a, c) => a + c.level, 0) / withLv.length) : 0;
                 const sorted = list.slice().sort((a, b) => (b.level || 0) - (a.level || 0));
-                return `<div class="gcard">
-    <h3>${esc(g)}</h3>
-    <div class="gstat">${list.length}キャラ / ${members}人${max ? ' · 最高 Lv.' + max : ''}${avg ? ' · 平均 Lv.' + avg : ''}</div>
-    <ul>${sorted.map((c) => `<li>
-        <span>${esc(c.name)}</span>
-        <span class="who">${esc(c.who)}</span>
-        <span class="lvs">${c.level > 0 ? 'Lv.' + c.level : 'Lv.--'}</span>
-    </li>`).join('')}</ul>
-</div>`;
-            }).join('') + '</div>';
+                return `<section class="mm-sec">
+    <div class="mm-sec-h"><h3>${esc(g)}</h3><span>${list.length}キャラ・${members}人</span>${max ? `<em>最高 Lv.${max}${avg ? '　平均 Lv.' + avg : ''}</em>` : ''}</div>
+    <ul class="glist">${sorted.map((c) => `<li><b>${esc(c.name)}</b><span class="who">${esc(c.who)}</span><span class="lvs">${c.level > 0 ? 'Lv.' + c.level : 'Lv.--'}</span></li>`).join('')}</ul>
+</section>`;
+            }).join('');
         },
 
         /* ================= events ================= */
@@ -721,7 +694,6 @@ resize:vertical;white-space:pre;overflow:auto}
                 else if (act === 'tab') { this.state.ui.tab = t.dataset.tab; this.save(); this.render(); }
                 else if (act === 'sort') this.setSort(t.dataset.key);
                 else if (act === 'refresh-all') this.refreshMany(this.allChars().map((c) => c.id), t);
-                else if (act === 'open-data') this.openData();
                 else if (act === 'toggle') {
                     // ヘッダー内のボタンを押したときは開閉しない。
                     if (e.target.closest('.mbtns')) return;
@@ -743,6 +715,9 @@ resize:vertical;white-space:pre;overflow:auto}
                 else if (act === 'del-char') this.delChar(cid);
                 else if (act === 'refresh-char') this.refreshMany([cid], t);
             });
+
+            // 「キャラを追加」を開いたら、そのまま名前を打てるようにする（toggle は上まで届かないので capture で受ける）
+            r.addEventListener('toggle', (e) => { if (e.target.open) e.target.querySelector('input')?.focus(); }, true);
 
             r.addEventListener('input', (e) => {
                 const t = e.target.closest('[data-cm]');
@@ -952,7 +927,8 @@ resize:vertical;white-space:pre;overflow:auto}
                 : `${name} を追加しました（ランキングに見つからないため レベル/職 は手入力してください）`,
                 found ? 'ok' : 'warn');
             const again = this.root.querySelector(`[data-mid="${m.id}"] [data-cm="nc-name"]`);
-            if (again) again.focus();
+            // 続けて入れられるよう、開いたままにして戻す
+            if (again) { again.closest('details').open = true; again.focus(); }
         },
 
         async delChar(cid) {

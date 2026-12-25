@@ -76,10 +76,13 @@
 
         <!-- ====== ② 編成編集 ====== -->
         <section id="view-builder" class="hidden">
-            <div id="builder-bar" class="builder-bar"></div>
-            <div class="builder">
-                <aside id="cand-pane" class="cand-pane"></aside>
-                <div id="party-pane"></div>
+            <!-- 1面: 上にボスと難易度、下は左に希望を出している人・右にPT枠 -->
+            <div class="mm-face pb-face">
+                <div id="builder-bar" class="builder-bar"></div>
+                <div class="builder">
+                    <aside id="cand-pane" class="cand-pane"></aside>
+                    <div id="party-pane" class="party-pane"></div>
+                </div>
             </div>
         </section>
 
@@ -143,10 +146,12 @@
     <div id="data-modal" class="modal modal-open hidden">
         <div class="modal-box sb-modal" style="max-width: 980px;">
             <div class="modal-head">
-                <div class="modal-title">DATA</div>
+                <div class="modal-title">データ</div>
                 <button class="btn btn-ghost btn-sm btn-square" data-close-data><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="modal-body">
+                <!-- 本体の中で開いたとき、上の帯のシーズン名がここに入る（boss_scheduler.js の init） -->
+                <div id="data-season" class="row" style="margin-bottom:10px;" hidden><span class="hint" style="margin:0;">シーズン名</span></div>
                 <p class="hint">
                     編成データはこのブラウザに自動保存され、共有DB（Cloudflare D1）が有効な環境では
                     保存のたびに全員ぶんが同期されます。バックアップや別環境への持ち出しにはJSONを使ってください。

@@ -181,22 +181,21 @@ const libaeBattlesim = (() => {
         VERDICTS.forEach((v) => {
             const ps = PROGRAMS.filter((p) => p.v === v.id);
             h += `<section class="bs-tier" data-bs-tier="${v.id}" ${ps.some(matches) ? '' : 'hidden'}>
-                <div class="flex items-baseline gap-3 mb-2">${vBadge(v.id, 'badge-md')}<span class="text-[12px] text-base-content/55">${esc(v.meta)}</span></div>
+                <div class="flex items-baseline gap-3 px-4 pt-3 pb-2">${vBadge(v.id, 'badge-md')}<span class="text-[12px] text-base-content/55">${esc(v.meta)}</span></div>
                 <div class="bs-grid">${ps.map(cardHTML).join('')}</div>
             </section>`;
         });
-        h += `<p class="lg-empty" data-bs-empty ${PROGRAMS.some(matches) ? 'hidden' : ''}>条件に合うプログラムはありません。</p>`;
+        h += `<p class="lg-empty p-4" data-bs-empty ${PROGRAMS.some(matches) ? 'hidden' : ''}>条件に合うプログラムはありません。</p>`;
         return h;
     }
     function footHTML() {
-        const box = 'card card-sm bg-base-100 border border-base-content/10 px-4 py-3';
-        return `<div class="grid gap-4 xl:grid-cols-2 items-start">
-            <section><h3 class="lg-h"><i data-lucide="link"></i>出典</h3><div class="${box} text-[12px] leading-relaxed">
+        return `<div class="mm-face mm-cols">
+            <section class="mm-sec mm-col"><div class="mm-sec-h"><h3>出典</h3></div><div class="text-[12px] leading-relaxed">
                 <p><b class="text-white">分類：</b>Bijyon の判断（2026-11-17）。各カードの「ガイド」欄は Shapaz「クアナダンジョン プログラムガイド/ヒント」（Quanah ガイドまとめ 3章）。動画の自動字幕が不安定で、ガイドは効果ベースで書かれているため、プログラム名への当てはめは効果から判断しています。</p>
                 <p class="mt-1.5"><b class="text-white">アイコンと効果：</b><a href="https://github.com/masonym/masonym.dev/tree/main/public/quanah" target="_blank" rel="noreferrer" class="link link-hover text-indigo-300 font-bold">masonym.dev の Quanah データ</a>（GMS クライアントから抽出、2026-11-15 版）。黄色の注記は、元の一覧と値が違う項目です。</p>
                 <p class="mt-1.5 text-base-content/55">元の一覧で「コード」として別枠だった Desynced Timer・Garbage Collection・Rubber Duck、特殊アイテム扱いだった Return Protocol は、抽出データではプログラムとして登録されていたので図鑑に載せています。</p>
             </div></section>
-            <section><h3 class="lg-h"><i data-lucide="image-off"></i>アイコンが見つからなかったパーク<span class="text-base-content/50 font-normal ml-1">The Quanah Files</span></h3><div class="card card-sm bg-base-100 border border-base-content/10 overflow-x-auto">
+            <section class="mm-sec mm-col"><div class="mm-sec-h"><h3>アイコンが見つからなかったパーク</h3><span>The Quanah Files</span></div><div class="overflow-x-auto">
                 <table class="table table-xs lg-table"><thead><tr><th>パーク</th><th>解放条件</th><th>効果</th></tr></thead>
                 <tbody>${PERKS.map((r) => `<tr><td class="font-bold font-mono text-white whitespace-nowrap">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>
             </div></section>
@@ -204,9 +203,8 @@ const libaeBattlesim = (() => {
     }
     function html() {
         return `<div class="bs-root flex flex-col gap-3">
-            <div class="bs-top">${fusionHTML()}${comboHTML()}${keyHTML()}</div>${boardHTML()}
-            ${toolbarHTML()}
-            <div class="flex flex-col gap-5">${listHTML()}</div>
+            <div class="mm-face bs-face"><div class="bs-top">${fusionHTML()}${comboHTML()}${keyHTML()}</div>${boardHTML()}</div>
+            <div class="mm-face bs-face">${toolbarHTML()}<div>${listHTML()}</div></div>
             ${footHTML()}
         </div>`;
     }

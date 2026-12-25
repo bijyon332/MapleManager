@@ -26,6 +26,7 @@ const expUltima = Object.assign(Object.create(expPlan), {
     ID: 'expu',
     ROOT: 'view-ultima',
     WORLD_NAV: 'ultima-nav',
+    APP: 'ultima',
     KEY_PREFIX: 'mm-exp-ultima::',
     START: '2026-11-11',
     END: '2027-02-09',
@@ -296,7 +297,7 @@ const expUltima = Object.assign(Object.create(expPlan), {
             </div>`;
         }
         return `
-        <div class="mm-face expp-char border-l-cat-gold">
+        <div class="expp-char border-l-cat-gold">
             <div class="flex flex-wrap items-center gap-2">
                 <i data-lucide="plane" class="w-4 h-4 text-indigo-400"></i>
                 <span class="font-bold text-white text-sm">クアナに移すキャラ</span>
@@ -450,18 +451,18 @@ const expUltima = Object.assign(Object.create(expPlan), {
             </div>`;
         }).join('');
         return `
-        <div class="mm-face expp-face">
+        <section>
             <div class="mm-sec-h expp-h"><h3>パスと補給報告</h3><div class="flex-1"></div>
                 <button class="btn btn-xs btn-ghost gap-1" onclick="${this.NS}.showNotes=!${this.NS}.showNotes;${this.NS}.render()"><i data-lucide="info" class="w-3 h-3"></i>前提</button>
             </div>
             <div class="divide-y divide-base-content/10">${rows}</div>
-            <div class="flex flex-wrap items-center gap-1.5 px-3 py-2 border-t border-base-content/10">
+            <div class="flex flex-wrap items-center gap-1.5 px-4 py-2 border-t border-base-content/10">
                 <span class="expp-lbl mr-1">バフ</span>
                 ${this.chipHTML(st.ultimaBuff !== false, 'ウルティマ（レリック・特殊訓練）・Sunny Sunday', `${this.NS}.toggleBuff('ultimaBuff')`, 'レリックとコアは最短、特殊訓練は無料カードだけで進めた値')}
                 ${this.chipHTML(!!st.mineBuff, 'イベントバフ一覧の分も足す', `${this.NS}.toggleBuff('mineBuff')`, 'EXP Simulator のイベントバフ一覧。ウルティマの分を読み込んでいると二重になります')}
             </div>
             ${this.showNotes ? this.notesHTML() : ''}
-        </div>`;
+        </section>`;
     },
 
     // 開始日より前に届いた分と、そのうち未使用の数（プルダウン）

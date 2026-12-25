@@ -95,6 +95,7 @@ const cheatsheet = {
 
     init(rootId) {
         document.getElementById(rootId).innerHTML = this.render();
+        mmUI.headline('cheatsheet', [{ label: '数値の基準', value: 'GMS', sub: '2026-09-24 時点' }]);
     },
 
     // ---------------------------------------------------------
@@ -115,11 +116,8 @@ const cheatsheet = {
     },
 
     card(title, sub, body) {
-        return `<section class="bg-base-100 border border-base-content/10 rounded-box p-3">
-            <div class="flex items-baseline gap-2 mb-2 flex-wrap">
-                <h2 class="text-sm font-bold text-white">${title}</h2>
-                ${sub ? `<span class="text-[11px] text-slate-500">${sub}</span>` : ''}
-            </div>
+        return `<section class="mm-sec">
+            <div class="mm-sec-h"><h3>${title}</h3>${sub ? `<span>${sub}</span>` : ''}</div>
             ${body}
         </section>`;
     },
@@ -358,13 +356,13 @@ const cheatsheet = {
     render() {
         const sources = this.SOURCES.map(s =>
             `<a href="${s.url}" target="_blank" rel="noopener" class="text-indigo-300 hover:text-indigo-200 underline decoration-slate-700">${s.label}</a>`).join('<span class="text-slate-700"> / </span>');
-        return `<div class="space-y-3">
-            <div class="cs-cols">
-                <div class="space-y-3">
+        return `<div class="mm-face">
+            <div class="mm-cols cs-cols">
+                <div class="mm-col">
                     ${this.renderSacred()}
                     ${this.renderSacredDiff()}
                 </div>
-                <div class="space-y-3">
+                <div class="mm-col">
                     ${this.renderArcane()}
                     ${this.renderArcaneRatio()}
                     ${this.renderSymbols()}
@@ -372,9 +370,7 @@ const cheatsheet = {
             </div>
             ${this.renderLevel()}
             ${this.renderCrystal()}
-            <div class="text-[11px] text-slate-500 leading-relaxed">
-                <span class="text-slate-400">GMS基準（2026-09-24 時点）</span><span class="text-slate-700"> ・ </span><span class="text-slate-400">出典</span> ${sources}
-            </div>
+            <section class="mm-sec"><p class="mm-note">出典 ${sources}</p></section>
         </div>`;
     },
 };
