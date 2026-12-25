@@ -426,7 +426,11 @@ body {
 
 /* 消し込み済み：欄の全体を暗い幕と枠で覆い、中央に「◎ COMPLETE」（2026-12-23 bi。行だけの形は不採用）。
    色はゲーム内と同じで、週ボス＝紫、月ボス＝黄。枠と地は薄くし、文字の太さで読ませる。字の大きさは週も月も同じ */
-.mx-complete { --cc: var(--mm-week-done); position: absolute; inset: -5px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; color: color-mix(in srgb, var(--cc) 82%, var(--mm-tx-strong)); background: color-mix(in srgb, var(--cc) 9%, color-mix(in srgb, var(--mm-bg) 74%, transparent)); border: 2px solid color-mix(in srgb, var(--cc) 70%, transparent); }
+.mx-complete { --cc: var(--mm-week-done); position: absolute; inset: -5px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; color: color-mix(in srgb, var(--cc) 82%, var(--mm-tx-strong)); background: color-mix(in srgb, var(--cc) 9%, color-mix(in srgb, var(--mm-bg) 74%, transparent)); border: 1.5px solid color-mix(in srgb, var(--cc) 62%, transparent); border-radius: 9px; }
+/* 角はカード（12px）の内側に3px 寄せた丸み。押したときだけ、ふわっと出る（描き直しでは動かさない） */
+.mx-complete.is-new { animation: mx-complete-in .26s cubic-bezier(.2, .8, .3, 1.15); }
+@keyframes mx-complete-in { from { opacity: 0; transform: scale(.95); } }
+@media (prefers-reduced-motion: reduce) { .mx-complete.is-new { animation: none; } }
 .mx-complete svg { width: 17px; height: 17px; stroke-width: 2.25; }
 .mx-complete span { font: 700 15px/1 "IBM Plex Mono", monospace; letter-spacing: .14em; }
 /* 月は左半分だけにして、右半分は職業絵の顔が見える窓として空けておく */
