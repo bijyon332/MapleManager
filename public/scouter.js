@@ -511,6 +511,15 @@ const scouter = (() => {
         const nav = document.getElementById('scouter-nav');
         if (!nav || !cur || !cur.page) return;
         nav.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('tab-active', b.dataset.tab === (cur.tab || 'input')));
+        headline();
+    }
+    // ヘッダーの右。計算した HEXA換算はどのタブでも見えるようにし、Quick ではその場の推定に替える
+    function headline() {
+        if (!cur || !cur.page) return;
+        const quick = cur.tab === 'quick', r = cur.e.result;
+        const q = quick ? quickCuts(cur.e.form, quickMin(cur.e)) : null;
+        const v = quick ? (q ? fmt(q.stat) : '') : (r && !r.error ? fmt(r.b380h) : '');
+        mmUI.headline('scouter', [{ label: quick ? '推定 HEXA換算' : 'HEXA換算', value: v || '—', title: '防御率 380%' }]);
     }
     function setTab(tab) {
         if (!cur) return;
@@ -1232,6 +1241,7 @@ const scouter = (() => {
         const out = veil.querySelector('#sc-quick-out'), sum = veil.querySelector('#sc-quick-sum');
         if (out) out.innerHTML = quickOutHTML(cur.e);
         if (sum) sum.innerHTML = quickSumHTML(cur.e);
+        headline();
         if (window.lucide) lucide.createIcons();
     }
 

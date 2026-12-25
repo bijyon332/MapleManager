@@ -311,22 +311,22 @@ const quanahHexa = (() => {
 
     function html() {
         const char = selChar();
-        if (!char) return `<div class="card card-sm bg-base-100 border border-base-content/10"><div class="card-body"><p class="lg-empty">ダッシュボード（Character Manager）にキャラを登録すると、ここで6次スキルの進捗を記録できます。</p></div></div>`;
+        if (!char) return `<div class="mm-face"><div class="mm-sec"><p class="lg-empty">ダッシュボード（Character Manager）にキャラを登録すると、ここで6次スキルの進捗を記録できます。</p></div></div>`;
         const e = entry(String(char.id));
         curTid = e.tid;
         const classId = classIdOf(char);
         const head = classPicker(char, e, classId);
-        if (!classId) return `<div class="card card-sm bg-base-100 border border-base-content/10"><div class="card-body gap-2">${head}<p class="lg-empty">このキャラの職業を HEXA の職業に結び付けられませんでした。上で職業を選んでください。</p></div></div>`;
+        if (!classId) return `<div class="mm-face"><div class="mm-sec">${head}<p class="lg-empty">このキャラの職業を HEXA の職業に結び付けられませんでした。上で職業を選んでください。</p></div></div>`;
         const skills = boardSkills(classId);
         const d = draftFor(char, e, skills);
         const fc = forecast(e, classId, skills);
         const msgHTML = msg ? `<div class="text-[12px] font-bold ${msg.ok ? 'text-success' : 'text-error'}">${esc(msg.text)}</div>` : '';
         return `<div class="qh-grid">
-            <div class="flex flex-col gap-3 min-w-0">
+            <div class="mm-face overflow-hidden">
                 ${formHTML(char, e, classId, skills, d, head, msgHTML)}
                 ${listHTML(e, fc, skills)}
             </div>
-            <div class="qh-side flex flex-col gap-3 min-w-0">${forecastHTML(e, fc, skills, classId)}</div>
+            <div class="mm-face qh-side overflow-hidden">${forecastHTML(e, fc, skills, classId)}</div>
         </div>`;
     }
 
@@ -372,9 +372,9 @@ const quanahHexa = (() => {
                 }).join('')}</ul></div>`;
         }).join('');
         const title = d.auto ? `今日 ${withWd(d.editing)} の記録を更新` : d.editing ? `<span class="text-indigo-300">${withWd(d.editing)} の記録を編集中</span>` : '記録を追加';
-        return `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
+        return `<section>
             <div class="lg-equip-head"><span>${title}</span>${head}</div>
-            <div class="p-3 flex flex-col gap-3">
+            <div class="px-4 py-3 flex flex-col gap-3">
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <label class="flex items-center gap-2 text-[12px] font-bold text-base-content/70">日付
                         <input type="date" class="input input-sm w-40 font-mono" data-qh="date" value="${esc(d.date)}"></label>
@@ -393,7 +393,7 @@ const quanahHexa = (() => {
                 <div class="qh-tiers">${tiers}</div>
                 <div class="text-[11px] text-base-content/45">${prev ? `+数字は ${withWd(prev.date)} の記録から増えた Lv です。` : '最初の記録です。'}${d.editing && !d.auto ? '' : d.auto ? '日付を変えると新しい記録になります。一番新しい記録の Lv は HEXA Tracker の Lv にも入ります。' : '入力欄は HEXA Tracker の今の Lv から始まり、記録すると HEXA Tracker の Lv も更新します。'}</div>
             </div>
-        </div>`;
+        </section>`;
     }
     function levelOpts(from, sel) { let h = ''; for (let v = from; v <= 30; v++) h += `<option value="${v}" ${v === sel ? 'selected' : ''}>${v}</option>`; return h; }
 
@@ -415,7 +415,7 @@ const quanahHexa = (() => {
                 <td class="text-right whitespace-nowrap"><button type="button" class="btn btn-xs btn-ghost" data-qh="edit" data-date="${r.date}"><i data-lucide="pencil" class="w-3 h-3"></i>編集</button><button type="button" class="btn btn-xs btn-ghost text-error/80" data-qh="del" data-date="${r.date}" aria-label="${short(r.date)} の記録を削除"><i data-lucide="trash-2" class="w-3 h-3"></i></button></td>
             </tr>`;
         }).join('');
-        return `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
+        return `<section>
             <div class="lg-equip-head"><span>記録一覧</span>
                 <span class="flex items-center gap-1">
                     <span class="badge badge-sm font-mono mr-1">${fc.recs.length} 件</span>
@@ -424,8 +424,8 @@ const quanahHexa = (() => {
                 </span></div>
             ${fc.recs.length ? `<div class="overflow-x-auto"><table class="table table-sm qh-table">
                 <thead><tr><th>日付</th><th class="text-right">欠片</th><th class="text-right">HEXA</th><th class="text-right">最終ダメージ</th><th class="text-right">前回から</th><th class="text-right">欠片/日</th><th></th></tr></thead>
-                <tbody>${rows}</tbody></table></div>` : '<p class="lg-empty p-3">まだ記録がありません。上で Lv を入れて「記録する」を押してください。</p>'}
-        </div>`;
+                <tbody>${rows}</tbody></table></div>` : '<p class="lg-empty px-4 py-3">まだ記録がありません。上で Lv を入れて「記録する」を押してください。</p>'}
+        </section>`;
     }
 
     function forecastHTML(e, fc, skills, classId) {
@@ -448,7 +448,7 @@ const quanahHexa = (() => {
                     <span class="truncate text-[12px]">${esc(st.skill.name)}</span>
                     <span class="ml-auto font-mono text-[12px] whitespace-nowrap">${st.from} → <b class="text-white">${st.to}</b></span>
                 </li>`).join('');
-        const orderHead = (note) => `<div class="lg-h"><i data-lucide="list-ordered"></i>振り順<span class="text-[11px] font-normal text-base-content/45">${note}</span></div>`;
+        const orderHead = (note) => `<div class="mm-sec-h mb-1.5"><h3>振り順</h3><span>${note}</span></div>`;
         if (!fc.ok) body = `<p class="lg-empty">${esc(fc.why)}</p>
                 <div>${orderHead('HEXA Tracker の強化順マップと同じ順')}
                     ${fc.order && fc.order.length ? `<ul class="qh-steps custom-scrollbar">${orderRows(fc.order)}</ul>` : '<p class="lg-empty">上げられるスキルはありません。</p>'}</div>`;
@@ -491,11 +491,11 @@ const quanahHexa = (() => {
                     ${stepRows ? `<ul class="qh-steps custom-scrollbar">${stepRows}</ul>` : '<p class="lg-empty">終了日までに上がるスキルはありません。</p>'}
                 </div>`;
         }
-        return `<div class="card card-sm bg-base-100 border border-base-content/10 overflow-hidden">
+        return `<section>
             <div class="lg-equip-head"><span>予測と振り順</span>
                 <button type="button" class="btn btn-xs btn-ghost" data-qh="map" title="HEXA Tracker の強化順マップ（効率順／マス／タイムライン）をこの上に開きます"><i data-lucide="map" class="w-3 h-3"></i>強化順マップを開く</button></div>
-            <div class="p-3 flex flex-col gap-3">${settings}${body}</div>
-        </div>`;
+            <div class="px-4 py-3 flex flex-col gap-3">${settings}${body}</div>
+        </section>`;
     }
 
     function drawChart() {

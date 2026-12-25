@@ -931,18 +931,12 @@ const ranks = {
         { key: 'del',       label: '',              align: 'center', sortable: false, group: null }
     ],
 
-    GROUP_BG: {
-        avg:   { head: 'bg-cat-sky/10',    cell: 'bg-cat-sky/5' },
-        pred:  { head: 'bg-cat-violet/10', cell: 'bg-cat-violet/5' },
-        reach: { head: 'bg-cat-gold/10',  cell: 'bg-cat-gold/5' }
-    },
-    ACTIVE_BG: { head: 'bg-indigo-500/25', cell: 'bg-indigo-500/10' },
-
-    // td background for a column: active-sort highlight wins, else group tint.
-    _colBg(col, which) {
+    // 列の見た目。並べ替え中の列だけ藍に沈め、まとまり（平均・予測・到達）の頭には縦の線を入れる。
+    _colCls(col, which) {
+        const i = this.BOARD_COLUMNS.indexOf(col);
+        const line = i > 0 && col.group !== this.BOARD_COLUMNS[i - 1].group ? 'ranks-gl ' : '';
         const active = this.sortKey === col.key && col.sortable !== false;
-        if (active) return this.ACTIVE_BG[which];
-        return col.group ? this.GROUP_BG[col.group][which] : '';
+        return line + (active ? (which === 'head' ? 'bg-indigo-500/20' : 'bg-indigo-500/10') : '');
     },
 
     // Sort value accessor. Returns null for "no data" (always sorted last).
@@ -1032,12 +1026,18 @@ const ranks = {
             const arrow = active ? (this.sortDir === 'desc' ? ' ▼' : ' ▲') : '';
             const alignCls = col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left';
             const textCls = active ? 'text-indigo-300' : 'text-base-content/60';
-            return `<th data-sort="${sortable ? col.key : ''}" class="text-[11px] font-semibold whitespace-nowrap ${alignCls} ${this._colBg(col, 'head')} ${textCls} ${sortable ? 'cursor-pointer select-none hover:text-white' : ''}">${col.label}${arrow}</th>`;
+            return `<th data-sort="${sortable ? col.key : ''}" class="text-[11px] font-semibold whitespace-nowrap ${alignCls} ${this._colCls(col, 'head')} ${textCls} ${sortable ? 'cursor-pointer select-none hover:text-white' : ''}">${col.label}${arrow}</th>`;
         }).join('') + '</tr>';
 
         this.boardOrder = rows.map(row => row.key);
         body.innerHTML = rows.map(row => this._boardRowHtml(row, rank290, rank295)).join('')
             || `<tr class="mm-ghost-row">${this.BOARD_COLUMNS.map(c => `<td class="${c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : ''}">${c.key === 'del' ? '' : '—'}</td>`).join('')}</tr>`.repeat(3);
+
+        const best = rows.filter(row => row.s.yesterday > 0).sort((a, b) => b.s.yesterday - a.s.yesterday)[0];
+        mmUI.headline('ranks', rows.length ? [
+            ...(best ? [{ label: '昨日の1位', value: best.r.name, sub: this._fmtExp(best.s.yesterday) }] : []),
+            { label: '登録', value: `${rows.length}人` },
+        ] : []);
 
         // listeners
         head.querySelectorAll('th[data-sort]').forEach(th => {
@@ -1084,7 +1084,7 @@ const ranks = {
 
         const tds = this.BOARD_COLUMNS.map(col => {
             const alignCls = col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left';
-            return `<td class="py-1 align-middle ${alignCls} ${this._colBg(col, 'cell')}">${inner[col.key]}</td>`;
+            return `<td class="py-1 align-middle ${alignCls} ${this._colCls(col, 'cell')}">${inner[col.key]}</td>`;
         }).join('');
 
         return `

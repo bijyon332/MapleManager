@@ -1689,6 +1689,10 @@ padding:3px 6px;border-bottom:1px solid var(--ln);font-size:12px}
             pickedEl.innerHTML = chosen.length
                 ? `<span class="flex items-center gap-2 whitespace-nowrap"><span class="text-xs text-base-content/60">選んだ ${chosen.length}件</span><span class="text-xs text-base-content/60">期待</span><b class="font-mono tabular-nums text-lg text-success">${fmtB(sum)}</b><button type="button" class="btn btn-xs btn-ghost text-base-content/50" data-gp="pick-clear">選択を外す</button></span>`
                 : '';
+            // ヘッダーの右は、アプリとして開いたときだけ（カードの UPGRADE から開いた小窓では出さない）
+            if ((this.storageKey || STORAGE_KEY) === STORAGE_KEY) mmUI.headline('gear', plan.length ? [
+                { label: '次に伸ばす', value: `${plan[0].name} ${plan[0].label}`, sub: `期待 ${fmtB(plan[0].cost)}` },
+            ] : []);
             this.planKeys = [];
             if (!plan.length) {
                 el.innerHTML = '<li class="text-base-content/50 text-center py-4">伸ばせる先がありません。装備を有効にするか、進捗を下げてみてください。</li>';

@@ -127,7 +127,7 @@ select option { background: var(--mm-face); }
 /* 本文は他のアプリと同じ最大 1600px・中央寄せ。スクロールバーの場所を常に空け、
    上の帯は右の余白にその分（15px）を足して、帯・本文・他のアプリの左端をそろえる */
 .pb-wrap { max-width: var(--mm-content-max); margin-inline: auto; }
-.pb-main { padding: 12px 24px 24px; scrollbar-gutter: stable; }
+.pb-main { padding: 8px 24px 24px; scrollbar-gutter: stable; }
 /* シーズン名・キャラ名・PT名は書き換えられるので、ほかの入力欄と同じ枠を付けたまま太字にする */
 .app-bar .season-name { font-size: 13px; font-weight: 700; color: var(--mm-tx-strong); min-width: 170px; }
 .app-bar .season-label { font-size: 11px; color: var(--muted); }
@@ -164,6 +164,11 @@ select option { background: var(--mm-face); }
 .panel-head .sub { font-size: 11px; color: var(--mm-tx-faint); }
 .panel-head:last-child { padding-bottom: 10px; }
 .panel-body { padding: 10px 14px 14px; }
+/* 1画面＝1面。面（.mm-face.pb-face）の中では、パネルは箱をやめて線1本で区切る */
+.pb-face > :is(.panel, .dash-hero) { background: none; border-width: 1px 0 0; border-color: var(--mm-line); border-radius: 0; margin: 0; }
+.pb-face > :first-child { border-top: 0; }
+.pb-face .panel-head { padding: 12px 16px 0; } .pb-face .panel-head:last-child { padding-bottom: 12px; } .pb-face .panel-body { padding: 10px 16px 16px; }
+.pb-face .panel-head + .todo-band { margin: 10px 16px 0; }
 
 /* === ボスを選ぶボタン。形と選択中の色は共通の .mm-chip、ここは大きさと絵だけ === */
 .boss-chip-list { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -200,22 +205,22 @@ select option { background: var(--mm-face); }
 .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
 .member-card {
     text-align: left; background: var(--mm-inset);
-    border: 1px solid var(--line); border-left: 3px solid var(--mm-line-strong);
-    border-radius: var(--r); padding: 8px 11px;
+    border: 1px solid var(--line); border-left: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px;
     display: flex; flex-direction: column; gap: 3px; cursor: pointer;
     transition: background 0.12s, border-color 0.12s;
 }
 /* 左の線は「希望をまだ出していない」だけに使う（人の色は名前の前の丸が持つ） */
-.member-card.no-wish { border-left-color: var(--mm-warn); }
+.member-card.no-wish { border-left: 3px solid var(--mm-warn); border-radius: var(--r); padding-left: 10px; }
 .member-card:hover { background: color-mix(in srgb, var(--mm-tx) 4%, var(--mm-inset)); }
-.member-card.inactive { opacity: 0.5; border-left-color: var(--mm-line-strong); }
+.member-card.inactive { opacity: 0.5; }
 .mc-name { font-size: 14px; font-weight: 700; color: var(--mm-tx-strong); display: flex; align-items: center; gap: 6px; }
 .mc-stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--mm-tx-sub); font-family: "IBM Plex Mono", ui-monospace, monospace; }
 .mc-stats .warn { color: var(--mm-warn-soft); font-weight: 700; }
 .mc-cp { font-size: 11px; color: var(--mm-tx-faint); font-family: "IBM Plex Mono", ui-monospace, monospace; }
 
-.crumb { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-.crumb .who { font-size: 16px; font-weight: 700; color: var(--mm-tx-strong); }
+.crumb { display: flex; align-items: center; gap: 10px; padding: 12px 16px; flex-wrap: wrap; } .crumb .field { flex-direction: row; align-items: center; gap: 6px; }
+.crumb .who { font-size: 16px; font-weight: 700; color: var(--mm-tx-strong); margin-right: 16px; }
 
 .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
 .char-card {
@@ -295,30 +300,29 @@ select option { background: var(--mm-face); }
  * ========================================================= */
 .builder-bar {
     display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
-    background: var(--mm-face); border: 1px solid var(--line); border-radius: var(--mm-r-face);
-    padding: 8px 12px; margin-bottom: 16px;
+    padding: 10px 16px;
 }
 /* 幅が足りないときは、難易度がボスの続きに折り返す（段を1つ減らす） */
 .builder-bar .boss-chip-list { display: contents; }
 @media (min-width: 1500px) { .builder-bar .diff-select { margin-left: 8px; } }
-.builder { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
+.builder { display: grid; grid-template-columns: 290px minmax(0, 1fr); align-items: start; }
+.party-pane { padding: 12px 16px 16px; border-left: 1px solid var(--mm-line); align-self: stretch; }
 .pane-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .pane-head h2 { font-size: 14px; font-weight: 700; color: var(--mm-tx-strong); margin: 0; }
 .pane-head .sub { font-size: 11px; color: var(--mm-tx-faint); }
-#party-pane > .pane-head { min-height: 32px; }
+:is(.party-pane, .cand-pane) > .pane-head:first-child { min-height: 32px; }
 /* 左の線の色の凡例 */
 .line-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--mm-tx-sub); white-space: nowrap; }
 .line-legend i { width: 3px; height: 12px; border-radius: 1px; background: var(--role-main); }
 .line-legend i.sub { margin-left: 6px; background: var(--role-sub); }
 /* やり残しの帯（行き先なし・希望なし） */
-.todo-band { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; margin-bottom: 16px; }
+.todo-band { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; } .pb-face > .todo-band { padding-inline: 13px 16px; }
 .todo-band small { margin-left: 8px; font-size: 11px; font-weight: 400; color: var(--mm-tx-body); }
 @media (max-width: 700px) { .builder { grid-template-columns: 1fr; } }
 
 .cand-pane {
-    background: var(--mm-face); border: 1px solid var(--line); border-radius: var(--mm-r-face);
-    padding: 12px; position: sticky; top: 0;
-    display: flex; flex-direction: column; max-height: calc(100vh - 146px);
+    padding: 12px 12px 12px 16px; position: sticky; top: 0;
+    display: flex; flex-direction: column; max-height: calc(100vh - 90px);
 }
 @media (max-width: 700px) { .cand-pane { position: static; max-height: 60vh; } }
 .cand-list { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow-y: auto; padding-right: 3px; }
@@ -361,7 +365,7 @@ select option { background: var(--mm-face); }
 
 .party-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 8px; align-items: start; }
 .party-card {
-    background: var(--mm-face); border: 1px solid var(--line);
+    background: var(--mm-inset); border: 1px solid var(--line);
     border-top: 3px solid var(--diff-color, var(--mm-line-strong));
     border-radius: var(--r); overflow: hidden;
     transition: border-color 0.15s, opacity 0.15s;
@@ -388,7 +392,7 @@ select option { background: var(--mm-face); }
    2行ぶん）と同じ高さに揃える。PTごとに枠の位置がずれると人数が読み取りにくい。 */
 .slots { list-style: none; margin: 0; padding: 4px 8px 6px; display: flex; flex-direction: column; gap: 3px; --slot-h: 44px; }
 .slot { display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: var(--r); min-height: var(--slot-h); }
-.slot.filled { background: var(--mm-inset); border: 1px solid var(--line); cursor: grab; }
+.slot.filled { background: var(--mm-face); border: 1px solid var(--line); cursor: grab; }
 .slot.filled:active { cursor: grabbing; }
 .slot.filled.dragging { opacity: 0.4; }
 /* メイン=藍 / サブ=灰。左端の線と名前の色で見分ける（バッジは色に頼らない保険）*/
@@ -436,9 +440,8 @@ select option { background: var(--mm-face); }
  *  ③ ダッシュボード
  * ========================================================= */
 .dash-hero {
-    background: var(--mm-face);
-    border: 1px solid var(--line); border-radius: var(--mm-r-face);
-    padding: 10px 14px 14px; margin-bottom: 16px;
+    border: 1px solid var(--line);
+    padding: 12px 16px 16px;
 }
 .dash-hero-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .dash-hero-head h2 { font-size: 14px; font-weight: 700; color: var(--mm-tx-strong); margin: 0; }
@@ -666,3 +669,4 @@ button.un-chip:hover { border-color: var(--mm-sel-line); background: var(--mm-se
 }
 .solo-name-chip.sub { color: var(--role-sub-text); border-color: var(--line-strong); }
 .solo-name-chip.me { border-color: var(--mm-tx-off); background: var(--mm-line); color: var(--mm-tx-strong); font-weight: 700; }
+.pb-face .mm-empty { padding-inline: 0; }

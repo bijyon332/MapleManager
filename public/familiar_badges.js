@@ -72,7 +72,6 @@ const familiarBadges = (() => {
 
     function sideHTML() {
         const all = BADGES();
-        const done = all.filter(isDone).length;
         const rows = all.map((b) => {
             const n = doneCount(b), on = state.want.includes(b.id), ok = isDone(b);
             const pct = b.fams.length ? n / b.fams.length * 100 : 0;
@@ -87,7 +86,7 @@ const familiarBadges = (() => {
         }).join('');
         return `<div class="mm-face fb-side">
             <section class="mm-sec">
-                <div class="mm-sec-h"><h3>バッジ</h3><span>${all.length}種</span><em class="${done >= GOAL ? 'fb-goal' : ''}">完了 ${done} / ${GOAL}</em></div>
+                <div class="mm-sec-h"><h3>バッジ</h3><span>${all.length}種</span></div>
             </section>
             <div class="fb-list">${rows}</div>
         </div>`;
@@ -108,13 +107,17 @@ const familiarBadges = (() => {
         // 並びは左の一覧と同じ順（選んだ順ではない）
         const sel = BADGES().filter((b) => state.want.includes(b.id));
         const left = new Set(sel.flatMap((b) => b.fams).filter((f) => !got.has(f))).size;
+        const done = BADGES().filter(isDone).length;
+        mmUI.headline('familiar', [
+            { label: '残り', value: sel.length ? `${left}体` : '—', title: '選んだバッジで、まだ取っていないファミリア' },
+            { label: '完了したバッジ', value: `${done} / ${GOAL}`, color: done >= GOAL ? 'var(--mm-ok)' : '', title: `${GOAL}個でファミリアの3枠目が開く` },
+        ]);
         const head = `<section class="mm-sec">
             <div class="mm-sec-h"><h3>集めるファミリア</h3><span>${sel.length ? `${sel.length}バッジ` : 'バッジ未選択'}</span>
                 <div class="mm-sec-r">
                     ${undo ? `<button type="button" class="btn btn-ghost btn-xs" data-fb="undo" title="${esc(undo.label)} の${undo.on ? 'チェック' : 'チェックを外したの'}を取り消す"><i data-lucide="undo-2" class="w-3 h-3"></i>取り消す</button>` : ''}
                     ${got.size ? `<button type="button" class="btn btn-ghost btn-xs" data-fb="clear" title="全バッジのチェック（${got.size}体）を外す。直後なら「取り消す」で戻せる"><i data-lucide="rotate-ccw" class="w-3 h-3"></i>全取り消し</button>` : ''}
                     <label class="flex items-center gap-1.5 text-[12px] text-base-content/70 cursor-pointer"><input type="checkbox" class="checkbox checkbox-xs" data-fb="showgot" ${state.showGot ? 'checked' : ''}>取ったものも表示</label>
-                    <span class="fb-left">残り <b>${sel.length ? left : '—'}</b></span>
                 </div>
             </div>
         </section>`;

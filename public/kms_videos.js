@@ -103,10 +103,12 @@ const kmsVideos = {
         this.root = document.getElementById(rootId);
         this.state = { ...this.DEFAULTS, ...this.load() };
         this.root.innerHTML = `
-            <div id="kmsv-controls" class="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 py-2 mb-3 bg-base-100 border border-base-content/10 rounded-box"></div>
-            <div id="kmsv-list"></div>
-            <p class="text-[10px] text-slate-500 mt-1">after: と OR は YouTube の公式ヘルプに無い演算子で、効かないことがあります。
-                効いていないときは OR統合をオフにするか、アップロード日「今年」＋新しい順で投稿日を確かめてください。</p>`;
+            <div class="mm-face">
+                <section class="mm-sec"><div id="kmsv-controls" class="flex flex-wrap items-center gap-x-5 gap-y-2"></div></section>
+                <div id="kmsv-list" class="kmsv-cols"></div>
+                <section class="mm-sec"><p class="mm-note">after: と OR は YouTube の公式ヘルプに無い演算子で、効かないことがあります。
+                    効いていないときは OR統合をオフにするか、アップロード日「今年」＋新しい順で投稿日を確かめてください。</p></section>
+            </div>`;
         this.renderControls();
         this.render();
     },
@@ -173,21 +175,16 @@ const kmsVideos = {
             const rows = g.jobs.map(job => {
                 const links = this.queries(job).map(q =>
                     `<a href="${this.url(q)}" target="_blank" rel="noopener" class="kmsv-link">${this.esc(q)}</a>`).join('');
-                return `<tr class="border-t border-base-content/10">
-                    <td class="px-2 py-1 whitespace-nowrap align-top w-[46%]">
-                        <span class="text-slate-100 font-bold">${job[0]}</span>
-                        <span class="text-slate-500 text-[10px] ml-1">${job[1] || job[2].join('・')}</span>
-                    </td>
-                    <td class="px-2 py-1">${links}</td>
+                return `<tr>
+                    <td><b class="text-slate-100">${job[0]}</b> <span class="text-slate-500 text-[11px] ml-1">${job[1] || job[2].join('・')}</span></td>
+                    <td>${links}</td>
                 </tr>`;
             }).join('');
-            return `<section class="bg-base-100 border border-base-content/10 rounded-box overflow-hidden break-inside-avoid mb-3">
-                <h2 class="px-2.5 py-1.5 text-sm font-bold text-indigo-300 bg-base-200 border-b border-base-content/10 flex justify-between">
-                    <span>${g.name}</span><span class="text-slate-500 font-normal tabular-nums">${g.jobs.length}</span>
-                </h2>
-                <table class="w-full text-[12px]"><tbody>${rows}</tbody></table>
+            return `<section class="mm-sec">
+                <div class="mm-sec-h"><h3>${g.name}</h3><em>${g.jobs.length}</em></div>
+                <table><tbody>${rows}</tbody></table>
             </section>`;
         }).join('');
-        document.getElementById('kmsv-list').innerHTML = `<div class="kmsv-cols">${sections}</div>`;
+        document.getElementById('kmsv-list').innerHTML = sections;
     }
 };

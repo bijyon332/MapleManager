@@ -860,6 +860,7 @@ const app = {
         const entry = this.APPS[appName];
         if (!entry) return;
         this.currentApp = appName;
+        mmUI.showHeadline(appName);
         this.trackOpen(appName);
 
         // サイドバーから切り替えたときは履歴に積む（ブラウザの戻るで前のアプリへ）。

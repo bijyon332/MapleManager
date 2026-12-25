@@ -411,6 +411,7 @@ const expPlan = {
             const el = document.getElementById(`exp-tab-${t}`);
             if (el) el.classList.toggle('hidden', t !== tab);
         });
+        mmUI.headline(this.APP, []); // 数字を出すのは Account Plan だけ（render で入れる）
         if (tab === 'plan') this.render();
         if (tab === 'buffs') expBuffs.render();
         this.syncWorldNav();
@@ -1037,7 +1038,7 @@ const expPlan = {
             const mpeLeft = L.mpePerWorld - this.mpeUsed(world);
             const allOpen = mine.length > 0 && mine.every(ch => this.isOpen(ch.id));
             return `
-                <div class="mm-face expp-face expp-world">
+                <section class="expp-world">
                     <div class="mm-sec-h expp-h">
                         <h3 class="!text-${col}-400">${wName}</h3>
                         <button class="btn btn-xs gap-1" onclick="${this.NS}.openPicker('${world}')"><i data-lucide="user-check" class="w-3.5 h-3.5"></i>キャラを選ぶ<b class="font-mono text-slate-400">${mine.length}/${all.length}</b></button>
@@ -1050,11 +1051,12 @@ const expPlan = {
                     </div>
                     ${this.poolHTML(world)}
                     ${mine.map(ch => this.charHTML(ch, results.get(ch.id))).join('') || `<p class="mm-sec text-sm text-slate-500">${all.length ? '「キャラを選ぶ」から計画に入れるキャラを選んでください' : `${wName} のキャラがいません`}</p>`}
-                </div>
-                ${this.worldExtraHTML(world, results)}`;
+                    ${this.worldExtraHTML(world, results)}
+                </section>`;
         };
 
         if (!chars.length) {
+            mmUI.headline(this.APP, []);
             root.innerHTML = `<div class="flex flex-col items-center justify-center h-[60vh] text-slate-500 gap-2">
                 <i data-lucide="users" class="w-10 h-10 opacity-30"></i><p class="text-sm">ダッシュボードにキャラがいません</p></div>`;
             if (window.lucide) lucide.createIcons();
@@ -1063,17 +1065,13 @@ const expPlan = {
 
         root.innerHTML = `
         <div class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 items-start">
-            <div id="${this.ID}-inputs" class="expp-col space-y-3 min-w-0">
-                <div class="mm-face"><div class="p-3 px-4 flex flex-wrap items-end gap-3">
+            <div id="${this.ID}-inputs" class="expp-col mm-face expp-face min-w-0">
+                <div class="p-3 px-4 flex flex-wrap items-end gap-3">
                     <label class="flex flex-col gap-1"><span class="expp-lbl">開始日</span>
                         <input type="date" class="input input-sm font-mono w-40" value="${st.start}" onchange="${this.NS}.setDate('start',this.value)"></label>
                     <label class="flex flex-col gap-1"><span class="expp-lbl">期日</span>
                         <input type="date" class="input input-sm font-mono w-40" value="${st.end}" onchange="${this.NS}.setDate('end',this.value)"></label>
                     <span class="text-xs text-slate-500 pb-2">${expDate.diff(st.start, st.end) + 1}日間</span>
-                    <div class="flex-1"></div>
-                    <div class="flex flex-wrap gap-1.5 pb-1">
-                        ${pill('アカウント エピダン/週 ', epicLeft, epicMax)}
-                    </div>
                     <div class="expp-pool ${saunaHave ? 'has' : ''} w-full" title="VIP サウナの時間はアカウントで共有。1日に使う時間（最大8時間）をアカウントで分け合います">
                         <span class="truncate flex items-center gap-1.5">${this.iconHTML('sauna', 'expp-ico-s')}アカウント VIP サウナ <span class="text-slate-500">時間</span></span>
                         <input type="number" min="0" step="0.5" class="input input-xs font-mono w-16 text-right" value="${saunaHave}" onchange="${this.NS}.setPoolSauna(this.value)">
@@ -1082,7 +1080,7 @@ const expPlan = {
                         <select class="select select-xs font-mono w-16" onchange="${this.NS}.setSaunaDay(this.value)">${saunaDayOpts}</select>
                         <span class="text-slate-500">時間</span>
                     </div>
-                </div></div>
+                </div>
                 ${this.extraTopHTML()}
                 ${this.shownWorlds().map(w => worldHTML(w)).join('')}
             </div>
@@ -1090,8 +1088,24 @@ const expPlan = {
         </div>${this.pickerHTML(chars)}`;
         if (window.lucide) lucide.createIcons();
         this.drawChart(results);
+        this.headline(results, epicMax - epicLeft, epicMax);
         if (page) page.scrollTop = keepTop;
         this.fitSide();
+    },
+
+    // ヘッダーの右に出す数字。目標に届く人数・期日・アカウントで分け合うエピダン
+    APP: 'exp',
+    headline(results, epic, epicMax) {
+        const st = this.state, aim = this.onChars().filter(ch => Number(this.cfg(ch.id).target) > 0);
+        const hit = aim.filter(ch => {
+            const r = results.get(ch.id), d = r && r.reachAt[Math.min(300, Number(this.cfg(ch.id).target))];
+            return r && (r.startLv >= Number(this.cfg(ch.id).target) || (d && d <= st.end));
+        }).length;
+        mmUI.headline(this.APP, [
+            { label: '期日までに目標', value: aim.length ? `${hit} / ${aim.length}人` : '—', title: '目標 Lv に期日までに届くキャラの数' },
+            { label: '期日', value: expDate.short(st.end), sub: `${expDate.diff(st.start, st.end) + 1}日間` },
+            { label: 'エピダン/週', value: `${epic}/${epicMax}`, title: 'アカウントで分け合う。ダンジョンごとに1キャラまで' },
+        ]);
     },
 
     // 左右の短い方を画面に留める。画面より長い列は上を先に送り、下の端まで見えてから留まる（列だけのスクロールは作らない）。

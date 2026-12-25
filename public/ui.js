@@ -2,6 +2,7 @@
  * mmUI: 全アプリ共通の小さな画面部品（見た目は style.css の「共通部品」）。
  *  - toast    … 画面の下の知らせ。undo を渡すと数秒間「戻す」が出る。
  *  - skeleton … アプリの読み込みが終わるまで出す骨格。
+ *  - headline … ヘッダーの右に、そのアプリで一番大事な数字を出す。
  *  - 選択の丸 … .mm-seg と上部タブで、選んだものに敷く丸が前の位置から滑る動き（呼び出しは要らない）。
  * Party Builder（iframe）でも読むので、ほかのファイルには頼らない。
  */
@@ -47,6 +48,48 @@ const mmUI = (() => {
         return `<div class="mm-skel is-${type}" role="status" aria-label="読み込み中">${body}</div>`;
     }
 
+    /* ---------- ヘッダーの大事な数字 ----------
+       items: [{ label, value, sub?, color?, title? }]（大事な順に最大3つ。幅が足りないと後ろから消える）。
+       acts:  [{ label, icon?, tone?, title?, onClick }]（どのタブにも効く操作。同期の状態・データなど。tone: ok / warn / err / busy。こちらは消えない）。
+       どちらも文字だけを渡す（HTML にしない）。アプリごとに覚えておき、アプリを切り替えると showHeadline がそのアプリの分を出す。 */
+    const heads = new Map();
+    let headApp = 'planner';
+    function headline(app, items, acts = []) {
+        const sig = JSON.stringify([items, acts]);
+        if (heads.get(app)?.sig === sig) return;
+        heads.set(app, { sig, items, acts });
+        if (app === headApp) showHeadline(app);
+    }
+    function showHeadline(app) {
+        headApp = app;
+        const box = document.getElementById('mm-hl');
+        if (!box) return;
+        const { items = [], acts = [] } = heads.get(app) || {};
+        const make = (tag, text, cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; return n; };
+        const nums = make('div', '', 'mm-hl-nums');
+        nums.append(...items.map(({ label, value, sub, color, title }) => {
+            const el = make('div', '');
+            if (title) el.title = title;
+            const b = make('b', value);
+            if (color) b.style.color = color;
+            el.append(make('span', label), b);
+            if (sub) el.append(make('small', sub));
+            return el;
+        }));
+        const btns = acts.map(({ label, icon, tone = '', title, onClick }) => {
+            const el = make('button', '', `btn btn-sm btn-ghost mm-hl-act ${tone}`);
+            el.type = 'button';
+            el.title = title || label;
+            el.setAttribute('aria-label', label);
+            if (icon) { const i = document.createElement('i'); i.dataset.lucide = icon; i.className = 'w-3.5 h-3.5'; el.append(i); }
+            el.append(make('span', label));
+            el.addEventListener('click', onClick);
+            return el;
+        });
+        box.replaceChildren(nums, ...btns);
+        if (btns.length) window.lucide?.createIcons();
+    }
+
     /* ---------- 選択の丸が滑る動き ----------
        丸そのものは CSS（選ばれたボタンの ::before）が描く。ここは「前の位置からの動き」だけを足すので、動かなくても見た目は正しい。
        各アプリは描き直しで切り替えごと作り直すことがあるため、前の位置は「切り替えの場所＋選択肢の名前」で覚えておく。 */
@@ -83,6 +126,6 @@ const mmUI = (() => {
     const main = document.querySelector('.mm-main');
     if (main) document.documentElement.style.setProperty('--mm-sb', `${main.offsetWidth - main.clientWidth}px`);
 
-    return { toast, skeleton };
+    return { toast, skeleton, headline, showHeadline };
 })();
 window.mmUI = mmUI;

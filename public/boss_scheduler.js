@@ -754,9 +754,8 @@
     }
 
     function memberListView() {
-        const wrap = el("div", { class: "fade-in" });
+        const wrap = el("div", { class: "mm-face pb-face fade-in" });
         const band = state.members.length ? todoBand([], noWishMembers()) : null;
-        if (band) wrap.appendChild(band);
         const panel = el("section", { class: "panel" });
 
         // 追加はインライン入力。ダイアログはiframe内で出せないため使わない。
@@ -772,6 +771,7 @@
                 class: "btn btn-sm btn-primary", onclick: () => addMember(nameInput.value)
             }, icon("user-plus"), "メンバーを追加")
         ));
+        if (band) panel.appendChild(band);
 
         const body = el("div", { class: "panel-body" });
         if (!state.members.length) {
@@ -828,37 +828,15 @@
     function memberDetail() {
         const me = memberById(state.ui.editorMemberId);
         if (!me) { state.ui.editorMemberId = null; return memberListView(); }
-        const wrap = el("div", { class: "fade-in" });
+        const wrap = el("div", { class: "mm-face pb-face fade-in" });
 
+        // 1段目: 一覧へ戻る・誰の画面か・その人の設定
         wrap.appendChild(el("div", { class: "crumb" },
             el("button", {
                 class: "btn btn-sm", onclick: () => { state.ui.editorMemberId = null; saveState(); render(); }
             }, icon("arrow-left"), "メンバー一覧"),
             el("span", { class: "player-dot", style: "background:" + memberColor(me) + ";color:" + memberColor(me) }),
-            el("span", { class: "who", text: displayName(me) })
-        ));
-
-        // ---- キャラクター ----
-        const panel = el("section", { class: "panel" });
-        panel.appendChild(el("div", { class: "panel-head" },
-            el("h2", { text: "キャラクター" }),
-            el("span", { class: "sub", text: "戦闘力とHEXAは「1.2億」「9800万」のような入力を受け付けます" }),
-            el("span", { class: "spacer" }),
-            el("button", {
-                class: "btn btn-sm btn-primary", onclick: () => {
-                    const c = {
-                        id: uid("c"), name: "新しいキャラ", jobId: "",
-                        combatPower: 0, hexa: 0, note: "", isActive: true, updatedAt: now()
-                    };
-                    me.characters.push(c);
-                    state.ui.editorCharId = c.id;
-                    saveState(); render();
-                }
-            }, icon("plus"), "キャラを追加")
-        ));
-
-        const body = el("div", { class: "panel-body" });
-        body.appendChild(el("div", { class: "row", style: "margin-bottom:10px" },
+            el("span", { class: "who", text: displayName(me) }),
             // Discord名は誰でも見られるため欄に出さない（暫定対応）。空欄なら今のまま。
             el("label", { class: "field" }, "Discord名（識別用・非表示）",
                 el("input", {
@@ -895,6 +873,27 @@
                 }
             }, icon("trash-2"), "このメンバーを削除")
         ));
+
+        // ---- キャラクター ----
+        const panel = el("section", { class: "panel" });
+        panel.appendChild(el("div", { class: "panel-head" },
+            el("h2", { text: "キャラクター" }),
+            el("span", { class: "sub", text: "戦闘力とHEXAは「1.2億」「9800万」のような入力を受け付けます" }),
+            el("span", { class: "spacer" }),
+            el("button", {
+                class: "btn btn-sm btn-primary", onclick: () => {
+                    const c = {
+                        id: uid("c"), name: "新しいキャラ", jobId: "",
+                        combatPower: 0, hexa: 0, note: "", isActive: true, updatedAt: now()
+                    };
+                    me.characters.push(c);
+                    state.ui.editorCharId = c.id;
+                    saveState(); render();
+                }
+            }, icon("plus"), "キャラを追加")
+        ));
+
+        const body = el("div", { class: "panel-body" });
 
         if (!me.characters.length) {
             body.appendChild(emptyNode("キャラがまだありません。「キャラを追加」すると、下に参加希望の入力欄が出ます。", "rows"));
@@ -1492,8 +1491,9 @@
     //  ③ ダッシュボード
     // ============================================================
     function renderDashboard() {
-        const root = $("#dash-root");
-        root.textContent = "";
+        const dash = $("#dash-root");
+        dash.textContent = "";
+        const root = dash.appendChild(el("div", { class: "mm-face pb-face" }));
         const ui = state.ui;
         const viewer = memberById(ui.viewerMemberId) || state.members[0] || null;
         ui.viewerMemberId = viewer ? viewer.id : null;
@@ -1503,7 +1503,6 @@
         // ---- A. 自分の所属PT ----
         const hero = el("section", { class: "dash-hero" });
         const head = el("div", { class: "dash-hero-head" },
-            icon("user-check", "w-4 h-4 text-indigo-300"),
             el("h2", { text: "自分の所属PT" }),
             el("span", { class: "spacer" }));
         if (state.members.length) {
@@ -2431,6 +2430,10 @@
         if (window.lucide) window.lucide.createIcons();
     }
 
+    // ホスト（index.html）の中で開いているときは、人数・同期の状態・データをホストのヘッダーに出す（mmUI.headline）。
+    // 単体で開いたとき（共有リンクの閲覧用など）は、この画面の上の帯に出す。
+    const HOST_UI = (() => { try { return window.parent !== window && window.parent.mmUI || null; } catch (_) { return null; } })();
+
     function renderAppBar() {
         const season = currentSeason();
         const input = $("#season-name");
@@ -2442,10 +2445,17 @@
             "メンバー " + state.members.length + " / キャラ " + chars +
             " / 希望 " + state.wishes.length +
             " / 公開PT " + published + (drafts ? "（下書き " + drafts + "）" : "");
+        headItems = [
+            { label: "シーズン", value: season.name || "—", title: "名前は「データ」で変えられます" },
+            { label: "メンバー", value: String(state.members.length), sub: chars + "キャラ" },
+            { label: "公開PT", value: String(published), sub: drafts ? "下書き " + drafts : "", title: "希望 " + state.wishes.length + "件" }
+        ];
 
         renderSyncBadge();
     }
 
+    let headItems = [];
+    const SYNC_TONE = { synced: "ok", saving: "busy", conflict: "err", needkey: "warn", error: "err" };
     const SYNC_LABEL = {
         local:    { text: "ローカルのみ", icon: "hard-drive" },
         synced:   { text: "共有中",       icon: "cloud" },
@@ -2480,14 +2490,18 @@
                 ? "共有DBと同期しています" + (sync.updatedAt ? "（最終更新 " + formatStamp(sync.updatedAt, true) + "）" : "")
                 : "");
         host.appendChild(icon(s.icon, "w-3 h-3"));
-        host.appendChild(document.createTextNode(
-            (VIEW_ONLY && sync.mode === "synced" ? "閲覧のみ" : s.text)
-            + (sync.mode === "synced" && stamp ? " " + stamp : "")));
+        const label = (VIEW_ONLY && sync.mode === "synced" ? "閲覧のみ" : s.text)
+            + (sync.mode === "synced" && stamp ? " " + stamp : "");
+        host.appendChild(document.createTextNode(label));
         host.onclick = () => {
             if (sync.mode === "conflict") return resolveConflict();
             if (sync.mode === "needkey") { $("#btn-data").click(); return; }
             pullRemote();
         };
+        if (HOST_UI) HOST_UI.headline("scheduler", headItems, [
+            { label, icon: s.icon, tone: SYNC_TONE[sync.mode] || "", title: host.title, onClick: () => host.click() },
+            { label: "データ", icon: "database", title: "シーズン名・書き出し・読み込み・編集キー", onClick: () => $("#btn-data").click() }
+        ]);
         if (window.lucide) window.lucide.createIcons();
     }
 
@@ -2650,6 +2664,11 @@
             if (dataBtn) dataBtn.remove();
             const season = $("#season-name");
             if (season) { season.readOnly = true; season.tabIndex = -1; }
+        } else if (HOST_UI) {
+            // 上の帯を出さないので、シーズン名の入力は「データ」の中へ移す
+            $(".app-bar").hidden = true;
+            $("#data-season").append($("#season-name"));
+            $("#data-season").hidden = false;
         }
         wire();
         render();

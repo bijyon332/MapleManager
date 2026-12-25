@@ -27,6 +27,7 @@ BijyonTools の画面を作る・直すときの手順。考え方と決まり�
 
 - 型ごとの骨組みは `docs/ui-guide.md` の 2。
 - 列ごとに `.mm-face` を1つ置き、中を `.mm-sec`（見出しは `.mm-sec-h`）で区切る。箱の中に箱を作らない。
+- 検索・絞り込み・追加の行は、効く表と同じ面の1段目に入れる（背景の上に浮かせない）。一番大事な数字は `mmUI.headline` でヘッダーの右に出す（最大3つ）。書き出し・初期化はヘッダーの「データ」の小窓へ。
 - 結果の場所は入力前から表の形を出す（例: `scouter.js` の `cutSkeletonHTML`、`party_scouter.js` の `skeletonHTML`）。
 - 入力が多いなら Input／Result のタブに分け、「計算する」で Result へ移して一番上から見せる（`scouter.js` の `cur.jump`）。
 - 一度決めたら触らない設定は `details.mm-sec` で畳み、見出しの横に要約を出す（`gear_priority.js` の `optsSummary`）。
