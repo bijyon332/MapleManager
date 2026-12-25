@@ -1095,11 +1095,13 @@ const expPlan = {
     },
 
     // 左右の短い方を画面に留める。画面より長い列は上を先に送り、下の端まで見えてから留まる（列だけのスクロールは作らない）。
-    // 48 は main の上下の余白
+    // 上下の余白は main の設定から読む（上はヘッダーの分が入る）
     fitSide() {
         [`${this.ID}-inputs`, `${this.ID}-results`].forEach(id => {
             const el = document.getElementById(id), page = el && el.closest('main');
-            if (page) el.style.setProperty('--expp-top', Math.min(0, page.clientHeight - 48 - el.offsetHeight) + 'px');
+            if (!page) return;
+            const cs = getComputedStyle(page), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+            el.style.setProperty('--expp-top', Math.min(0, page.clientHeight - pad - el.offsetHeight) + 'px');
         });
         if (!this._fitBound) { this._fitBound = true; window.addEventListener('resize', () => this.fitSide()); }
     },

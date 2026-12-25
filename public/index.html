@@ -43,7 +43,6 @@
             --color-purple-50: #faf5ff; --color-purple-100: #f3e8ff; --color-purple-200: #e9d5ff; --color-purple-300: #d8b4fe; --color-purple-400: #c084fc; --color-purple-500: #a855f7; --color-purple-600: #9333ea; --color-purple-700: #7e22ce; --color-purple-800: #6b21a8; --color-purple-900: #581c87; --color-purple-950: #3b0764;
             --color-pink-50: #fdf2f8; --color-pink-100: #fce7f3; --color-pink-200: #fbcfe8; --color-pink-300: #f9a8d4; --color-pink-400: #f472b6; --color-pink-500: #ec4899; --color-pink-600: #db2777; --color-pink-700: #be185d; --color-pink-800: #9d174d; --color-pink-900: #831843; --color-pink-950: #500724;
             --color-rose-50: #fff1f2; --color-rose-100: #ffe4e6; --color-rose-200: #fecdd3; --color-rose-300: #fda4af; --color-rose-400: #fb7185; --color-rose-500: #f43f5e; --color-rose-600: #e11d48; --color-rose-700: #be123c; --color-rose-800: #9f1239; --color-rose-900: #881337; --color-rose-950: #4c0519;
-            --color-slate-850: #151f32;
             /* daisyUI のテーマ色とサイトのトークン。値は style.css（--mm-*）にだけ書き、ここは参照だけ。
                ここに名前を出すと bg-base-content/5・text-cat-gold のような任意の濃さのクラスを Tailwind が作る。
                書かないと daisyUI の CSS に入っている濃さ（/10 など）しか効かない。 */
@@ -255,8 +254,8 @@
         try { if (localStorage.getItem('mm-sidebar-collapsed') === '1') document.getElementById('sidebar').classList.add('collapsed'); } catch (e) {}
     </script>
 
-    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
-        <header class="h-12 bg-base-100 border-b border-base-content/10 flex items-center pl-2 pr-3 shrink-0 z-10 gap-1">
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0 relative">
+        <header class="mm-bar">
             <!-- Sub Navigation -->
             <nav role="tablist" class="tabs tabs-box tabs-sm flex-nowrap mr-3 shrink-0">
                 <button onclick="app.navigate('dashboard')" id="nav-dashboard"
@@ -449,7 +448,7 @@
             </nav>
             <!-- Dashboard Stats -->
             <div id="dashboard-stats-container"
-                class="flex items-center self-stretch flex-1 min-w-0 overflow-hidden"></div>
+                class="flex items-center self-stretch flex-1 min-w-0"></div>
             <!-- サーバーの切り替えは、上の収入欄の Kronos / Challenger を押して行う（headerStatsHTML）。 -->
             <!-- 右端: 今のアプリの説明（Guide）を開くボタンと時計 -->
             <div id="header-right">
@@ -463,12 +462,10 @@
             </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto [scrollbar-gutter:stable] custom-scrollbar p-6 bg-slate-950">
+        <main class="mm-main flex-1 overflow-y-auto [scrollbar-gutter:stable] custom-scrollbar p-6 bg-slate-950">
             <!-- 本文の幅は全アプリ共通で最大 1600px・中央寄せ。スクロールバーの有無で左端が動かないよう main は幅を空けておく -->
             <div class="max-w-[var(--mm-content-max)] mx-auto pb-10">
                 <div id="view-dashboard" class="fade-in">
-                    <!-- カードの並び: 獲得メル順／自分の並び順（キャラクタータブで並べた順）。renderDashboard で描く。 -->
-                    <div id="dashboard-sortbar" class="flex items-center gap-2 mb-2"></div>
                     <div id="dashboard-list" class="mx-list"></div>
                     <!-- キャラがいないとき: カードの形だけ出して、下に案内と導線を1つ -->
                     <div id="empty-state" class="hidden">
