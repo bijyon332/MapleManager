@@ -81,7 +81,7 @@ const usageStats = {
             </div>`;
 
         if (this.error || !this.data) {
-            this.root.innerHTML = `<div class="max-w-5xl mx-auto space-y-4">${head}
+            this.root.innerHTML = `<div class="max-w-5xl space-y-4">${head}
                 <div class="text-sm ${this.error ? 'text-error' : 'text-base-content/60'}">${this.error || '読み込み中…'}</div></div>`;
             return;
         }
@@ -117,7 +117,7 @@ const usageStats = {
             </div>`;
 
         this.root.innerHTML = `
-            <div class="max-w-5xl mx-auto space-y-4">
+            <div class="max-w-5xl space-y-4">
                 ${head}
                 <div class="stats stats-horizontal bg-base-100 border border-base-content/10 w-full">
                     ${stat('開いた回数', totalOpens, 'text-primary')}

@@ -1,12 +1,14 @@
 /* =========================================================
  *  Guide（サイドバーの Information）
- *  BijyonTools の使い方を1ページで見せる。上にアプリの一覧、下にアプリごとの説明とスクショ。
+ *  左に検索とアプリの一覧、右に選んだアプリの説明とスクショ。何も選んでいないときは「何ができるの？」の一覧。
+ *  上部バーのタブは Apps／Basics／FAQ。URL は #guide/<アプリのキー>・#guide/basics・#guide/faq で、
+ *  各アプリの上部バーの「使い方」（script.js の openGuide）からも、そのアプリの説明に直接来る。
  *  スクショは public/assets/guide/。画面を大きく変えたら撮り直してここの文も直す。
  *  アプリを足したり改名したりしたら APPS_GUIDE も直す。
  * ========================================================= */
 
 const guide = {
-    SHOT_DATE: '2026年10月18日',
+    SHOT_DATE: '2026年12月24日',
 
     // key は script.js の APPS のキー（「開く」ボタンと、今使えない印の確認に使う）。
     APPS_GUIDE: [
@@ -18,8 +20,9 @@ const guide = {
                       '回のページ右上の「リンクをコピー」で、その回だけを開くリンクをコピーできます。Discord に貼ると、タイトルと画像付きで表示されます。',
                       '回のページ左上の「← GMS の一覧へ」（KMS・Column の回ならそれぞれの一覧）か、ヘッダーのボタンで一覧に戻ります。過去の回も残っています。'] },
             { key: 'guide', name: 'Guide', one: 'このページです。各アプリの使い方をまとめています。',
-              steps: ['上の一覧のアプリ名を押すと、そのアプリの説明へ移動します。',
-                      '説明の右上の「開く」で、そのアプリを開けます。'] },
+              steps: ['左の一覧でアプリを選ぶと、使い方とスクショが出ます。「開く」でそのアプリを開けます。',
+                      '左上の検索は、全アプリの説明・基本の操作・よくある質問をまとめて探します。スペースで区切ると、全部を含む所だけに絞ります。',
+                      '各アプリの上のヘッダー右の「使い方」を押すと、そのアプリの説明が開きます。'] },
         ] },
         { group: 'Event', icon: 'party-popper', apps: [
             { key: 'quanah', name: 'Quanah Tools', one: 'Event World: Quanah の装備「Libae\'s Supercharged」6部位のスキルラインとジュエルを登録して、スキルの合計レベル・目標ラインまでの残り・ジュエルのステータス・ジュエル強化の残り素材を出します。手持ちのピースから目標に合う組み合わせも探せます。装備の強化（スターフォース・潜在）にかかる Quanah Crystal の残りと進み、ダンジョン Battlesim のプログラム図鑑と、狩場（Proving Fields）にパーティーのスキル範囲を置いて見る地図、6次スキル（HEXA）の進捗の記録・予測も付いています。',
@@ -39,14 +42,14 @@ const guide = {
                       '「Battle Sim」は、ダンジョン Battlesim で手に入るプログラム全46種の図鑑です。上にフュージョン（Overclocked Fusion）の取る順番、条件付きで取ってもいい組み合わせ（Buffer Overflow・Inspector\'s Stamp ＋ Dependency Injection）、帰還に使う Return Protocol、分類（取る＝優先度 高・低（低の中に Simulation W の注釈枠）／状況次第＝職次第・高速周回用・その他／取ってはいけない／マイナス効果）ごとのアイコン一覧があり、アイコンの下は系統（火力・ホログラム強化・使用型など）で、赤い ! は取る前の注意です。アイコンを押すとそのプログラムの説明に移ります。下の欄で名前や効果を検索したり、分類で絞り込んだりできます。分類は Bijyon の判断、各カードのガイド欄は Shapaz さんのガイド動画、アイコンと効果は GMS クライアントから抽出したデータです。',
                       '「Maps」は、Quanah の狩場 Proving Fields 全9マップを原寸の縮尺で出し、パーティー（最大3人）のスキル範囲を1つずつ置いて見られます。左の「パーティー」で1〜3人目の職業を選ぶと、その人のキャラとスキルのアイコンが並びます。アイコンを選んでマップをクリックすると、クリックした所の真下の足場に置かれ、足元を基準に前・後ろ・上・下にどこまで届くかが枠で出ます（色は人ごと）。キャラのアイコンを選ぶと立ち位置の目印を置けます。「共通」には Sol Janus: Dawn（設置、Lv で大きさが変わる）・Dusk、Erda Fountain と、蝉（はしごにつかまってアイテムだけ拾う人。置くと近くのはしご・ロープに寄ります）があります。「向き」は次に置くものの向きで、置いたあとは下の表の向きのボタンで変えられます。右クリックでいちばん近いものを消し、表の × や「全部消す」でも消せます。Triumph Feather・Soul Seeker・Peck のように敵を追いかけて攻撃するスキルは、当たり判定ではなく敵を探す範囲を点線で描きます。「5次まで」と「VI」で6次強化の前後を切り替え、右上の「50%」「100%」で拡大できます。マップの赤い線が足場とはしご・ロープ、四角がモンスターの当たり判定です。スキル範囲は GMS v.270 のクライアントデータ（Lethe・Evan・Sol Janus: Dawn は maplebuild.kr の KMS の値）、マップは maplemaps.net の画像です。',
                       '「6th Job」では、上部バーの右でダッシュボードのキャラを選び、日付と6次スキルの Lv を入れて「記録する」を押すと、その日の進捗として残ります。入力欄はそのキャラの HEXA Tracker の今の Lv から始まり、記録すると HEXA Tracker の Lv も一番新しい記録に合わせて更新されます（記録も HEXA Tracker のキャラのデータに入ります）。緑の +数字は前回の記録から上がった Lv です。ソルヤヌスは最終ダメージがないので初期状態では集計に入りませんが、行の右端のチェックを入れると欠片・HEXA%（とペース）に入れます（HEXA Tracker の同じチェックと共通、最終ダメージと振り順には入れません）。同じ日付の記録は1件にまとめ、記録一覧の「編集」で直したり、ゴミ箱で消したりできます（「編集」で日付を変えると記録の日付が移ります）。',
-                      '右の「予測と振り順」は、開始日までの直近7日間の平均で1日あたりに使った欠片を出し（記録のない日は前後の記録を直線で結んで埋めてから平均します。開始日を最初の記録より前（6次を始めた日など）にすると、開始日を欠片0として最初の記録まで日割りで埋め、全部の記録を使います）、そのペースで終了日まで進んだときの欠片・HEXA%・最終ダメージ、強化順マップの上限（目標値まで／Lv30 まで）まで振り終わる完了予定日と、どのスキルが何日に何 Lv になるか（振り順）を出します。振り順は KMS（MapleScouter）の順（HEXA Tracker の強化順マップを KMS にしたときと同じ）で、上限・討伐時間・CT・AS0 の設定も同じです。開始日を記録のある日の後にずらすと、それより後の記録は使わずに予測するので、記録と予測の線を見比べられます。「強化順マップを開く」で HEXA Tracker の強化順マップ（効率順・マス・タイムライン）をその場で開けます。',
+                      '右の「予測と振り順」は、開始日までの直近7日間の平均で1日あたりに使った欠片を出し（記録のない日は前後の記録を直線で結んで埋めてから平均します。開始日を最初の記録より前（6次を始めた日など）にすると、開始日を欠片0として最初の記録まで日割りで埋め、全部の記録を使います）、そのペースで終了日まで進んだときの欠片・HEXA%・最終ダメージ、Order Map の上限（目標値まで／Lv30 まで）まで振り終わる完了予定日と、どのスキルが何日に何 Lv になるか（振り順）を出します。振り順は KMS（MapleScouter）の順（HEXA Tracker の Order Map を KMS にしたときと同じ）で、上限・討伐時間・CT・AS0 の設定も同じです。開始日を記録のある日の後にずらすと、それより後の記録は使わずに予測するので、記録と予測の線を見比べられます。「強化順マップを開く」で HEXA Tracker の Order Map（効率順・マス・タイムライン）をその場で開けます。',
                       '強化コストが変わったら、「Jewels」の下の「ジュエル設定」で直せます。「Reference」にスキル・ジュエルの仕様と出典をまとめています。'],
               shots: [['14-libae-gear', '装備管理。左が6部位のスキルラインとジュエル（ラインの色は目標に対する判定）、右がスキルの合計 Lv と目標ライン'],
                       ['18-libae-pieces', '所有ピース。左が部位ごとの手持ちのピース、右がセットソルバーの組み合わせと、その組み合わせでの目標ライン'],
                       ['19-libae-battlesim', 'バトルシム。フュージョンの取る順番、帰還用の Return Protocol、分類ごとのプログラム一覧'],
                       ['22-quanah-enhance', 'Enhance。左が装備ごとの今の★→目標の★・潜在のゴール・残りの Crystal（行を押すと入力欄が開く）、右が合計・手持ちとの差・進み'],
                       ['21-quanah-maps', 'Maps。左で狩場とパーティーの職業・スキルを選び、右のマップをクリックした所にスキル範囲を置く。下の表は置いたものと届く距離'],
-                      ['20-quanah-hexa', '6次進捗。左が日付ごとの6次スキルの Lv の入力と記録一覧、右が終了日までの予測と、強化順マップの順で振ったときの振り順']],
+                      ['20-quanah-hexa', '6次進捗。左が日付ごとの6次スキルの Lv の入力と記録一覧、右が終了日までの予測と、Order Map の順で振ったときの振り順']],
               tip: '入力（装備・ジュエル設定・目標ライン・所有ピース）はこのブラウザに保存されます。別の端末に移すときは、下の「データ」で JSON を保存して、移した先で読み込みます。本家アプリで書き出した JSON も読み込めます。Enhance の入力もこのブラウザに保存されますが、この JSON には入らないので、サイドバー下の Backup で移します。6次進捗の記録は HEXA Tracker のデータと一緒に保存され、記録一覧の「JSON 保存」「読み込み」でキャラごとに移せます。スキルの効果は PTS（10/29〜11/1）時点の情報です。' },
             { key: 'ultima', name: 'Ultima EXP Plan', one: 'ミッション・ウルティマの期間（11/11〜2/9）に、イベントのバフとパス・補給報告の報酬込みで、アカウントのキャラがいつどの Lv になるかを計算します。',
               steps: ['使い方は EXP Simulator の「Account Plan」と同じです。初めて開いたときは、アカウント計画の中身（選んだキャラ・やること・持ち物）を写して始めます。ここで変えてもアカウント計画は変わりません。',
@@ -71,20 +74,20 @@ const guide = {
                       'カード下の帯から、そのキャラの <b>HEXA</b>（HEXA Tracker）・<b>UPGRADE</b>（Upgrade Priority）・<b>SCOUTER</b>・<b>SYMBOL</b>（Symbol Planner）を直接開けます。'],
               shots: [['01-character-manager', 'Dashboard。1キャラ1枚のカードで、右上が獲得メル、ボスアイコンが今週の予定']],
               tip: '「System」では結晶の上限やサーバー名を変えられます。' },
-            { key: 'hexa', name: 'HEXA Tracker', one: 'HEXAスキルの今のレベルを記録して、残りのフラグメントと「次にどれを上げると一番伸びるか」を出します。',
+            { key: 'hexa', name: 'HEXA Tracker', one: 'HEXAスキルの今のレベルを記録して、残りの欠片（フラグメント）と「次にどれを上げると一番伸びるか」を出します。',
               steps: ['Character Manager のカードの「HEXA」から開くと、そのキャラの記録になります。',
                       '「Progress」で各スキルの今のレベルと目標のレベルを入れます。ゲーム画面のスクショからも読み取れます。右端の「含める」を外したスキルは、欠片・エルダ・最終ダメージのどの合計にも入りません。「火力計算外」と出るスキルは最終ダメージが増えないので、レベルの記録だけできます。',
-                      'ソルヤヌスは最終ダメージがないので、初期状態では集計に入りません。行の右端のチェックを入れると、そのキャラだけフラグメント・ソルエルダの必要数に足します（最終ダメージと強化順には入れません）。',
-                      '「Order Map」で、今の進捗から強化の手順が並びます（マス表示・タイムライン表示も可）。上の「データ」で GMS と KMS を切り替えられます。KMS（最初はこちら）は MapleScouter（KMS）の振り順どおりで、ダメージは1回ごとの伸び（その時点から何%伸びるか）を未強化から掛け合わせた値です。GMS は gms-upgrade-tracker の GMS の係数で「最終ダメージ / 消費リソース」が大きい順に並べます（「並べ替え」も使えます）。2つは別々のデータで、混ぜていません。必要なフラグメント・エルダはどちらも GMS の値です。',
+                      'ソルヤヌスは最終ダメージがないので、初期状態では集計に入りません。行の右端のチェックを入れると、そのキャラだけ欠片・ソルエルダの必要数に足します（最終ダメージと強化順には入れません）。',
+                      '「Order Map」で、今の進捗から強化の手順が並びます（マス表示・タイムライン表示も可）。上の「データ」で GMS と KMS を切り替えられます。KMS（最初はこちら）は MapleScouter（KMS）の振り順どおりで、ダメージは1回ごとの伸び（その時点から何%伸びるか）を未強化から掛け合わせた値です。GMS は gms-upgrade-tracker の GMS の係数で「最終ダメージ / 消費リソース」が大きい順に並べます（「並べ替え」も使えます）。2つは別々のデータで、混ぜていません。必要な欠片・エルダはどちらも GMS の値です。',
                       '3rd Skill Core（2026-12-16 実装）も、ほかのスキルと同じく GMS は gms-upgrade-tracker、KMS は MapleScouter の値で計算します。',
-                      '強化順マップの「討伐時間」で戦闘の長さ（30秒〜390秒）を選ぶと、アセント（ボス1体3回まで）と、「CT・AS」タブでCTを選んだスキル（1分・2分・6分、オリジンは最初から6分）の伸びを短い戦闘に合わせて順番を組み直します。同じタブで「AS0」を押したスキルは、GMS だけの攻撃速度0段階で打つ回数が増える分として伸びを +10% にして組み直します。どちらも順番だけに使い、表示のダメージは元の値のままです。',
+                      'Order Map の「討伐時間」で戦闘の長さ（30秒〜390秒）を選ぶと、アセント（ボス1体3回まで）と、「CT・AS」タブでCTを選んだスキル（1分・2分・6分、オリジンは最初から6分）の伸びを短い戦闘に合わせて順番を組み直します。同じタブで「AS0」を押したスキルは、GMS だけの攻撃速度0段階で打つ回数が増える分として伸びを +10% にして組み直します。どちらも順番だけに使い、表示のダメージは元の値のままです。',
                       'KMS の振り順がないシア・エレルライトは、いつも GMS の順です。',
                       'Order Map では、同じスキルが続くレベルは1行（1マス）にまとめています。「上限」は、Progress で決めた目標値で止めるか、全部を Lv.30 まで並べるかの切り替えです。',
-                      'タイムラインは、未強化からの順番をスキルごとの行に並べた図です。横が使ったフラグメント、帯の幅がその一手の消費量、帯の数字が上げた後の Lv です。図の上をドラッグすると、その時点の各スキルの Lv と消費量が下に出ます。バーの白い目印を押すと今の進捗に、緑の % を押すとその割合に届く位置に移ります。',
+                      'タイムラインは、未強化からの順番をスキルごとの行に並べた図です。横が使った欠片、帯の幅がその一手の消費量、帯の数字が上げた後の Lv です。図の上をドラッグすると、その時点の各スキルの Lv と消費量が下に出ます。バーの白い目印を押すと今の進捗に、緑の % を押すとその割合に届く位置に移ります。',
                       '実際に上げたら、効率順の右端の ✓ かマスのクリックで、そのLvが進捗入力に入ります（間違えたら上の「取り消す」）。',
-                      '「Curve」では、フラグメントをどれだけ入れると最終ダメージがどこまで伸びるかをグラフで見られます。「分岐点」は、1レベルの効率が全体の平均まで落ちる所です。Lv.10・20・30 は必要数が跳ね上がるので、前後の数レベルをまとめて比べています。',
+                      '「Curve」では、欠片をどれだけ入れると最終ダメージがどこまで伸びるかをグラフで見られます。「分岐点」は、1レベルの効率が全体の平均まで落ちる所です。Lv.10・20・30 は必要数が跳ね上がるので、前後の数レベルをまとめて比べています。',
                       'サイドバーの HEXA Tracker を開くと職業の一覧（Tracker）が出ます。キャラに紐付かない、職業ごとの試し書きです。上の「Ranking」では、職業ごとの効率ランキング（コスパの良い職）を見られます。行を押すとその職業が開きます。'],
-              shots: [['02-hexa-character', 'キャラごとの強化順マップ。上から順に上げると効率が良い'],
+              shots: [['02-hexa-character', 'キャラごとの Order Map。上から順に上げると効率が良い'],
                       ['03-hexa-ranking', '職業別の HEXA 効率ランキング']] },
             { key: 'gear', name: 'Upgrade Priority', one: '今の装備から「次に何を強化するのが一番お得か」を、メルあたりの伸びが大きい順に並べます。',
               steps: ['Character Manager のカードの「UPGRADE」から開くと、そのキャラの装備として保存されます（サイドバーから開くとキャラに紐付かない仮入力）。',
@@ -189,18 +192,58 @@ const guide = {
     ],
 
     root: null,
+    TABS: ['basics', 'faq'],
+    page: '',      // '' = 一覧、アプリのキー、'basics'、'faq'
+    q: '',
 
-    init(rootId) {
+    init(rootId, sub) {
         this.root = document.getElementById(rootId);
-        // 一覧のアプリ名から説明へ。URL のハッシュはアプリの切り替えに使っているので触らない。
+        this.root.innerHTML = `
+            <div class="gd">
+                <aside class="mm-face gd-side">
+                    <div class="mm-sec">
+                        <label class="input input-sm w-full"><i data-lucide="search" class="w-3.5 h-3.5 text-base-content/40"></i>
+                            <input type="search" placeholder="使い方を検索" aria-label="Guide の中を検索" autocomplete="off"></label>
+                    </div>
+                    <nav class="mm-sec gd-index" aria-label="アプリの一覧"></nav>
+                </aside>
+                <div class="gd-main"></div>
+            </div>`;
+        const input = this.root.querySelector('input[type="search"]');
+        input.addEventListener('input', () => { this.q = input.value; this.renderMain(); });
         this.root.addEventListener('click', (ev) => {
-            const a = ev.target.closest('[data-jump]');
+            const a = ev.target.closest('[data-page]');
             if (!a) return;
             ev.preventDefault();
-            const el = document.getElementById('guide-' + a.dataset.jump);
-            if (el) el.scrollIntoView({ block: 'start' });
+            this.q = input.value = '';
+            this.go(a.dataset.page, a.dataset.hit);
         });
+        document.querySelectorAll('#guide-nav [data-tab]').forEach(b => b.addEventListener('click', () => {
+            this.q = input.value = '';
+            this.go(b.dataset.tab === 'apps' ? '' : b.dataset.tab);
+        }));
+        this.route(sub);
+    },
+
+    apps() { return this.APPS_GUIDE.flatMap(g => g.apps); },
+
+    // URL の #guide/ より後ろの画面にする。知らない名前は一覧。
+    route(sub) {
+        const key = String(sub || '');
+        this.page = this.TABS.includes(key) || this.apps().some(a => a.key === key) ? key : '';
+        this.q = this.root.querySelector('input[type="search"]').value = '';
         this.render();
+    },
+    subpath() { return this.page; },
+
+    // hit は検索から来たときの、その画面の中の何番目の項目か（そこまで送って一瞬光らせる）
+    go(page, hit) {
+        this.page = page;
+        this.render();
+        const url = app.appUrl('guide');
+        if (url !== location.pathname + location.search + location.hash) history.pushState(null, '', url);
+        const el = hit != null && this.root.querySelector(`[data-item="${hit}"]`);
+        if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('is-hit'); }
     },
 
     unavailable(key) {
@@ -209,69 +252,117 @@ const guide = {
     },
 
     render() {
-        const groups = this.APPS_GUIDE;
-        const listRows = groups.map(g => g.apps.map((a, i) => `
-            <tr>
-                ${i === 0 ? `<th rowspan="${g.apps.length}" class="align-top text-base-content/60 font-normal whitespace-nowrap">
-                    <span class="inline-flex items-center gap-1.5"><i data-lucide="${g.icon}" class="w-3.5 h-3.5"></i>${g.group}</span></th>` : ''}
-                <td class="whitespace-nowrap"><a href="#" data-jump="${a.key}" class="link link-hover font-bold text-white">${a.name}</a>
-                    ${this.unavailable(a.key) ? '<span class="text-warning text-xs ml-1" title="今うまく使えません">△</span>' : ''}</td>
-                <td class="text-base-content/80">${a.one}</td>
-            </tr>`).join('')).join('');
+        const tab = this.TABS.includes(this.page) ? this.page : 'apps';
+        document.querySelectorAll('#guide-nav [data-tab]').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
+        this.renderMain();
+        const main = this.root.closest('main');
+        if (main) main.scrollTop = 0;
+    },
 
-        const sections = groups.map(g => g.apps.map(a => this.section(a)).join('')).join('');
+    renderIndex() {
+        // 検索中は右が結果に替わるので、一覧のどれも「いまここ」にしない
+        const at = this.norm(this.q).trim() ? null : this.page;
+        this.root.querySelector('.gd-index').innerHTML =
+            `<a href="#guide" data-page="" ${at === '' ? 'aria-current="page"' : ''}>何ができるの？</a>`
+            + this.APPS_GUIDE.map(g => `<h3>${g.group}</h3>` + g.apps.map(a =>
+                `<a href="#guide/${a.key}" data-page="${a.key}" ${at === a.key ? 'aria-current="page"' : ''}>${a.name}</a>`).join('')).join('');
+    },
 
-        this.root.innerHTML = `
-            <div class="guide max-w-5xl mx-auto space-y-5">
-                <div>
-                    <h2 class="text-xl font-bold text-white">BijyonTools 使い方ガイド</h2>
-                    <p class="text-sm text-base-content/70 mt-1">MapleStory GMS 向けの身内用ツール集です。ブラウザで開くだけで使えます（ログイン不要）。</p>
-                </div>
-
-                <section class="card bg-base-100 border border-base-content/10"><div class="card-body">
-                    <h3 class="card-title text-base">何ができるの？</h3>
-                    <table class="table table-sm guide-table"><tbody>${listRows}</tbody></table>
-                </div></section>
-
-                <section class="card bg-base-100 border border-base-content/10"><div class="card-body">
-                    <h3 class="card-title text-base">基本の操作</h3>
-                    <ul class="guide-ul">${this.BASICS.map(t => `<li>${t}</li>`).join('')}</ul>
-                    <p class="text-xs text-base-content/50 mt-2">※ 画面は${this.SHOT_DATE}時点のものです。キャラの立ち絵の部分は「キャラ画像」の仮の絵にしています。</p>
-                </div></section>
-
-                ${sections}
-
-                <section id="guide-faq" class="card bg-base-100 border border-base-content/10"><div class="card-body">
-                    <h3 class="card-title text-base">よくある質問</h3>
-                    <dl class="space-y-3">${this.FAQ.map(([q, a]) => `
-                        <div><dt class="font-bold text-white">Q. ${q}</dt><dd class="text-sm text-base-content/80 mt-0.5">A. ${a}</dd></div>`).join('')}
-                    </dl>
-                </div></section>
-            </div>`;
+    renderMain() {
+        this.renderIndex();
+        const a = this.apps().find(x => x.key === this.page);
+        this.root.querySelector('.gd-main').innerHTML = this.norm(this.q).trim() ? this.resultsHTML()
+            : a ? this.appHTML(a) : this.page === 'basics' ? this.basicsHTML() : this.page === 'faq' ? this.faqHTML() : this.listHTML();
         if (window.lucide) lucide.createIcons();
     },
 
-    section(a) {
+    listHTML() {
+        return `<div class="mm-face"><div class="mm-sec">
+            <div class="mm-sec-h"><h3>何ができるの？</h3><span>ブラウザで開くだけで使えます（ログイン不要）</span></div>
+            <table class="gd-list"><tbody>${this.APPS_GUIDE.map(g => g.apps.map((a, i) => `
+                <tr class="${i === 0 ? 'is-first' : ''}">
+                    ${i === 0 ? `<th rowspan="${g.apps.length}"><span><i data-lucide="${g.icon}" class="w-3.5 h-3.5"></i>${g.group}</span></th>` : ''}
+                    <td><a href="#guide/${a.key}" data-page="${a.key}">${a.name}</a>${this.unavailable(a.key) ? '<span class="text-warning ml-1" title="今うまく使えません">△</span>' : ''}</td>
+                    <td>${a.one}</td>
+                </tr>`).join('')).join('')}</tbody></table>
+        </div></div>`;
+    },
+
+    appHTML(a) {
         const warn = this.unavailable(a.key);
-        return `
-            <section id="guide-${a.key}" class="card bg-base-100 border border-base-content/10 guide-sec"><div class="card-body">
-                <div class="flex items-start gap-3">
-                    <div class="flex-1 min-w-0">
-                        <h3 class="text-lg font-bold text-white">${a.name}</h3>
-                        <p class="font-bold text-primary mt-0.5">${a.one}</p>
-                    </div>
-                    ${a.key === 'guide' ? '' : `<button type="button" class="btn btn-sm shrink-0" onclick="app.switchApp('${a.key}')">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>開く</button>`}
-                </div>
-                ${warn ? `<div class="alert alert-warning alert-soft text-sm py-2 mt-2">△ 今うまく使えません: ${warn}</div>` : ''}
-                ${(a.shots || []).map(([f, cap]) => `
-                    <div class="mt-3">
-                        <img src="assets/guide/${f}.jpg" alt="${cap}" loading="lazy" class="rounded-lg border border-base-content/10 w-full h-auto">
-                        <div class="text-xs text-base-content/50 text-center mt-1.5">${cap}</div>
-                    </div>`).join('')}
-                <h4 class="font-bold text-white text-sm mt-3">使い方</h4>
-                <ol class="guide-ol">${a.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-                ${a.tip ? `<p class="text-sm text-base-content/80 mt-2"><i data-lucide="lightbulb" class="w-4 h-4 inline -mt-0.5 text-indigo-400"></i> ${a.tip}</p>` : ''}
-            </div></section>`;
+        const shots = a.shots || [];
+        return `<div class="mm-face gd-app ${shots.length ? 'has-shots' : ''}">
+            <div class="mm-sec gd-head">
+                <h3>${a.name}</h3>
+                ${a.key === 'guide' ? '' : `<button type="button" class="btn btn-sm btn-primary" onclick="app.switchApp('${a.key}')"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>開く</button>`}
+                <p>${a.one}</p>
+                ${warn ? `<div class="mm-warn">今うまく使えません: ${warn}</div>` : ''}
+            </div>
+            <div class="mm-sec">
+                <div class="mm-sec-h"><h3>使い方</h3></div>
+                <ol class="gd-ol">${a.steps.map((t, i) => `<li data-item="${i}">${t}</li>`).join('')}</ol>
+                ${a.tip ? `<p class="gd-tip" data-item="tip"><i data-lucide="lightbulb" class="w-4 h-4"></i><span>${a.tip}</span></p>` : ''}
+            </div>
+            ${shots.length ? `<div class="mm-sec gd-shots">
+                <div class="mm-sec-h"><h3>画面</h3><span>${this.SHOT_DATE}時点。キャラとメンバーは仮のものです。押すと大きく開きます</span></div>
+                ${shots.map(([f, cap]) => `<figure><a href="assets/guide/${f}.jpg" target="_blank" rel="noopener"><img src="assets/guide/${f}.jpg" alt="${cap}" loading="lazy"></a><figcaption>${cap}</figcaption></figure>`).join('')}
+            </div>` : ''}
+        </div>`;
+    },
+
+    basicsHTML() {
+        return `<div class="mm-face"><div class="mm-sec"><div class="mm-sec-h"><h3>基本の操作</h3></div>
+            <ul class="gd-ol is-ul">${this.BASICS.map((t, i) => `<li data-item="${i}">${t}</li>`).join('')}</ul></div></div>`;
+    },
+
+    faqHTML() {
+        return `<div class="mm-face"><div class="mm-sec"><div class="mm-sec-h"><h3>よくある質問</h3></div>
+            <dl class="gd-faq">${this.FAQ.map(([q, a], i) => `<div data-item="${i}"><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div></div>`;
+    },
+
+    // ---- 検索 -------------------------------------------------------------
+    // 全角・半角、大文字・小文字、ひらがな・カタカナの違いは無視する。1文字ずつ置き換えるので、
+    // 元の文と位置がずれず、見つけた所をそのまま光らせられる。
+    norm(t) {
+        return Array.from(String(t), c => {
+            const n = c.normalize('NFKC').toLowerCase();
+            const k = n.length === 1 ? n : c;
+            return k >= 'ぁ' && k <= 'ゖ' ? String.fromCharCode(k.charCodeAt(0) + 0x60) : k;
+        }).join('');
+    },
+    plain(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; },
+    esc(t) { return t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); },
+
+    mark(text, words) {
+        const n = this.norm(text), on = new Array(text.length).fill(false);
+        words.forEach(w => { for (let i = n.indexOf(w); i >= 0; i = n.indexOf(w, i + 1)) on.fill(true, i, i + w.length); });
+        let out = '';
+        for (let i = 0; i < text.length;) {
+            let j = i; while (j < text.length && on[j] === on[i]) j++;
+            out += on[i] ? `<mark>${this.esc(text.slice(i, j))}</mark>` : this.esc(text.slice(i, j));
+            i = j;
+        }
+        return out;
+    },
+
+    resultsHTML() {
+        const words = this.norm(this.q).split(/\s+/).filter(Boolean);
+        const has = (t) => { const n = this.norm(t); return words.every(w => n.includes(w)); };
+        const groups = [
+            ...this.apps().map(a => ({ page: a.key, name: a.name, items: [
+                [null, this.plain(a.one)], ...a.steps.map((t, i) => [i, this.plain(t)]), ...(a.tip ? [['tip', this.plain(a.tip)]] : [])] })),
+            { page: 'basics', name: '基本の操作', items: this.BASICS.map((t, i) => [i, this.plain(t)]) },
+            { page: 'faq', name: 'よくある質問', items: this.FAQ.map(([q, a], i) => [i, `${q} ${this.plain(a)}`]) },
+        // アプリの名前だけで当たったときは、その説明の1行目を出す
+        ].map(g => ({ ...g, hits: g.items.filter(([, t]) => has(t)), byName: has(g.name) }))
+            .map(g => ({ ...g, hits: g.hits.length || !g.byName ? g.hits : g.items.slice(0, 1) }))
+            .filter(g => g.hits.length)
+            .sort((a, b) => b.byName - a.byName);
+        const n = groups.reduce((s, g) => s + g.hits.length, 0);
+        return `<div class="mm-face"><div class="mm-sec">
+            <div class="mm-sec-h"><h3>検索結果</h3><span>${n ? `${groups.length}か所のページ・${n}件` : '見つかりません。短い言葉や、別の書き方で試してください'}</span></div>
+            ${groups.map(g => `<section class="gd-res"><h4><a href="#guide/${g.page}" data-page="${g.page}">${this.mark(g.name, words)}</a></h4>
+                <ul>${g.hits.map(([i, t]) => `<li><a href="#guide/${g.page}" data-page="${g.page}" ${i == null ? '' : `data-hit="${i}"`}>${this.mark(t, words)}</a></li>`).join('')}</ul></section>`).join('')}
+        </div></div>`;
     },
 };

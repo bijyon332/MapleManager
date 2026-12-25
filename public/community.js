@@ -96,7 +96,8 @@ color:var(--tx);font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",sy
 .cm .wrap{max-width:1480px}
 .cm .head{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}
 .cm .cm-stat{margin-left:auto;color:var(--mu);font-size:11.5px;font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
-.cm .meg{display:flex;align-items:center;gap:6px;flex:1 1 100%;min-width:0;padding-top:6px;border-top:1px solid var(--ln)}
+/* 狭い幅では補足と件数を次の段へ送る（折り返さないと1文字ずつ縦に割れ、右へはみ出す） */
+.cm .meg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 100%;min-width:0;padding-top:6px;border-top:1px solid var(--ln)}
 .cm h1{font-size:18px;font-weight:700;margin:0;color:var(--mm-tx-strong);white-space:nowrap}
 .cm .sub{color:var(--mu);margin:0;font-size:11.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm .spacer{flex:1}
@@ -126,6 +127,7 @@ border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;margin-bottom
 
 .cm .bar .melabel{font-size:11px;color:var(--mu)}
 .cm .bar #cm-me{min-width:150px}
+.cm .melabel{white-space:nowrap}
 .cm .menote{color:var(--mu);font-size:11px}
 .cm .sync{font-size:11px;color:var(--mu);border:1px solid var(--ln2);border-radius:var(--r);
 padding:1px 8px;white-space:nowrap}
