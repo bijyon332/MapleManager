@@ -1084,9 +1084,8 @@ const app = {
             </button>`;
         const seg = (mode, label) => `<button type="button" aria-pressed="${revMode === mode}" onclick="app.setRevenueMode('${mode}')">${label}</button>`;
         return `
-            <div class="flex items-center gap-2 w-full min-w-0">
-                <div class="mm-seg is-xs" title="収入の集計期間">${seg('weekly', '週')}${seg('monthly', '月')}</div>
-                <div class="flex-1"></div>
+            <div class="flex items-center justify-end w-full min-w-0">
+                <div class="mm-seg" title="収入の集計期間">${seg('weekly', '週')}${seg('monthly', '月')}</div>
                 ${srv('KRONOS', 'Kronos', this.data.config.serverKColor || 'emerald', k)}
                 ${srv('CHALLENGER', 'Challenger', this.data.config.serverCColor || 'purple', c)}
             </div>`;
@@ -1159,16 +1158,6 @@ const app = {
         const statsContainer = document.getElementById('dashboard-stats-container');
         if (statsContainer) {
             statsContainer.innerHTML = this.headerStatsHTML({ revMode, k: { rev: rev(kStats), count: kStats.count }, c: { rev: rev(cStats), count: cStats.count }, worldLimit });
-        }
-
-        const sortBar = document.getElementById('dashboard-sortbar');
-        if (sortBar) {
-            const opt = (key, icon, label, title) => `<button type="button" onclick="app.setDashSort('${key}')" title="${title}" aria-pressed="${dashSort === key}"><i data-lucide="${icon}" class="w-3 h-3"></i>${label}</button>`;
-            sortBar.classList.toggle('hidden', activeChars.length === 0);
-            sortBar.innerHTML = `<div class="mm-seg is-xs">
-                ${opt('meso', 'coins', '獲得メル順', '週の獲得メルが多い順に並べる')}
-                ${opt('manual', 'list-ordered', '自分の並び順', 'キャラクタータブで並べた順に並べる')}
-            </div>`;
         }
 
         if (activeChars.length === 0) {
@@ -1361,6 +1350,9 @@ const app = {
                 </td>
             </tr>`;
         }).join('');
+        // Dashboard のカードの並べ方。「この表の順」はここで並べ直した順なので、選ぶ所もここに置く
+        const dashSort = this.data.config.dashSort === 'manual' ? 'manual' : 'meso';
+        const sortOpt = (key, label, title) => `<button type="button" onclick="app.setDashSort('${key}')" title="${title}" aria-pressed="${dashSort === key}">${label}</button>`;
         if (c) c.innerHTML = activeChars.length ? `
             <div class="flex items-center gap-2 px-4 py-2">
                 <span class="text-[11px] text-base-content/50 font-bold">並べ直す</span>
@@ -1368,6 +1360,8 @@ const app = {
                     <button type="button" onclick="app.sortCharacters('level')" title="Lv の高い順に並べ直す（あとからドラッグで手直しできます）" class="btn btn-xs gap-1"><i data-lucide="arrow-down-wide-narrow" class="w-3 h-3"></i>Lv順</button>
                     <button type="button" onclick="app.sortCharacters('job')" title="職業のグループ順（冒険家・シグナス…）に並べ直す" class="btn btn-xs gap-1"><i data-lucide="swords" class="w-3 h-3"></i>職業順</button>
                 </div>
+                <span class="ml-auto text-[11px] text-base-content/50 font-bold">Dashboard の並び</span>
+                <div class="mm-seg is-xs">${sortOpt('meso', '獲得メル順', 'Dashboard のカードを、週の獲得メルが多い順に並べる')}${sortOpt('manual', 'この表の順', 'Dashboard のカードを、この表と同じ順に並べる')}</div>
             </div>
             <div class="overflow-x-auto border-t border-base-content/10">
                 <table class="table table-sm [&_td]:py-1">
@@ -1393,7 +1387,7 @@ const app = {
     },
 
     // キャラクタータブの行を # 列の取っ手でドラッグして並べ替える。
-    // 並び順は data.characters の配列の順そのもの（保存され、ダッシュボードの「自分の並び順」もこれを使う）。
+    // 並び順は data.characters の配列の順そのもの（保存され、Dashboard の並びで「この表の順」を選ぶとこれを使う）。
     bindCharRowDrag(root) {
         if (!root) return;
         const tbody = root.querySelector('tbody');
@@ -1470,6 +1464,7 @@ const app = {
     setDashSort(key) {
         this.data.config.dashSort = key === 'manual' ? 'manual' : 'meso';
         this.saveData();
+        this.renderCharacters();
         this.renderDashboard();
     },
 
@@ -1988,7 +1983,7 @@ const app = {
                 <td class="px-2 text-right font-mono text-[11px] whitespace-nowrap ${on ? 'text-slate-400' : 'text-slate-700'}">${v ? v.meso.toLocaleString() : '—'}</td>
                 <td class="px-2 text-right font-mono text-[12px] whitespace-nowrap ${on ? 'text-meso font-bold' : 'text-slate-700'}">${v ? Math.floor(v.meso / p).toLocaleString() : '—'}</td>
                 <td class="px-1.5 whitespace-nowrap"><div class="flex gap-0.5">${diffs}</div></td>
-                <td class="pl-1.5 pr-3 whitespace-nowrap"><div class="w-[130px]"><span class="mm-seg ed-ps">${pts}</span></div></td></tr>`;
+                <td class="pl-1.5 pr-3 whitespace-nowrap"><div class="w-[154px]"><span class="ed-ps">${pts}</span></div></td></tr>`;
         };
         const table = part => {
             let last = null;

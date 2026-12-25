@@ -779,7 +779,7 @@
     const CSS = `
 /* 横並び（xl）のとき、左の入力は画面の高さに収めて自分だけでスクロールする。
    ページに合わせて止めるだけだと、左が画面より長いとき右の強化順の最後まで送らないと左の下が出てこない。 */
-.gp{--gp-stick:calc(100dvh - 48px - 48px)}
+.gp{--gp-stick:calc(100dvh - var(--mm-main-top) - 24px)}
 #gp-char-overlay .gp{--gp-stick:calc(94vh - 76px)}
 /* 2列だと1マスが約90pxしかない幅では、部位名を1段目いっぱいに出し、絵と値を下に置く（名前も★も切らない） */
 @media(min-width:1280px) and (max-width:1499px){.gp-cell{display:grid!important;grid-template-columns:24px minmax(0,1fr);gap:0 4px!important;align-content:start}

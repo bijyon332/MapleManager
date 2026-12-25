@@ -104,7 +104,7 @@ color:var(--tx);font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",sy
 
 /* 入力欄は daisyUI の input-sm と同じ見た目。:where で強さを0にし、下の個別の幅指定などが勝つようにする */
 :where(.cm,.cm-veil) :where(input:not([type="checkbox"]),select,textarea){
-background:var(--sf2);border:1px solid var(--mm-line-strong);border-radius:var(--r);color:var(--tx);
+background:var(--sf2);border:1px solid var(--mm-line-strong);border-radius:var(--radius-field);color:var(--tx);
 height:28px;padding:0 8px;font:inherit;font-size:12px;outline:none;min-width:0}
 :where(.cm,.cm-veil) :where(select){appearance:none;padding-right:24px;cursor:pointer;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -119,7 +119,7 @@ background-repeat:no-repeat;background-position:right 7px center;background-size
 .cm .btn-square.btn-ghost:not(.danger):hover{color:var(--tx)}
 
 .cm .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--sf);
-border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;margin-bottom:10px}
+border:1px solid var(--ln);border-radius:var(--mm-r-face);padding:8px 12px;margin-bottom:10px}
 .cm .bar .add{display:flex;gap:6px}
 .cm .bar #cm-new-member{width:130px}
 .cm .bar #cm-new-display{width:120px}
@@ -129,14 +129,14 @@ border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;margin-bottom
 .cm .bar #cm-me{min-width:150px}
 .cm .melabel{white-space:nowrap}
 .cm .menote{color:var(--mu);font-size:11px}
-.cm .sync{font-size:11px;color:var(--mu);border:1px solid var(--ln2);border-radius:var(--r);
+.cm .sync{font-size:11px;color:var(--mu);border:1px solid var(--ln2);border-radius:999px;
 padding:1px 8px;white-space:nowrap}
 .cm .sync.synced{border-color:var(--mm-ok-line);color:var(--mm-ok-soft);background:var(--mm-ok-bg)}
 .cm .sync.saving{border-color:var(--mm-accent);color:var(--mm-accent-pale);background:var(--mm-accent-bg)}
 .cm .sync.local{border-color:var(--ln2);color:var(--mu)}
 .cm .sync.conflict,.cm .sync.needkey,.cm .sync.error{border-color:var(--mm-danger-line);color:var(--mm-danger-soft);background:var(--mm-danger-bg)}
 
-.cm .cm-none{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r)}
+.cm .cm-none{background:var(--sf);border:1px solid var(--ln);border-radius:var(--mm-r-face)}
 .cm .cm-none>.mm-ghost-row{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--ln)}
 .cm .cbody .cm-none{border:0}
 .cm .todo{margin-bottom:12px}
@@ -152,8 +152,8 @@ background:var(--warn);border-radius:var(--r);padding:0 6px}
 .cm .cfoot select{flex:1;min-width:0;font-size:11px;height:22px;padding:0 20px 0 6px}
 
 /* メンバーのカード。見出しの行とキャラのカードを1枚の枠に入れる */
-.cm .mcard{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);margin-bottom:6px;overflow:hidden}
-.cm .mhead{display:flex;align-items:center;gap:8px;padding:5px 8px;cursor:pointer}
+.cm .mcard{background:var(--sf);border:1px solid var(--ln);border-radius:var(--mm-r-face);margin-bottom:6px;overflow:hidden}
+.cm .mhead{display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer}
 .cm .mhead:hover{background:color-mix(in srgb, var(--mm-tx) 3%, transparent)}
 .cm .mdot{width:8px;height:8px;border-radius:50%;flex:none}
 .cm .mname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:260px}
@@ -202,7 +202,7 @@ overflow:hidden;flex:none}
 .cm .addrow .hint{color:var(--mu);font-size:11px}
 
 /* キャラ一覧。daisyUI の table-sm と同じく行を線で区切る（縞は付けない） */
-.cm .tblwrap{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r)}
+.cm .tblwrap{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:var(--mm-r-face)}
 .cm table{width:100%;border-collapse:collapse;min-width:840px}
 .cm th{text-align:left;font-size:11px;color:var(--mm-tx-faint);
 font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
@@ -212,7 +212,7 @@ font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:no
 .cm th .dir{color:var(--mm-accent-soft);margin-left:3px}
 .cm td{padding:2px 8px;height:34px;border-bottom:1px solid var(--ln);vertical-align:middle}
 .cm tbody tr:last-child td{border-bottom:0}
-.cm tbody tr:hover{background:rgb(11 18 34 / .6)}
+.cm tbody tr:hover{background:color-mix(in srgb, var(--mm-inset) 60%, transparent)}
 .cm td.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;color:var(--mm-tx-strong);font-variant-numeric:tabular-nums;text-align:right}
 .cm td .who{display:flex;align-items:center;gap:7px}
 .cm .handle{color:var(--mu);font-size:10.5px;margin-left:6px}
@@ -235,8 +235,8 @@ font-weight:600;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:no
 .cm-veil{position:fixed;inset:0;background:color-mix(in srgb, var(--mm-bg) 80%, transparent);display:flex;align-items:center;
 justify-content:center;padding:20px;z-index:60}
 .cm-veil.top{z-index:70}
-.cm-veil .cm-modal{background:var(--sf);border:1px solid color-mix(in srgb, var(--mm-tx) 15%, transparent);border-radius:var(--r);width:100%;
-max-width:440px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:88vh;overflow:auto}
+.cm-veil .cm-modal{background:var(--sf);border:1px solid color-mix(in srgb, var(--mm-tx) 15%, transparent);border-radius:var(--mm-r-modal);width:100%;
+max-width:440px;padding:16px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:88vh;overflow:auto}
 .cm-veil .cm-modal.wide{max-width:880px}
 .cm-veil h2{font-size:15px;margin:0 0 10px;font-weight:700}
 .cm-veil .fld{margin-bottom:10px}

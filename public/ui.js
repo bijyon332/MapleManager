@@ -2,6 +2,7 @@
  * mmUI: 全アプリ共通の小さな画面部品（見た目は style.css の「共通部品」）。
  *  - toast    … 画面の下の知らせ。undo を渡すと数秒間「戻す」が出る。
  *  - skeleton … アプリの読み込みが終わるまで出す骨格。
+ *  - 選択の丸 … .mm-seg と上部タブで、選んだものに敷く丸が前の位置から滑る動き（呼び出しは要らない）。
  * Party Builder（iframe）でも読むので、ほかのファイルには頼らない。
  */
 const mmUI = (() => {
@@ -45,6 +46,42 @@ const mmUI = (() => {
             : face(sec(1), sec(10));
         return `<div class="mm-skel is-${type}" role="status" aria-label="読み込み中">${body}</div>`;
     }
+
+    /* ---------- 選択の丸が滑る動き ----------
+       丸そのものは CSS（選ばれたボタンの ::before）が描く。ここは「前の位置からの動き」だけを足すので、動かなくても見た目は正しい。
+       各アプリは描き直しで切り替えごと作り直すことがあるため、前の位置は「切り替えの場所＋選択肢の名前」で覚えておく。 */
+    const last = new Map();
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let queued = 0;
+    function slide() {
+        queued = 0;
+        document.querySelectorAll('.tabs-box, .mm-seg').forEach((group) => {
+            if (!group.offsetParent) return;
+            const opts = [...group.children];
+            const i = opts.findIndex((o) => o.classList.contains('tab-active') || o.getAttribute('aria-pressed') === 'true');
+            if (i < 0) return;
+            const now = opts[i];
+            const key = `${group.id || group.parentElement.closest('[id]')?.id}:${opts.map((o) => o.textContent.trim()).join('|')}`;
+            const x = now.offsetLeft, w = now.offsetWidth, was = last.get(key);
+            last.set(key, { i, x, w });
+            if (!was || was.i === i || calm.matches) return;
+            const dx = was.x - x, s = was.w / w;
+            const step = (tx, sx, sy, offset) => ({ transform: `translateX(${tx}px) scale(${sx}, ${sy})`, transformOrigin: '0 50%', offset });
+            // 途中で少し伸び、わずかに行き過ぎてから収まる
+            now.animate([step(dx, s, 1, 0), step(dx * .35, 1.14 + (s - 1) * .4, 1.1, .45), step(dx * -.02, 1, 1.02, .8), step(0, 1, 1, 1)],
+                { duration: 380, easing: 'ease-out', pseudoElement: '::before' });
+        });
+    }
+    const queueSlide = () => { if (!queued) queued = requestAnimationFrame(slide); };
+    // 時計は毎秒書き換わるので数えない
+    new MutationObserver((list) => { if (list.some((m) => m.attributeName || !m.target.closest?.('.mm-clock'))) queueSlide(); })
+        .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-pressed'] });
+    addEventListener('resize', queueSlide);   // 幅が変わったら位置だけ覚え直す
+    queueSlide();
+
+    // 浮いているヘッダーの右端を本文とそろえるため、スクロールバーの幅を CSS（--mm-sb）に渡す
+    const main = document.querySelector('.mm-main');
+    if (main) document.documentElement.style.setProperty('--mm-sb', `${main.offsetWidth - main.clientWidth}px`);
 
     return { toast, skeleton };
 })();
