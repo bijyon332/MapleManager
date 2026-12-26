@@ -1,5 +1,15 @@
 [
   {
+    "id": "col-kms-burst-ratio",
+    "region": "COLUMN",
+    "date": "2026-12-26",
+    "kind": "Column",
+    "title": "職業別 2分瞬間・1分瞬間・継続のダメージ比率",
+    "subtitle": "by Bijyon",
+    "period": "",
+    "summary": "KMS 演武場の上位記録から、46職のダメージが2分瞬間・1分瞬間・継続にどう分かれるかを推定。2分瞬間は15秒／30秒、職業バフは込み／なしで切り替え、職業ごとのダメージ推移も見られます。"
+  },
+  {
     "id": "col-bellona-guide",
     "region": "COLUMN",
     "date": "2026-12-02",
