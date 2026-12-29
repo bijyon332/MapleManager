@@ -89,12 +89,10 @@ const cheatsheet = {
     // 値は Lv160 以上の装備のもの（cube_rates.js の Lv120〜159 の値 +1%）。
     CUBE_KINDS: { T: 'ATT', B: 'Boss', S: 'Stat', A: 'All', C: 'Crit', D: 'CT' },
     CUBE_PRESETS: [
-        { slot: '武器・補助', goal: '3L ATT / Boss', presets: ['- T10 T10', 'T13 B30 B30', 'B35 B30 T10', 'B35 B30 B30'],
-            note: '4枠では拾い切れず、最適でない行でも止まる' },
+        { slot: '武器・補助', goal: '3L ATT / Boss', presets: ['- T10 T10', 'T13 B30 B30', 'B35 B30 T10', 'B35 B30 B30'] },
         { slot: '武器・補助', goal: '2L ATT + 1L Boss', presets: ['T13 T10 T10', 'T13 T10 B30', 'B35 T10 T10'] },
         { slot: '手袋', goal: '1L Crit + 2L Stat', presets: ['C8 S10 S10', 'C8 S10 A7', 'C8 C8 -'] },
-        { slot: '帽子', goal: '−2 + 2L / TP', presets: ['D-2 S10 S10', 'D-2 S10 A7', 'D-2 D-2 -', 'S13 S13 S13'],
-            note: '−4 ＞ −2 + 2L ＞ TP の想定。必要なCTは職で違うので調整する' },
+        { slot: '帽子', goal: '−2 + 2L / TP', presets: ['D-2 S10 S10', 'D-2 S10 A7', 'D-2 D-2 -', 'S13 S13 S13'] },
         { slot: 'ステータス部位', goal: '疑似3L（24%〜）', presets: ['S13 S13 -', 'A10 A7 A7'] },
         { slot: 'ステータス部位', goal: '30%〜', presets: ['S13 S10 S10', 'S13 S10 A7'] },
     ],
@@ -370,32 +368,34 @@ const cheatsheet = {
     },
 
     // ---------------------------------------------------------
-    //  オートキューブの停止条件（行 = 目標、列 = プリセット × 3行）
+    //  オートキューブの停止条件（列 = 目標、行 = プリセット）
+    //  ゲームの設定画面と同じく、1プリセットの3行を縦に並べる。
     // ---------------------------------------------------------
     renderAutoCube() {
         const line = 'border-l border-base-content/10';
-        const cell = (c, i) => {
-            const cls = `px-1.5 py-1 whitespace-nowrap text-right ${i === 0 ? line : ''}`;
-            if (!c || c === '-') return `<td class="${cls} text-slate-700">${c ? '—' : ''}</td>`;
-            return `<td class="${cls}"><span class="text-[11px] ${c[0] === 'A' ? 'text-cat-gold' : 'text-slate-400'}">${this.CUBE_KINDS[c[0]]}</span> <b class="text-white">${c.slice(1).replace('-', '−')}</b></td>`;
-        };
-        const rows = this.CUBE_PRESETS.map(r => `<tr class="border-t border-base-content/10">
-            <td class="px-1.5 py-1 whitespace-nowrap text-slate-400">${r.slot}</td>
-            <td class="px-1.5 py-1 whitespace-nowrap text-slate-100 font-bold">${r.goal}</td>
-            ${[0, 1, 2, 3].map(p => { const c = (r.presets[p] || '').split(' '); return [0, 1, 2].map(i => cell(c[i], i)).join(''); }).join('')}
-            <td class="px-2 py-1 text-[11px] text-slate-400 ${line}">${r.note || ''}</td>
-        </tr>`).join('');
+        const row = c => c === '-' ? `<span></span><span class="text-slate-700">—</span>`
+            : `<span class="${c[0] === 'A' ? 'text-cat-gold' : 'text-slate-400'}">${this.CUBE_KINDS[c[0]]}</span><b class="text-white">${c.slice(1).replace('-', '−')}</b>`;
+        const cell = preset => `<td class="px-2 py-1.5 ${line}">${preset
+            ? `<div class="grid grid-cols-[2.25rem_1.5rem] justify-center gap-x-2 leading-5 [&>:nth-child(even)]:text-right">${preset.split(' ').map(row).join('')}</div>` : ''}</td>`;
+        const list = this.CUBE_PRESETS;
+        const table = `<table class="w-full table-fixed text-[12px] tabular-nums">
+            <colgroup><col style="width:4.5rem">${list.map(() => '<col>').join('')}</colgroup>
+            <thead class="border-b border-base-content/20"><tr><th></th>${list.map(r => `<th class="px-1 pb-1 text-center whitespace-nowrap ${line}">
+                <div class="text-[11px] font-normal text-slate-400">${r.slot}</div><div class="font-bold text-slate-100">${r.goal}</div></th>`).join('')}</tr></thead>
+            <tbody>${[0, 1, 2, 3].map(p => `<tr class="border-t border-base-content/10">
+                <th class="px-1.5 text-left text-[11px] font-bold text-slate-400 whitespace-nowrap">Preset ${p + 1}</th>${list.map(r => cell(r.presets[p])).join('')}</tr>`).join('')}</tbody>
+        </table>`;
+        const notes = [
+            ['1種類だけの3L', 'は 13 / 10 / 10 の1枠で、DP・TP（13が2行・3行）も拾う。'],
+            ['3L ATT / Boss', 'は4枠では拾い切れず、最適でない行でも止まる。'],
+            ['帽子', 'は −4 ＞ −2 + 2L ＞ TP の想定。必要なCTは職で違うので調整する。'],
+            ['付いた All', 'は Stat の条件に足される。付いた Stat は All の条件に足されない。'],
+        ].map(([h, t]) => `<li><b class="text-white">${h}</b>${t}</li>`).join('');
         return this.card('オートキューブの停止条件', 'Lv160以上の装備の値。— は指定なし',
-            `<div class="overflow-x-auto"><table class="w-full text-[12px] tabular-nums">
-                <thead class="text-[11px] text-slate-500 border-b border-base-content/20"><tr>
-                    <th class="text-left px-1.5 pb-1 font-bold">部位</th><th class="text-left px-1.5 pb-1 font-bold">目標（以上）</th>
-                    ${[1, 2, 3, 4].map(n => `<th colspan="3" class="text-center px-1 pb-1 font-bold text-slate-400 ${line}">Preset ${n}</th>`).join('')}
-                    <th class="${line}"></th>
-                </tr></thead><tbody>${rows}</tbody></table></div>
-            <ul class="text-[12px] text-slate-300 leading-5">
-                <li><b class="text-white">1種類だけの3L</b>は 13 / 10 / 10 の1枠で、DP・TP（13が2行・3行）も拾う。</li>
-                <li><b class="text-white">付いた All</b> は Stat の条件に足される。<b class="text-white">付いた Stat</b> は All の条件に足されない。</li>
-            </ul>`);
+            `<div class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_29rem] gap-x-6 gap-y-2">
+                <div class="overflow-x-auto">${table}</div>
+                <ul class="text-[12px] text-slate-300 leading-5 space-y-1">${notes}</ul>
+            </div>`);
     },
 
     render() {
