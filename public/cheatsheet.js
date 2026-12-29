@@ -83,6 +83,20 @@ const cheatsheet = {
     LEVEL_NEAR: 10,   // 数字を出す範囲（±）
     LEVEL_FAR: 40,    // 色の帯で出す範囲（±）
 
+    // ---- オートキューブの停止条件 --------------------------------------------
+    // bi 提供の表（2026-12-29）。1プリセット = 3行ぶんの条件。1マスは「種類 + 値」。
+    // T=攻撃力/魔力% B=ボスダメ% S=メインステ% A=オールステ% C=クリダメ% D=CT（秒）
+    // 値は Lv160 以上の装備のもの（cube_rates.js の Lv120〜159 の値 +1%）。
+    CUBE_KINDS: { T: 'ATT', B: 'Boss', S: 'Stat', A: 'All', C: 'Crit', D: 'CT' },
+    CUBE_PRESETS: [
+        { slot: '武器・補助', goal: '3L ATT / Boss', presets: ['- T10 T10', 'T13 B30 B30', 'B35 B30 T10', 'B35 B30 B30'] },
+        { slot: '武器・補助', goal: '2L ATT + 1L Boss', presets: ['T13 T10 T10', 'T13 T10 B30', 'B35 T10 T10'] },
+        { slot: '手袋', goal: '1L Crit + 2L Stat', presets: ['C8 S10 S10', 'C8 S10 A7', 'C8 C8 -'] },
+        { slot: '帽子', goal: '−2 + 2L / TP', presets: ['D-2 S10 S10', 'D-2 S10 A7', 'D-2 D-2 -', 'S13 S13 S13'] },
+        { slot: 'ステータス部位', goal: '疑似3L（24%〜）', presets: ['S13 S13 -', 'A10 A7 A7'] },
+        { slot: 'ステータス部位', goal: '30%〜', presets: ['S13 S10 S10', 'S13 S10 A7'] },
+    ],
+
     SOURCES: [
         { label: 'MapleStory Wiki: Bosses（入場Lv・ボスLv・必要AF/AUT）', url: 'https://maplestorywiki.net/w/Bosses' },
         { label: 'Mapler House: Boss HP, Level & Force Table（GMS）', url: 'https://www.maplerhouse.com/guide/boss/boss-overview' },
@@ -353,6 +367,37 @@ const cheatsheet = {
             </div>`);
     },
 
+    // ---------------------------------------------------------
+    //  オートキューブの停止条件（列 = 目標、行 = プリセット）
+    //  ゲームの設定画面と同じく、1プリセットの3行を縦に並べる。
+    // ---------------------------------------------------------
+    renderAutoCube() {
+        const line = 'border-l border-base-content/10';
+        const row = c => c === '-' ? `<span></span><span class="text-slate-700">—</span>`
+            : `<span class="${c[0] === 'A' ? 'text-cat-gold' : 'text-slate-400'}">${this.CUBE_KINDS[c[0]]}</span><b class="text-white">${c.slice(1).replace('-', '−')}</b>`;
+        const cell = preset => `<td class="px-2 py-1.5 ${line}">${preset
+            ? `<div class="grid grid-cols-[2.25rem_1.5rem] justify-center gap-x-2 leading-5 [&>:nth-child(even)]:text-right">${preset.split(' ').map(row).join('')}</div>` : ''}</td>`;
+        const list = this.CUBE_PRESETS;
+        const table = `<table class="w-full table-fixed text-[12px] tabular-nums">
+            <colgroup><col style="width:4.5rem">${list.map(() => '<col>').join('')}</colgroup>
+            <thead class="border-b border-base-content/20"><tr><th></th>${list.map(r => `<th class="px-1 pb-1 text-center whitespace-nowrap ${line}">
+                <div class="text-[11px] font-normal text-slate-400">${r.slot}</div><div class="font-bold text-slate-100">${r.goal}</div></th>`).join('')}</tr></thead>
+            <tbody>${[0, 1, 2, 3].map(p => `<tr class="border-t border-base-content/10">
+                <th class="px-1.5 text-left text-[11px] font-bold text-slate-400 whitespace-nowrap">Preset ${p + 1}</th>${list.map(r => cell(r.presets[p])).join('')}</tr>`).join('')}</tbody>
+        </table>`;
+        const notes = [
+            ['1種類だけの3L', 'は 13 / 10 / 10 の1枠で、DP・TP（13が2行・3行）も拾う。'],
+            ['3L ATT / Boss', 'は4枠では拾い切れず、最適でない行でも止まる。'],
+            ['帽子', 'は −4 ＞ −2 + 2L ＞ TP の想定。必要なCTは職で違うので調整する。'],
+            ['付いた All', 'は Stat の条件に足される。付いた Stat は All の条件に足されない。'],
+        ].map(([h, t]) => `<li><b class="text-white">${h}</b>${t}</li>`).join('');
+        return this.card('オートキューブの停止条件', 'Lv160以上の装備の値。— は指定なし',
+            `<div class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_29rem] gap-x-6 gap-y-2">
+                <div class="overflow-x-auto">${table}</div>
+                <ul class="text-[12px] text-slate-300 leading-5 space-y-1">${notes}</ul>
+            </div>`);
+    },
+
     render() {
         const sources = this.SOURCES.map(s =>
             `<a href="${s.url}" target="_blank" rel="noopener" class="text-indigo-300 hover:text-indigo-200 underline decoration-slate-700">${s.label}</a>`).join('<span class="text-slate-700"> / </span>');
@@ -370,6 +415,7 @@ const cheatsheet = {
             </div>
             ${this.renderLevel()}
             ${this.renderCrystal()}
+            ${this.renderAutoCube()}
             <section class="mm-sec"><p class="mm-note">出典 ${sources}</p></section>
         </div>`;
     },
