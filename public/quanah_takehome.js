@@ -517,7 +517,7 @@ const quanahTakehome = (() => {
         st.gear.forEach((r) => {
             if (r.cat === 'ladder') return;
             const x = info(r);
-            if (x && x.slot === 'ring' && x.name && !out.includes(x.name)) out.push(x.name);
+            if (x && x.slot === 'ring' && x.name && !out.some((o) => o.name === x.name)) out.push(x);
         });
         return out;
     }
@@ -532,13 +532,16 @@ const quanahTakehome = (() => {
                 <td class="w-0 whitespace-nowrap"><span class="flex items-center gap-1 text-[11px] text-base-content/60">/<input type="number" min="0" max="500" step="10" value="${goal}" data-qt="drop-goal" data-k="${k}" class="input input-xs w-[4.5rem] font-mono text-right">%</span></td></tr>`;
         };
         // 選べるのは持って帰るリストに入れたアクセ（ラダー用は除く）。ほかの物は「その他」で名前を書く（bi 指定）
-        const names = dropNames();
+        const items = dropNames(), names = items.map((x) => x.name);
         const rows = d.rows.map((r) => {
             const other = r.other || (r.name && !names.includes(r.name));
+            // 選んだ装備のアイコン（bi 指定）。その他・未選択は空の丸
+            const it = !other && items.find((x) => x.name === r.name);
+            const ico = icon(it || { slot: 'ring' });
             const sel = `<select data-qt="drop-pick" data-id="${r.id}" class="select select-xs ${other ? 'w-[9rem] shrink-0' : 'w-full'}">${opts([['', '選ぶ'], ...names.map((n) => [n, n]), ['__other', 'その他']], other ? '__other' : r.name)}</select>`;
             const txt = other ? `<input type="text" maxlength="32" value="${esc(r.name)}" placeholder="装備の名前" data-qt="drop-name" data-id="${r.id}" class="input input-xs flex-1 min-w-0">` : '';
             return `<tr>
-                <td><div class="flex items-center gap-1">${sel}${txt}</div></td>
+                <td><div class="flex items-center gap-1.5">${ico}${sel}${txt}</div></td>
                 <td class="w-0"><select data-qt="drop-meso" data-id="${r.id}" class="select select-xs w-[5rem] font-mono" title="メル確">${opts(PCT_OPTS.map((v) => [v, v ? `${v}%` : '—']), Number(r.meso) || 0)}</select></td>
                 <td class="w-0"><select data-qt="drop-item" data-id="${r.id}" class="select select-xs w-[5rem] font-mono" title="ドロ">${opts(PCT_OPTS.map((v) => [v, v ? `${v}%` : '—']), Number(r.item) || 0)}</select></td>
                 <td class="w-0"><button type="button" class="btn btn-xs btn-ghost btn-square text-base-content/40" data-qt="drop-del" data-id="${r.id}" title="この行を消す" aria-label="この行を消す"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></td>
