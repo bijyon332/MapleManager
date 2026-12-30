@@ -90,16 +90,26 @@ const quanahTakehome = (() => {
         f3: 'fake3以上', s33: '33%以上', s36: '36%以上',
         ct2m2: 'CT-2 メイン10×2', ct4m1: 'CT-4 メイン10',
         c1m2: 'クリダメ8 メイン10×2', c2: 'クリダメ8×2', c2m1: 'クリダメ8×2 メイン10',
-        a2: 'AMA 2L', a3: 'AMA 3L', dp: 'ダブルプライム', a2b: 'AMA 2L＋ボス',
+        // AMA（攻撃力%・魔力%）は「3L」などでは数字が分かりにくいので％で出す（bi 指定）。合計がその％以上
+        a20: 'AMA 20%以上', a30: 'AMA 30%以上', a33: 'AMA 33%以上', a36: 'AMA 36%以上', a39: 'AMA 39%以上',
+    };
+    // ダブルプライムと AMA＋ボスは装備の Lv で数字が変わる（Lv160 以上はプライム 13・ノンプライム 10、未満は 12・9）
+    const goalName = (g, lv) => {
+        const P = lv >= 160 ? 13 : 12, N = lv >= 160 ? 10 : 9;
+        if (g === 'dp') return `AMA ${P}%×2（ダブルプライム）`;
+        if (g === 'a2b') return `AMA ${P}%＋${N}%＋ボス`;
+        return GOAL_NAME[g] || '';
     };
     const goalsFor = (slot) => {
-        if (slot === 'emblem') return ['a2', 'a3', 'dp'];
-        if (slot === 'weapon' || slot === 'secondary') return ['a2', 'a3', 'dp', 'a2b'];
+        if (slot === 'emblem') return ['a20', 'a30', 'a33', 'dp', 'a36', 'a39'];
+        if (slot === 'weapon' || slot === 'secondary') return ['a20', 'a30', 'a33', 'dp', 'a36', 'a39', 'a2b'];
         if (slot === 'hat') return ['f3', 's33', 's36', 'ct2m2', 'ct4m1'];
         if (slot === 'gloves') return ['f3', 's33', 's36', 'c1m2', 'c2', 'c2m1'];
         return ['f3', 's33', 's36'];
     };
-    const defaultGoal = (slot) => goalsFor(slot)[0];
+    // 初期値は装備が 33%以上、武器・補助武器・エンブレムは AMA 33%以上（bi 指定）
+    const defaultGoal = (slot) => (goalsFor(slot).includes('a33') ? 'a33' : 's33');
+    const OLD_GOAL = { a2: 'a20', a3: 'a30' };
 
     // タブの中の切り替え（bi 指定）: まとめ（終わっていないものを全部）／装備（Mapae・Badge 込み）／ラダー用（引き継ぐ元の装備と復旧用の素体）／ドロ装備／6次・ファミリア
     const VIEWS = [['dash', 'まとめ'], ['gear', '装備'], ['ladder', 'ラダー用'], ['drop', 'ドロ装備'], ['other', '6次・ファミリア']];
@@ -147,6 +157,7 @@ const quanahTakehome = (() => {
         if (!VIEWS.some(([k]) => k === st.view)) st.view = 'dash';
         if (!CATS.some((c) => c.key === st.cat) && st.cat !== 'mapae') st.cat = 'eternal';
         st.gear = st.gear.filter((r) => r && (ITEM[r.k] || r.k === 'free'));
+        st.gear.forEach((r) => { if (OLD_GOAL[r.pg]) r.pg = OLD_GOAL[r.pg]; });
         nextId = [...st.gear, ...st.fam, ...st.hexa, ...st.mapae, ...st.drop.rows].reduce((a, r) => Math.max(a, Number(r.id) || 0), 0) + 1;
         return st;
     }
@@ -215,8 +226,11 @@ const quanahTakehome = (() => {
                 case 'c1m2': return n('crit') >= 1 && n('main', 10) >= 2;
                 case 'c2': return n('crit') >= 2;
                 case 'c2m1': return n('crit') >= 2 && n('main', 10) >= 1;
-                case 'a2': return n('att') >= 2;
-                case 'a3': return n('att') >= 3;
+                case 'a20': return sum(['att']) >= 20;
+                case 'a30': return sum(['att']) >= 30;
+                case 'a33': return sum(['att']) >= 33;
+                case 'a36': return sum(['att']) >= 36;
+                case 'a39': return sum(['att']) >= 39;
                 case 'dp': return n('att', prime('att')) >= 2;
                 case 'a2b': return a[0].k === 'att' && n('att') >= 2 && n('boss') >= 1;
                 default: return false;
@@ -355,7 +369,7 @@ const quanahTakehome = (() => {
                 <select data-qt="prot" data-id="${id}" class="select select-xs w-[6.5rem]" title="破壊防止" ${c.tgt > 15 ? '' : 'disabled'}>${opts(PROT, r.prot || 'none')}</select>${lad ? cntSel('sfN', id, c.sfN, c.n, !(c.tgt > 0)) : check('sfDone', id, r.sfDone, 'スターフォースが終わった', !(c.tgt > 0))}</div>
                 <div class="qe-under">${c.tgt > 0 ? (c.sfRem ? `<span>期待値 ${fmt(c.sfPer)}${lad && c.n > 1 ? ' /個' : ''}</span>` : '') : ''}</div>`
             : '<div class="qt-pair"><span class="text-[11px] text-base-content/40">★なし</span></div>';
-        const potCell = x.checkOnly ? '' : `<div class="qt-pair"><select data-qt="pg" data-id="${id}" class="select select-xs flex-1 min-w-0">${opts([['', 'なし'], ...goalsFor(x.slot).map((g) => [g, GOAL_NAME[g]])], r.pg)}</select>${lad ? cntSel('potN', id, c.potN, c.n, !r.pg) : check('potDone', id, r.potDone, '潜在がゴールに届いた', !r.pg)}</div>
+        const potCell = x.checkOnly ? '' : `<div class="qt-pair"><select data-qt="pg" data-id="${id}" class="select select-xs flex-1 min-w-0">${opts([['', 'なし'], ...goalsFor(x.slot).map((g) => [g, goalName(g, x.lv)])], r.pg)}</select>${lad ? cntSel('potN', id, c.potN, c.n, !r.pg) : check('potDone', id, r.potDone, '潜在がゴールに届いた', !r.pg)}</div>
             <div class="qe-under">${r.pg ? (!c.potRem ? '' : c.pr ? `<span title="レジェで1回振って届く確率">1回 ${pctFine(c.pr.p)}</span><span>約 ${fmt(c.pr.rolls)}回</span>` : '<span class="text-warning">この部位では出ない</span>') : ''}</div>`;
         const allDone = c.all > 0 && c.left < 0.5;
         return `<tr>
@@ -432,7 +446,7 @@ const quanahTakehome = (() => {
                 <td><div class="qt-pair"><select data-qt="mp-tgt" data-id="${m.id}" class="select select-xs font-mono w-[4.5rem]">${opts(Array.from({ length: max + 1 }, (_, i) => [i, i ? `${i}★` : '—']), c.tgt)}</select>
                     <select data-qt="mp-prot" data-id="${m.id}" class="select select-xs w-[6.5rem]" title="破壊防止" ${c.tgt > 15 ? '' : 'disabled'}>${opts(PROT, m.prot || 'none')}</select>${check('mp-done', m.id, m.done, 'Mapae の★が終わった', !(c.tgt > 0))}</div>
                     <div class="qe-under">${c.tgt > 0 ? (m.done ? '' : `<span>欠片 ${fmt(c.sfAll)}</span><span>破壊 約${(c.resAll / (sf.mapae.restore || 1)).toFixed(1)}回</span>`) : ''}</div></td>
-                <td><div class="qt-pair"><select data-qt="mp-pg" data-id="${m.id}" class="select select-xs flex-1 min-w-0">${opts([['', 'なし'], ...goalsFor('heart').map((g) => [g, GOAL_NAME[g]])], m.pg || '')}</select>${check('mp-potDone', m.id, m.potDone, 'Mapae の潜在がゴールに届いた', !m.pg)}</div>
+                <td><div class="qt-pair"><select data-qt="mp-pg" data-id="${m.id}" class="select select-xs flex-1 min-w-0">${opts([['', 'なし'], ...goalsFor('heart').map((g) => [g, goalName(g, 160)])], m.pg || '')}</select>${check('mp-potDone', m.id, m.potDone, 'Mapae の潜在がゴールに届いた', !m.pg)}</div>
                     <div class="qe-under">${m.pg && !m.potDone && c.pr ? `<span>1回 ${pctFine(c.pr.p)}</span><span>約 ${fmt(c.pr.rolls)}回</span>` : ''}</div></td>
                 <td class="text-right font-mono qe-num qe-total">${c.resAll > 0.5 ? `${allDone ? `<span class="text-success font-bold">${fmt(c.resAll)}</span>` : `<b>${fmt(c.resAll)}</b>`}<div class="qe-under justify-end"><span>復元</span></div>` : '<span class="text-base-content/30">—</span>'}</td>
                 <td class="text-right font-mono qe-num qe-total">${c.fragAll > 0 ? `${allDone ? `<span class="text-success font-bold">${fmt(c.fragAll)}</span><div class="qe-under justify-end"><span class="text-success font-bold">済</span></div>` : `<b>${fmt(c.fragAll)}</b>`}` : '<span class="text-base-content/30">—</span>'}</td>
@@ -546,7 +560,7 @@ const quanahTakehome = (() => {
             if (x.obtain && !r.got) left.push(tag('入手'));
             const more = (k) => (x.cat === 'ladder' ? ` あと${k}個` : '');
             if (c.sfRem > 0) left.push(tag(`★${c.tgt}${more(c.sfRem)}`, `期待値 ${fmt(c.sfPer)} QC`));
-            if (c.potRem > 0) left.push(tag(`潜在 ${esc(GOAL_NAME[r.pg] || '')}${more(c.potRem)}`, c.pr ? `約${fmt(c.pr.rolls)}回` : ''));
+            if (c.potRem > 0) left.push(tag(`潜在 ${esc(goalName(r.pg, x.lv))}${more(c.potRem)}`, c.pr ? `約${fmt(c.pr.rolls)}回` : ''));
             if (!left.length) return;
             const v = x.cat === 'ladder' ? 'ladder' : 'gear';
             gear.push(`<tr class="qe-row" data-qt-jump="${v}" data-cat="${x.cat}">
@@ -557,7 +571,7 @@ const quanahTakehome = (() => {
         mps.forEach(({ m, c }) => {
             const ml = [];
             if (c.tgt > 0 && !m.done) ml.push(tag(`★${c.tgt}`));
-            if (m.pg && !m.potDone) ml.push(tag(`潜在 ${esc(GOAL_NAME[m.pg] || '')}`));
+            if (m.pg && !m.potDone) ml.push(tag(`潜在 ${esc(goalName(m.pg, 160))}`));
             if (!ml.length) return;
             gear.push(`<tr class="qe-row" data-qt-jump="gear" data-cat="mapae">
                 <td><div class="qe-name"><span class="qe-ico qe-ico-svg"><i data-lucide="badge" class="w-4 h-4"></i></span><span class="font-bold truncate">Inspector's Mapae</span><span class="qe-sub shrink-0">Mapae</span></div></td>
@@ -674,7 +688,7 @@ const quanahTakehome = (() => {
         if (a === 'add') {
             const cat = el.dataset.cat, sel = root.querySelector(`[data-qt="addsel"][data-cat="${cat}"]`), k = sel ? sel.value : '';
             const ladExtra = cat === 'ladder' ? { cat: 'ladder', n: 1, sfN: 0, potN: 0 } : {};
-            if (k === 'free') st.gear.push({ id: nextId++, k: 'free', cat: cat === 'ladder' ? 'ladder' : 'etc', name: '', slot: 'ring', lv: 200, tgt: MAX_STAR, sfDone: false, pg: 'f3', potDone: false, prot: 'none', ...ladExtra });
+            if (k === 'free') st.gear.push({ id: nextId++, k: 'free', cat: cat === 'ladder' ? 'ladder' : 'etc', name: '', slot: 'ring', lv: 200, tgt: MAX_STAR, sfDone: false, pg: 's33', potDone: false, prot: 'none', ...ladExtra });
             else if (ITEM[k]) {
                 // 同じ区分の最後の行のすぐ後ろに足す
                 const last = st.gear.map((r) => info(r).cat).lastIndexOf(cat);
