@@ -670,6 +670,18 @@ const quanahHexa = (() => {
         el.addEventListener('click', (ev) => { const t = ev.target.closest && ev.target.closest('button[data-qh]'); if (active && t && el.contains(t)) onClick(t); });
     }
 
-    return { mount, setActive, bind, pickChar, refresh };
+    // Take Home タブ（quanah_takehome.js）の6次の欄が使う: キャラの一覧と、今の HEXA の進み（6th Job タブの「HEXA %」と同じ数え方）
+    function progress(charId) {
+        if (!ready()) return null;
+        const char = chars().find((c) => String(c.id) === String(charId)); if (!char) return null;
+        const e = entry(String(char.id)); curTid = e.tid;
+        const classId = classIdOf(char); if (!classId) return null;
+        const skills = boardSkills(classId);
+        const st = stats(fullLevels(e.t.levels, skills), skills);
+        const last = e.records[e.records.length - 1];
+        return { pct: st.pct, frag: st.frag, fragMax: st.fragMax, lastDate: last ? last.date : null };
+    }
+
+    return { mount, setActive, bind, pickChar, refresh, chars, progress, ensureDeps, ready: () => ready() };
 })();
 window.quanahHexa = quanahHexa;
