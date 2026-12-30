@@ -90,26 +90,29 @@ const quanahTakehome = (() => {
         f3: 'fake3以上', s33: '33%以上', s36: '36%以上',
         ct2m2: 'CT-2 メイン10×2', ct4m1: 'CT-4 メイン10',
         c1m2: 'クリダメ8 メイン10×2', c2: 'クリダメ8×2', c2m1: 'クリダメ8×2 メイン10',
-        // AMA（攻撃力%・魔力%）は「3L」などでは数字が分かりにくいので％で出す（bi 指定）。合計がその％以上
-        a20: 'AMA 20%以上', a30: 'AMA 30%以上', a33: 'AMA 33%以上', a36: 'AMA 36%以上', a39: 'AMA 39%以上',
     };
-    // ダブルプライムと AMA＋ボスは装備の Lv で数字が変わる（Lv160 以上はプライム 13・ノンプライム 10、未満は 12・9）
+    // AMA（攻撃力%・魔力%）は「3L」などでは数字が分かりにくいので合計の％で出す（bi 指定）。
+    // 数字は装備の Lv で変わる（Lv160 以上はプライム 13・ノンプライム 10、未満は 12・9。bi の「33%」は 13 の装備のときの数字）。
+    // 1行目はいつもプライムなので3行は最低 P+N+N。a20=N+N（2行）、a33=P+N+N、a36=P+P+N、a39=P+P+P
+    const AMA_SUM = { a20: (P, N) => N + N, a33: (P, N) => P + N + N, a36: (P, N) => P + P + N, a39: (P, N) => P * 3 };
+    const amaPN = (lv) => (lv >= 160 ? [13, 10] : [12, 9]);
     const goalName = (g, lv) => {
-        const P = lv >= 160 ? 13 : 12, N = lv >= 160 ? 10 : 9;
+        const [P, N] = amaPN(lv);
+        if (AMA_SUM[g]) return `AMA ${AMA_SUM[g](P, N)}%以上`;
         if (g === 'dp') return `AMA ${P}%×2（ダブルプライム）`;
         if (g === 'a2b') return `AMA ${P}%＋${N}%＋ボス`;
         return GOAL_NAME[g] || '';
     };
     const goalsFor = (slot) => {
-        if (slot === 'emblem') return ['a20', 'a30', 'a33', 'dp', 'a36', 'a39'];
-        if (slot === 'weapon' || slot === 'secondary') return ['a20', 'a30', 'a33', 'dp', 'a36', 'a39', 'a2b'];
+        if (slot === 'emblem') return ['a20', 'a33', 'dp', 'a36', 'a39'];
+        if (slot === 'weapon' || slot === 'secondary') return ['a20', 'a33', 'dp', 'a36', 'a39', 'a2b'];
         if (slot === 'hat') return ['f3', 's33', 's36', 'ct2m2', 'ct4m1'];
         if (slot === 'gloves') return ['f3', 's33', 's36', 'c1m2', 'c2', 'c2m1'];
         return ['f3', 's33', 's36'];
     };
-    // 初期値は装備が 33%以上、武器・補助武器・エンブレムは AMA 33%以上（bi 指定）
+    // 初期値は装備が 33%以上、武器・補助武器・エンブレムは AMA 33%以上（Lv160 未満は 30%）（bi 指定）
     const defaultGoal = (slot) => (goalsFor(slot).includes('a33') ? 'a33' : 's33');
-    const OLD_GOAL = { a2: 'a20', a3: 'a30' };
+    const OLD_GOAL = { a2: 'a20', a3: 'a33', a30: 'a33' };
 
     // タブの中の切り替え（bi 指定）: まとめ（終わっていないものを全部）／装備（Mapae・Badge 込み）／ラダー用（引き継ぐ元の装備と復旧用の素体）／ドロ装備／6次・ファミリア
     const VIEWS = [['dash', 'まとめ'], ['gear', '装備'], ['ladder', 'ラダー用'], ['drop', 'ドロ装備'], ['other', '6次・ファミリア']];
@@ -226,11 +229,7 @@ const quanahTakehome = (() => {
                 case 'c1m2': return n('crit') >= 1 && n('main', 10) >= 2;
                 case 'c2': return n('crit') >= 2;
                 case 'c2m1': return n('crit') >= 2 && n('main', 10) >= 1;
-                case 'a20': return sum(['att']) >= 20;
-                case 'a30': return sum(['att']) >= 30;
-                case 'a33': return sum(['att']) >= 33;
-                case 'a36': return sum(['att']) >= 36;
-                case 'a39': return sum(['att']) >= 39;
+                case 'a20': case 'a33': case 'a36': case 'a39': { const [P, N] = amaPN(lv); return sum(['att']) >= AMA_SUM[goal](P, N); }
                 case 'dp': return n('att', prime('att')) >= 2;
                 case 'a2b': return a[0].k === 'att' && n('att') >= 2 && n('boss') >= 1;
                 default: return false;
