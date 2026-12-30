@@ -1286,9 +1286,7 @@ tr.mm-drop-after > td { box-shadow: inset 0 -2px 0 var(--mm-accent-mid); }
 .qm-map > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .qm-box { position: absolute; border: 2px solid var(--qm-c); background: color-mix(in oklab, var(--qm-c) 12%, transparent); pointer-events: none; }
 .qm-box.qm-search { border-style: dashed; background: color-mix(in oklab, var(--qm-c) 5%, transparent); }
-/* 範囲が敵の当たり判定に重なったら赤。重なった敵の当たり判定も赤く塗る */
-.qm-box.qm-hit { background: color-mix(in oklab, var(--qm-c) 16%, transparent); }
-.qm-box.qm-search.qm-hit { background: color-mix(in oklab, var(--qm-c) 7%, transparent); }
+/* 範囲に重なった敵の当たり判定を赤く塗る（範囲は人の色のまま） */
 .qm-mob { position: absolute; border: 2px solid var(--mm-danger); background: color-mix(in oklab, var(--mm-danger-fill) 40%, transparent); pointer-events: none; }
 .qm-hit-n { color: var(--mm-danger); font-weight: 700; }
 /* スキルを置いた点（足元）。アイコンは足元の上に乗せる */

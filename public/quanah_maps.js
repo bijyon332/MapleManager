@@ -24,7 +24,6 @@ const quanahMaps = (() => {
     const TIERS = [['Basic', 270], ['Intermediate', 280], ['Advanced', 290]];
     const SLOT_COLORS = ['var(--mm-cat-indigo)', 'var(--mm-cat-gold)', 'var(--mm-cat-green)'];
     const COMMON_COLOR = 'var(--mm-cat-gray)';
-    const HIT_COLOR = 'var(--mm-danger)'; // 敵の当たり判定に重なった範囲の色
     const CHAR_ICON = { lethe: 'ASMODIAN_Lethe', hero: 'EXPLORER_Hero', bishop: 'EXPLORER_Bishop', evan: 'HERO_Evan', angelicbuster: 'NOVA_AngericBuster', lynn: 'JIANGHU_Lynn', hayato: 'SENGOKU_Hayato', erellight: 'SHINE_ErelLight' };
     const CHAR_H = 90; // 立ち絵の高さ（ゲームの px、目安）
     // 蝉のアイコン（はしごにつかまる虫）
@@ -229,7 +228,7 @@ const quanahMaps = (() => {
                 const s = it.t === 'skill' ? skillOf(it.job, it.id) : null;
                 const hits = hitsOf(m, b);
                 hits.forEach((h) => hitMobs.add(h));
-                return `<div class="qm-box ${s && s.search ? 'qm-search' : ''} ${hits.length ? 'qm-hit' : ''}" style="--qm-c:${hits.length ? HIT_COLOR : colorOf(it)};left:${pct(b.left, m.w)};top:${pct(b.top, m.h)};width:${pct(b.w, m.w)};height:${pct(b.h, m.h)}"></div>`;
+                return `<div class="qm-box ${s && s.search ? 'qm-search' : ''}" style="--qm-c:${colorOf(it)};left:${pct(b.left, m.w)};top:${pct(b.top, m.h)};width:${pct(b.w, m.w)};height:${pct(b.h, m.h)}"></div>`;
             }).join('');
         const mobs = [...hitMobs].map(([x, y, w, h]) => `<div class="qm-mob" style="left:${pct(x, m.w)};top:${pct(y, m.h)};width:${pct(w, m.w)};height:${pct(h, m.h)}"></div>`).join('');
         const marks = items.map((it) => {
