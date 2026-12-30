@@ -427,7 +427,8 @@ const quanahTakehome = (() => {
     }
     // 22★から 23・24・25★にするのに壊れる回数＝要る素体の数（bi 指定の前提: 22★までは破壊防止で壊さない）。
     // 壊れたら素体で戻して 22★まで上げ直し、また 22★から叩く。1回の挑戦（22★から目標まで壊れずに届く）の確率 q で、
-    // 壊れる回数は幾何分布: 期待値 (1−q)/q、90%の線は 1−(1−q)^(k+1) ≥ 0.9 になる最小の k。スターキャッチ ×1.05 を入れる
+    // 壊れる回数は幾何分布: 期待値 (1−q)/q、90%の線は 1−(1−q)^(k+1) ≥ 0.9 になる最小の k。スターキャッチ ×1.05 を入れる。
+    // シャイニングスターフォース前提（bi 指定）だが、破壊30%減は21★まで（masonym.dev「to 21 stars」）なので 22★からの確率は変えない
     function spareNeed(to) {
         const sf = sfApi(); if (!sf || !sf.rate) return null;
         let q = 1;
@@ -455,7 +456,7 @@ const quanahTakehome = (() => {
                 <thead><tr><th>目標</th><th class="text-right">壊れずに届く</th><th class="text-right">期待値</th><th class="text-right">90%の線</th></tr></thead>
                 <tbody>${rows}</tbody>
             </table>
-            <p class="text-[11px] text-base-content/50 mt-2">22★までは破壊防止で壊さず、壊れたら素体で戻して22★から叩き直す前提の、壊れる回数（＝素体の数）。スターキャッチあり、イベントなし。</p>
+            <p class="text-[11px] text-base-content/50 mt-2">22★までは破壊防止で壊さず、壊れたら素体で戻して22★から叩き直す前提の、壊れる回数（＝素体の数）。シャイニングスターフォース・スターキャッチあり（シャイニングの破壊30%減は21★までなので、22★からの数字は変わりません）。</p>
         </section>`;
     }
     const pct1 = (p) => `${(Math.floor(p * 1000) / 10).toFixed(1)}%`;
