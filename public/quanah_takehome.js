@@ -99,22 +99,25 @@ const quanahTakehome = (() => {
     const amaPN = (lv) => (lv >= 160 ? [13, 10] : [12, 9]);
     const goalName = (g, lv) => {
         const [P, N] = amaPN(lv);
+        // ダブルプライムは 13/13/10 のこと（bi 指定）なので AMA 36%以上に名前を添える
+        if (g === 'a36') return `AMA ${AMA_SUM[g](P, N)}%以上（${P}/${P}/${N}）`;
         if (AMA_SUM[g]) return `AMA ${AMA_SUM[g](P, N)}%以上`;
-        if (g === 'dp') return `AMA ${P}%×2（ダブルプライム）`;
-        if (g === 'a2b') return `AMA ${P}%＋${N}%＋ボス`;
+        if (g === 'a2b') return `AMA ${P}/${N}＋ボス`;
+        if (g === 'a2b40') return `AMA ${P}/ボス40/${N}`;
         if (STAT_SUM[g]) return `${STAT_SUM[g](P, N)}%以上`;
         return GOAL_NAME[g] ? GOAL_NAME[g](P, N) : '';
     };
     const goalsFor = (slot) => {
-        if (slot === 'emblem') return ['a20', 'a33', 'dp', 'a36', 'a39'];
-        if (slot === 'weapon' || slot === 'secondary') return ['a20', 'a33', 'dp', 'a36', 'a39', 'a2b'];
+        if (slot === 'emblem') return ['a20', 'a33', 'a36', 'a39'];
+        // a2b40 = 13/40/10 のボスのレジェ（40%）混じり（bi 指定）
+        if (slot === 'weapon' || slot === 'secondary') return ['a20', 'a33', 'a36', 'a39', 'a2b', 'a2b40'];
         if (slot === 'hat') return ['f3', 's33', 's36', 'ct2m2', 'ct4m1'];
         if (slot === 'gloves') return ['f3', 's33', 's36', 'c1m2', 'c2', 'c2m1'];
         return ['f3', 's33', 's36'];
     };
     // 初期値は装備が 33%以上、武器・補助武器・エンブレムは AMA 33%以上（Lv160 未満は 30%）（bi 指定）
     const defaultGoal = (slot) => (goalsFor(slot).includes('a33') ? 'a33' : 's33');
-    const OLD_GOAL = { a2: 'a20', a3: 'a33', a30: 'a33' };
+    const OLD_GOAL = { a2: 'a20', a3: 'a33', a30: 'a33', dp: 'a36' };
 
     // タブの中の切り替え（bi 指定）: まとめ（終わっていないものを全部）／装備（Mapae・Badge 込み）／ラダー用（引き継ぐ元の装備と復旧用の素体）／ドロ装備／6次・ファミリア
     const VIEWS = [['dash', 'まとめ'], ['gear', '装備'], ['ladder', 'ラダー用'], ['drop', 'ドロ装備'], ['other', '6次・ファミリア']];
@@ -218,7 +221,7 @@ const quanahTakehome = (() => {
         if (potMemo.has(key)) return potMemo.get(key);
         const R = window.CUBE_RATES && CUBE_RATES[slot] && CUBE_RATES[slot].black;
         if (!R) { potMemo.set(key, 0); return 0; }
-        const plus = lv >= 160 ? 1 : 0, prime = (k) => (k === 'att' || k === 'main' ? 12 : k === 'all' ? 9 : 99) + plus;
+        const plus = lv >= 160 ? 1 : 0;
         const lines = R.map((rows) => {
             const xs = rows.map(([k, v, p]) => ({ k, v: v + (HI_UP.has(k) ? plus : 0), p }));
             const rest = 1 - xs.reduce((a, x) => a + x.p, 0);
@@ -240,7 +243,7 @@ const quanahTakehome = (() => {
                 case 'c2': return n('crit') >= 2;
                 case 'c2m1': return n('crit') >= 2 && n('main', N) >= 1;
                 case 'a20': case 'a33': case 'a36': case 'a39': return sum(['att']) >= AMA_SUM[goal](P, N);
-                case 'dp': return n('att', prime('att')) >= 2;
+                case 'a2b40': return a[0].k === 'att' && n('att') >= 2 && sum(['att']) >= P + N && n('boss', 40) >= 1;
                 case 'a2b': return a[0].k === 'att' && n('att') >= 2 && n('boss') >= 1;
                 default: return false;
             }
