@@ -660,6 +660,8 @@ const quanahEnhance = (() => {
         expected: (lv, from, to, ms, kind = 'equip') => { load(); return expected(kind, kind === 'mapae' ? MAPAE_LV : lv, from, to, ms || {}); },
         cheapest: (lv, to, kind = 'equip') => { load(); return cheapestModes(kind, kind === 'mapae' ? MAPAE_LV : lv, to); },
         stars: MODE_STARS,
+        // 通常の確率表（成功・維持・破壊）。Take Home のラダー予備の参考表で使う
+        rate: (s2) => RATES[s2] || null,
         mapae: { lv: MAPAE_LV, max: MAPAE_MAX, restore: MAPAE_RESTORE },
     };
     return { mount, setActive, bind, refresh, expected: (...a) => { load(); return expected(...a); }, goalChance, potCalc: (...a) => { load(); return potCalc(...a); }, sf };
