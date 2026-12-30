@@ -51,10 +51,8 @@ const quanahTakehome = (() => {
             { k: 'dreamy', name: 'Dreamy Belt', lv: 200, slot: 'belt', id: 1132308 },
             { k: 'tc', name: 'Total Control', lv: 200, slot: 'heart', id: 1672095 },
             { k: 'mitra', name: "Mitra's Rage", lv: 200, slot: 'emblem', sf: false, id: 1190555, ver: 270 },
-            // Quanah の Genesis Badge は★と潜在あり。潜在の表は心臓と同じ（bi 指定）
-            // obtain: 手に入れたかのチェックも付ける（bi 指定）
-            // アイコンは Quanah の Genesis Badge（bi 提供の画像。maplestory.io は GMS v.270 までで、この絵がない）
-            { k: 'badge', name: 'Genesis Badge', lv: 200, slot: 'heart', id: 1182285, img: 'assets/quanah/items/genesis_badge.png', obtain: true },
+            // ★も潜在もない（bi 指定）。手に入れたかのチェックだけ
+            { k: 'badge', name: 'Genesis Badge', lv: 200, slot: 'badge', sf: false, pot: false, id: 1182285 },
         ] },
         { key: 'dawn', name: '黎明', items: [
             { k: 'twilight', name: 'Twilight Mark', lv: 140, slot: 'ring', id: 1012757 },
@@ -64,7 +62,7 @@ const quanahTakehome = (() => {
         ] },
         { key: 'weapon', name: '武器・補助武器', items: [
             // Genesis の解放は Quanah ではできない（公式）。跳ぶ前に解放した武器を★・潜在だけ上げる
-            { k: 'genesis', name: 'Genesis 武器', lv: 200, slot: 'weapon', id: 1402268 },
+            { k: 'genesis', name: 'Genesis 武器', lv: 200, slot: 'weapon', sf: false, id: 1402268 }, // ★は最初から22で上げられない（bi 指定）
             // メルショップの各職の補助武器（Lv100）。ほかの Lv の補助も選べる
             { k: 'secondary', name: '補助武器', lv: 100, lvPick: [100, 140, 160, 200], slot: 'secondary', sf: false },
         ] },
@@ -86,10 +84,13 @@ const quanahTakehome = (() => {
     const PROT = [['none', 'なし'], ['p17', '15〜17★'], ['p21', '15〜21★'], ['best', '最安']];
 
     // 潜在のゴール
+    // メインステの％も装備の Lv で1段変わる（Lv160 以上 13・10、未満 12・9。bi 指定「160以上かどうかで数値が1段低い」）。
+    // s33 = P+N+N、s36 = P+P+N（Lv160 未満は 30%・33%）。N はメイン1行の下の数字
+    const STAT_SUM = { s33: (P, N) => P + N + N, s36: (P, N) => P + P + N };
     const GOAL_NAME = {
-        f3: 'fake3以上', s33: '33%以上', s36: '36%以上',
-        ct2m2: 'CT-2 メイン10×2', ct4m1: 'CT-4 メイン10',
-        c1m2: 'クリダメ8 メイン10×2', c2: 'クリダメ8×2', c2m1: 'クリダメ8×2 メイン10',
+        f3: () => 'fake3以上',
+        ct2m2: (P, N) => `CT-2 メイン${N}×2`, ct4m1: (P, N) => `CT-4 メイン${N}`,
+        c1m2: (P, N) => `クリダメ8 メイン${N}×2`, c2: () => 'クリダメ8×2', c2m1: (P, N) => `クリダメ8×2 メイン${N}`,
     };
     // AMA（攻撃力%・魔力%）は「3L」などでは数字が分かりにくいので合計の％で出す（bi 指定）。
     // 数字は装備の Lv で変わる（Lv160 以上はプライム 13・ノンプライム 10、未満は 12・9。bi の「33%」は 13 の装備のときの数字）。
@@ -101,7 +102,8 @@ const quanahTakehome = (() => {
         if (AMA_SUM[g]) return `AMA ${AMA_SUM[g](P, N)}%以上`;
         if (g === 'dp') return `AMA ${P}%×2（ダブルプライム）`;
         if (g === 'a2b') return `AMA ${P}%＋${N}%＋ボス`;
-        return GOAL_NAME[g] || '';
+        if (STAT_SUM[g]) return `${STAT_SUM[g](P, N)}%以上`;
+        return GOAL_NAME[g] ? GOAL_NAME[g](P, N) : '';
     };
     const goalsFor = (slot) => {
         if (slot === 'emblem') return ['a20', 'a33', 'dp', 'a36', 'a39'];
@@ -160,7 +162,13 @@ const quanahTakehome = (() => {
         if (!VIEWS.some(([k]) => k === st.view)) st.view = 'dash';
         if (!CATS.some((c) => c.key === st.cat) && st.cat !== 'mapae') st.cat = 'eternal';
         st.gear = st.gear.filter((r) => r && (ITEM[r.k] || r.k === 'free'));
-        st.gear.forEach((r) => { if (OLD_GOAL[r.pg]) r.pg = OLD_GOAL[r.pg]; });
+        st.gear.forEach((r) => {
+            if (OLD_GOAL[r.pg]) r.pg = OLD_GOAL[r.pg];
+            // ★・潜在のない物（Genesis Badge）に前の版で入った目標を消す
+            const it = ITEM[r.k];
+            if (it && it.pot === false) { r.pg = ''; r.potDone = false; r.potN = 0; }
+            if (it && it.sf === false) { r.tgt = 0; r.sfDone = false; r.sfN = 0; }
+        });
         nextId = [...st.gear, ...st.fam, ...st.hexa, ...st.mapae, ...st.drop.rows].reduce((a, r) => Math.max(a, Number(r.id) || 0), 0) + 1;
         return st;
     }
@@ -186,9 +194,11 @@ const quanahTakehome = (() => {
         return {};
     }
     // Inspector's Mapae: ★は Mapae Fragment で上げる（QC とは別に数える、bi 指定）。破壊したら復元に QC（Enhance と同じ 100）
-    // Mapae の潜在（bi 指定で追加）: 表は Genesis Badge と同じ心臓、Lv160。1回の欠片は分からないので入力（既定 2 は推測:
+    // Mapae の潜在（bi 指定で追加）: 表は心臓と同じ（bi 指定）、Lv160。1回の欠片は分からないので入力（既定 2 は推測:
     // ★の欠片が装備の QC のほぼ 1/10 なので、潜在 20 QC の 1/10）
     const MAPAE_POT_DEF = 2;
+    // Mapae のアイコン（bi 提供の画像。maplestory.io は GMS v.270 までで、この絵がない）
+    const MAPAE_ICON = '<span class="qe-ico"><img src="assets/quanah/items/inspectors_mapae.png" alt="" width="22" height="22" loading="lazy" style="image-rendering:auto"></span>';
     function calcMapae(m) {
         const sf = sfApi();
         const pr = m.pg ? potRolls('heart', m.pg, 160) : null, unit = Math.max(0, Number(st.mapaePot) || 0);
@@ -220,16 +230,16 @@ const quanahTakehome = (() => {
             const n = (k, min = 0) => a.filter((x) => x.k === k && x.v >= min).length;
             const sum = (ks) => a.reduce((t, x) => t + (ks.includes(x.k) ? x.v : 0), 0);
             const cd = sum(['cd']);
+            const [P, N] = amaPN(lv);
             switch (goal) {
                 case 'f3': return n('main') + n('all') >= 3;
-                case 's33': return sum(['main', 'all']) >= 33;
-                case 's36': return sum(['main', 'all']) >= 36;
-                case 'ct2m2': return cd >= 2 && n('main', 10) >= 2;
-                case 'ct4m1': return cd >= 4 && n('main', 10) >= 1;
-                case 'c1m2': return n('crit') >= 1 && n('main', 10) >= 2;
+                case 's33': case 's36': return sum(['main', 'all']) >= STAT_SUM[goal](P, N);
+                case 'ct2m2': return cd >= 2 && n('main', N) >= 2;
+                case 'ct4m1': return cd >= 4 && n('main', N) >= 1;
+                case 'c1m2': return n('crit') >= 1 && n('main', N) >= 2;
                 case 'c2': return n('crit') >= 2;
-                case 'c2m1': return n('crit') >= 2 && n('main', 10) >= 1;
-                case 'a20': case 'a33': case 'a36': case 'a39': { const [P, N] = amaPN(lv); return sum(['att']) >= AMA_SUM[goal](P, N); }
+                case 'c2m1': return n('crit') >= 2 && n('main', N) >= 1;
+                case 'a20': case 'a33': case 'a36': case 'a39': return sum(['att']) >= AMA_SUM[goal](P, N);
                 case 'dp': return n('att', prime('att')) >= 2;
                 case 'a2b': return a[0].k === 'att' && n('att') >= 2 && n('boss') >= 1;
                 default: return false;
@@ -346,7 +356,7 @@ const quanahTakehome = (() => {
     const bar = (p, done) => `<div class="qe-bar"><div style="width:${Math.max(0, Math.min(100, p * 100))}%;${done ? 'background:var(--mm-ok)' : ''}"></div></div>`;
     const icon = (x) => (x.img ? `<span class="qe-ico"><img src="${x.img}" alt="" width="22" height="22" loading="lazy" style="image-rendering:auto"></span>` : x.id ? `<span class="qe-ico"><img src="https://maplestory.io/api/GMS/${x.ver || 255}/item/${x.id}/icon" alt="" width="22" height="22" loading="lazy" onerror="this.style.visibility='hidden'"></span>`
         : `<span class="qe-ico qe-ico-svg"><i data-lucide="${x.slot === 'secondary' ? 'shield' : x.slot === 'emblem' ? 'medal' : 'circle-dashed'}" class="w-4 h-4"></i></span>`);
-    const check = (act, id, on, label, dis) => `<label class="qt-done ${on ? 'is-on' : ''}" title="${label}"><input type="checkbox" class="checkbox checkbox-xs" data-qt="${act}" data-id="${id}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}><span>済</span></label>`;
+    const check = (act, id, on, label, dis, text = '済') => `<label class="qt-done ${on ? 'is-on' : ''}" title="${label}"><input type="checkbox" class="checkbox checkbox-xs" data-qt="${act}" data-id="${id}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}><span>${text}</span></label>`;
 
     /* ---------- 画面 ---------- */
     function gearRowHTML({ r, c }) {
@@ -362,7 +372,7 @@ const quanahTakehome = (() => {
                 : `<span class="qe-sub shrink-0">Lv${x.lv}</span>`;
         const gotCell = x.obtain ? `<label class="qt-done ml-auto ${r.got ? 'is-on' : ''}" title="手に入れた"><input type="checkbox" class="checkbox checkbox-xs" data-qt="got" data-id="${id}" ${r.got ? 'checked' : ''}><span>入手</span></label>` : '';
         const sfCell = x.checkOnly
-            ? `<div class="qt-pair"><span class="text-[11px] text-base-content/60">★・潜在なし</span>${check('got', id, r.got, '手に入れた')}</div>`
+            ? `<div class="qt-pair"><span class="text-[11px] text-base-content/60">★・潜在なし</span>${check('got', id, r.got, '手に入れた', false, '入手')}</div>`
             : c.hasSf
             ? `<div class="qt-pair"><select data-qt="tgt" data-id="${id}" class="select select-xs font-mono w-[4.5rem]">${opts(Array.from({ length: MAX_STAR + 1 }, (_, i) => [i, i ? `${i}★` : '—']), c.tgt)}</select>
                 <select data-qt="prot" data-id="${id}" class="select select-xs w-[6.5rem]" title="破壊防止" ${c.tgt > 15 ? '' : 'disabled'}>${opts(PROT, r.prot || 'none')}</select>${lad ? cntSel('sfN', id, c.sfN, c.n, !(c.tgt > 0)) : check('sfDone', id, r.sfDone, 'スターフォースが終わった', !(c.tgt > 0))}</div>
@@ -441,7 +451,7 @@ const quanahTakehome = (() => {
         const rows = mps.map(({ m, c }) => {
             const allDone = c.fragAll > 0 && c.fragLeft < 0.5;
             return `<tr>
-                <td><div class="qe-name"><span class="qe-ico qe-ico-svg"><i data-lucide="badge" class="w-4 h-4"></i></span><span class="font-bold truncate">Inspector's Mapae</span><span class="qe-sub shrink-0">Lv${sf && sf.mapae ? sf.mapae.lv : 160}</span></div></td>
+                <td><div class="qe-name">${MAPAE_ICON}<span class="font-bold truncate">Inspector's Mapae</span><span class="qe-sub shrink-0">Lv${sf && sf.mapae ? sf.mapae.lv : 160}</span></div></td>
                 <td><div class="qt-pair"><select data-qt="mp-tgt" data-id="${m.id}" class="select select-xs font-mono w-[4.5rem]">${opts(Array.from({ length: max + 1 }, (_, i) => [i, i ? `${i}★` : '—']), c.tgt)}</select>
                     <select data-qt="mp-prot" data-id="${m.id}" class="select select-xs w-[6.5rem]" title="破壊防止" ${c.tgt > 15 ? '' : 'disabled'}>${opts(PROT, m.prot || 'none')}</select>${check('mp-done', m.id, m.done, 'Mapae の★が終わった', !(c.tgt > 0))}</div>
                     <div class="qe-under">${c.tgt > 0 ? (m.done ? '' : `<span>欠片 ${fmt(c.sfAll)}</span><span>破壊 約${(c.resAll / (sf.mapae.restore || 1)).toFixed(1)}回</span>`) : ''}</div></td>
@@ -556,7 +566,7 @@ const quanahTakehome = (() => {
         const gear = [];
         rows.forEach(({ r, c }) => {
             const x = c.x, left = [];
-            if (x.obtain && !r.got) left.push(tag('入手'));
+            if ((x.obtain || x.checkOnly) && !r.got) left.push(tag('入手'));
             const more = (k) => (x.cat === 'ladder' ? ` あと${k}個` : '');
             if (c.sfRem > 0) left.push(tag(`★${c.tgt}${more(c.sfRem)}`, `期待値 ${fmt(c.sfPer)} QC`));
             if (c.potRem > 0) left.push(tag(`潜在 ${esc(goalName(r.pg, x.lv))}${more(c.potRem)}`, c.pr ? `約${fmt(c.pr.rolls)}回` : ''));
@@ -573,7 +583,7 @@ const quanahTakehome = (() => {
             if (m.pg && !m.potDone) ml.push(tag(`潜在 ${esc(goalName(m.pg, 160))}`));
             if (!ml.length) return;
             gear.push(`<tr class="qe-row" data-qt-jump="gear" data-cat="mapae">
-                <td><div class="qe-name"><span class="qe-ico qe-ico-svg"><i data-lucide="badge" class="w-4 h-4"></i></span><span class="font-bold truncate">Inspector's Mapae</span><span class="qe-sub shrink-0">Mapae</span></div></td>
+                <td><div class="qe-name">${MAPAE_ICON}<span class="font-bold truncate">Inspector's Mapae</span><span class="qe-sub shrink-0">Mapae</span></div></td>
                 <td><div class="flex flex-wrap gap-1">${ml.join('')}</div></td>
                 <td class="text-right font-mono qe-num qe-total"><b>${fmt(c.fragLeft)}</b><span class="qe-u">欠片</span></td></tr>`);
         });
