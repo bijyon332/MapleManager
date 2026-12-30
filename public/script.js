@@ -646,7 +646,7 @@ const app = {
             skel: 'split',
             nav: 'quanah-nav',
             // 6次進捗タブの HEXA のデータ（hexa_*.js）と Chart.js は、そのタブを開いたときに quanah_hexa.js が読む
-            scripts: ['libae_battlesim.js', 'quanah_maps_skills.js', 'quanah_maps.js', 'quanah_hexa.js', 'quanah_pot_rates.js', 'quanah_enhance.js', 'libae_gear.js'],
+            scripts: ['libae_battlesim.js', 'quanah_maps_skills.js', 'quanah_maps_mobs.js', 'quanah_maps.js', 'quanah_hexa.js', 'quanah_pot_rates.js', 'quanah_enhance.js', 'libae_gear.js'],
             init() { libaeGear.init('view-quanah'); },
             reopen() { libaeGear.render(); }
         },
