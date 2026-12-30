@@ -1075,9 +1075,8 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
     .qt-side > .mm-face > :nth-child(even) { border-left: 1px solid var(--mm-line); }
 }
 .qt-rows { table-layout: fixed; min-width: 760px; }
-.qt-rows .qt-c-sf { width: 240px; } .qt-rows .qt-c-spare { width: 96px; }
+.qt-rows .qt-c-sf { width: 240px; }
 .qt-rows .qt-c-pot { width: 220px; } .qt-rows .qt-c-left { width: 104px; } .qt-rows .qt-c-x { width: 36px; }
-.qt-lad { min-width: 980px; } .qt-lad .qt-c-sf { width: 272px; } .qt-lad .qt-c-pot { width: 264px; } .qt-lad .qt-c-spare { width: 84px; }
 .qt-mp .qt-c-left { width: 76px; }
 .qt-rows td { vertical-align: top; }
 .qt-pair { display: flex; align-items: center; gap: 4px; min-height: 24px; }
