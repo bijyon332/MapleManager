@@ -1063,6 +1063,32 @@ details.mm-sec[open] > summary .mm-caret { transform: rotate(90deg); }
 .qe-f > span:first-child { font-size: var(--mm-fs-xs); font-weight: 700; color: var(--mm-tx-sub); }
 .qe-chip-own { background: var(--mm-line); color: var(--mm-tx-body); margin-left: 2px; font-family: inherit; }
 .qe-mrow { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; }
+
+/* Quanah Tools の Take Home（quanah_takehome.js）。左に装備の区分ごとの表、右に QC・6次・ファミリア・ドロップ装備 */
+.qt-grid { display: grid; gap: 16px; align-items: start; }
+/* 1440px 未満は右の欄を上に回し、768px 以上なら2列に並べる（Enhance と同じ） */
+.qt-side { order: -1; }
+@media (min-width: 1440px) { .qt-grid { grid-template-columns: minmax(0, 1fr) 420px; } .qt-side { order: 0; position: sticky; top: 0; } }
+@media (min-width: 768px) and (max-width: 1439.98px) {
+    .qt-side > .mm-face { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .qt-side > .mm-face > :nth-child(2) { border-top: none; }
+    .qt-side > .mm-face > :nth-child(even) { border-left: 1px solid var(--mm-line); }
+}
+.qt-rows { table-layout: fixed; min-width: 760px; }
+.qt-rows .qt-c-sf { width: 240px; } .qt-rows .qt-c-spare { width: 96px; }
+.qt-rows .qt-c-pot { width: 220px; } .qt-rows .qt-c-left { width: 104px; } .qt-rows .qt-c-x { width: 36px; }
+.qt-lad { min-width: 980px; } .qt-lad .qt-c-sf { width: 272px; } .qt-lad .qt-c-pot { width: 264px; } .qt-lad .qt-c-spare { width: 84px; }
+.qt-mp .qt-c-left { width: 76px; }
+.qt-rows td { vertical-align: top; }
+.qt-pair { display: flex; align-items: center; gap: 4px; min-height: 24px; }
+.qt-done { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 0 4px; height: 22px; border-radius: 4px; cursor: pointer; font-size: var(--mm-fs-xs); font-weight: 700; color: var(--mm-tx-sub); }
+.qt-done.is-on { color: var(--color-success); background: color-mix(in srgb, var(--mm-ok) 12%, transparent); }
+.qt-done:has(input:disabled) { opacity: .4; cursor: default; }
+.qt-narrow { max-width: 760px; }
+.qt-dash { table-layout: fixed; } .qt-dash .qt-d-name { width: 42%; }
+.qt-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; background: var(--mm-line); color: var(--mm-tx-body); font-size: var(--mm-fs-xs); font-weight: 600; white-space: nowrap; }
+.qt-views { padding-top: 10px; padding-bottom: 10px; }
+.qt-views small { font: 500 var(--mm-fs-xs) "IBM Plex Mono", monospace; opacity: .75; margin-left: 2px; }
 .qe-mhead { display: flex; align-items: center; gap: 8px; }
 .qe-mhead > span:first-child { font-size: var(--mm-fs-xs); font-weight: 700; color: var(--mm-tx-sub); }
 .qe-mhead em { font-style: normal; font-size: var(--mm-fs-xs); color: var(--mm-tx-faint); }

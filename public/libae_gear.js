@@ -7,7 +7,8 @@
  *  所有ピースとセットソルバー（各部位1つずつ選んで目標に合う組み合わせを探す）を追加。
  *
  *  - 上部ヘッダーのタブ（#quanah-nav）で 装備管理／所有ピース／ジュエル強化／強化コスト／バトルシム／6次進捗／資料 を切り替える。
- *    6次進捗（HEXA の進捗記録と予測）は quanah_hexa.js、強化コスト（Enhance）は quanah_enhance.js。
+ *    6次進捗（HEXA の進捗記録と予測）は quanah_hexa.js、強化コスト（Enhance）は quanah_enhance.js、
+ *    持って帰るリスト（Take Home）は quanah_takehome.js。
  *  - 保存はこのブラウザだけ（libae-gear-public-v1 / libae-jewel-settings-public-v1 / libae-skill-target-public-v1 /
  *    libae-owned-pieces-public-v1、単体版と同じキー）。JSON の書き出し・読み込みは単体版と同じ形
  *    （app: 'libae-gear', version: 1、skillTarget・ownedPieces 付き）で、本家アプリの書き出し（gear が配列）も読める。
@@ -197,7 +198,7 @@ const libaeGear = (() => {
         nextPieceId = ownedPieces.reduce((a, p) => Math.max(a, p.id), 0) + 1;
         patView = loadJSON(LS_PAT, 'all') === 'own' ? 'own' : 'all';
         const t = loadJSON(LS_TAB, 'gear');
-        tab = ['gear', 'pieces', 'jewel', 'enhance', 'battlesim', 'maps', 'hexa', 'reference'].includes(t) ? t : 'gear';
+        tab = ['gear', 'pieces', 'jewel', 'enhance', 'takehome', 'battlesim', 'maps', 'hexa', 'reference'].includes(t) ? t : 'gear';
     }
     function saveGear() { try { localStorage.setItem(LS_GEAR, JSON.stringify(gear)); } catch (e) { setMsg('保存できませんでした（ブラウザの保存領域を確認してください）', false); } }
     function saveSettings() { try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch (e) { setMsg('設定を保存できませんでした', false); } }
@@ -979,6 +980,9 @@ const libaeGear = (() => {
         // 強化コストと進み（Enhance、quanah_enhance.js）も自前で描く。保存は別のキー（mm-quanah-enhance）
         if (window.quanahEnhance) quanahEnhance.setActive(tab === 'enhance');
         if (tab === 'enhance' && window.quanahEnhance) { syncNav(); quanahEnhance.mount(rootEl); return; }
+        // 持って帰るリスト（Take Home、quanah_takehome.js）。保存は別のキー（mm-quanah-takehome）
+        if (window.quanahTakehome) quanahTakehome.setActive(tab === 'takehome');
+        if (tab === 'takehome' && window.quanahTakehome) { syncNav(); quanahTakehome.mount(rootEl); return; }
         // バトルシム（プログラム図鑑、libae_battlesim.js）は装備のデータと関係ないので、下のデータ欄は出さない
         // 狩場（Maps、quanah_maps.js）も装備のデータと関係ないので、下のデータ欄は出さない
         if (tab === 'maps') rootEl.innerHTML = `<div class="lg-root qm-root">${window.quanahMaps ? quanahMaps.shell() : ''}</div>`;
@@ -1005,6 +1009,7 @@ const libaeGear = (() => {
         if (window.quanahMaps) quanahMaps.bind(rootEl);
         if (window.quanahHexa) quanahHexa.bind(rootEl);
         if (window.quanahEnhance) quanahEnhance.bind(rootEl);
+        if (window.quanahTakehome) quanahTakehome.bind(rootEl);
         render();
     }
 

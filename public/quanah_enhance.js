@@ -653,6 +653,15 @@ const quanahEnhance = (() => {
         }, true);
     }
 
-    return { mount, setActive, bind, refresh, expected: (...a) => { load(); return expected(...a); }, goalChance, potCalc: (...a) => { load(); return potCalc(...a); } };
+    // Take Home タブ（quanah_takehome.js）が★の値段・確率を共有するための口。値段の上書きとサンデーは Enhance の設定のまま
+    // kind を省くと装備（Crystal）、'mapae' で Inspector's Mapae（欠片、Lv160 固定。破壊したら復元に MAPAE_RESTORE Crystal）
+    const sf = {
+        steps: (lv, to, ms, kind = 'equip') => { load(); return Array.from({ length: to }, (_, s2) => step(kind, kind === 'mapae' ? MAPAE_LV : lv, s2, modeOf(kind, s2, ms || {}))); },
+        expected: (lv, from, to, ms, kind = 'equip') => { load(); return expected(kind, kind === 'mapae' ? MAPAE_LV : lv, from, to, ms || {}); },
+        cheapest: (lv, to, kind = 'equip') => { load(); return cheapestModes(kind, kind === 'mapae' ? MAPAE_LV : lv, to); },
+        stars: MODE_STARS,
+        mapae: { lv: MAPAE_LV, max: MAPAE_MAX, restore: MAPAE_RESTORE },
+    };
+    return { mount, setActive, bind, refresh, expected: (...a) => { load(); return expected(...a); }, goalChance, potCalc: (...a) => { load(); return potCalc(...a); }, sf };
 })();
 window.quanahEnhance = quanahEnhance;
