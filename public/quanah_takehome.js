@@ -68,8 +68,9 @@ const quanahTakehome = (() => {
             // メルショップの各職の補助武器（Lv100）。ほかの Lv の補助も選べる
             { k: 'secondary', name: '補助武器', lv: 100, lvPick: [100, 140, 160, 200], slot: 'secondary', sf: false },
         ] },
-        // ラダー用（bi 指定）: 潜在・★を付けて後で引き継ぐ元の装備。名前・部位・Lv を入れる行だけ。復旧用の素体の数も持つ
-        { key: 'ladder', name: 'ラダー用', items: [], freeOnly: true },
+        // ラダー用（bi 指定）: 着けている装備と同じ★・潜在を付けた予備。23★以上を狙って壊れたときに装備が弱くならないようにする。
+        // 行は装備の種類ごとで、作る数（予備の数）と、★・潜在それぞれ何個済んだか
+        { key: 'ladder', name: 'ラダー用', items: [], ladder: true },
         { key: 'etc', name: 'その他', items: [
             { k: 'ga-ring', name: 'Guardian Angel Ring', lv: 160, slot: 'ring', id: 1113313 },
         ] },
@@ -127,7 +128,7 @@ const quanahTakehome = (() => {
             hexa: [{ id: id++, char: '', goal: 'map', note: '', done: false }],
             fam: [{ id: id++, name: '', goal: 'boss', done: false }, { id: id++, name: '', goal: 'drop', done: false }, { id: id++, name: '', goal: 'ama', done: false }],
             drop: { meso: 100, item: 200, rows: [] },
-            mapae: [{ id: id++, tgt: MAX_STAR, prot: 'none', done: false }],
+            mapae: [{ id: id++, tgt: MAX_STAR, prot: 'none', done: false, pg: 's33', potDone: false }], mapaePot: MAPAE_POT_DEF,
             view: 'dash', cat: 'eternal',
         };
     }
@@ -142,6 +143,7 @@ const quanahTakehome = (() => {
         st.drop = { ...b.drop, ...(st.drop || {}) };
         if (!Array.isArray(st.drop.rows)) st.drop.rows = [];
         st.mapae = Array.isArray(st.mapae) ? st.mapae : b.mapae;
+        if (st.mapaePot == null) st.mapaePot = MAPAE_POT_DEF;
         if (!VIEWS.some(([k]) => k === st.view)) st.view = 'dash';
         if (!CATS.some((c) => c.key === st.cat) && st.cat !== 'mapae') st.cat = 'eternal';
         st.gear = st.gear.filter((r) => r && (ITEM[r.k] || r.k === 'free'));
@@ -157,8 +159,9 @@ const quanahTakehome = (() => {
             return { name: r.name || '', lv: lv || 200, sfLv: lv, slot: r.slot || 'ring', cat: r.cat === 'ladder' ? 'ladder' : 'etc', free: true };
         }
         const it = ITEM[r.k];
+        const ladCat = r.cat === 'ladder' ? 'ladder' : null;
         const lv = it.lvPick && it.lvPick.includes(Number(r.lv)) ? Number(r.lv) : it.lv;
-        return { name: it.name, lv, sfLv: it.sf === false ? 0 : lv, slot: it.slot, cat: it.cat, id: it.id, ver: it.ver, lvPick: it.lvPick, img: it.img, checkOnly: it.sf === false && it.pot === false, obtain: !!it.obtain };
+        return { name: it.name, lv, sfLv: it.sf === false ? 0 : lv, slot: it.slot, cat: ladCat || it.cat, id: it.id, ver: it.ver, lvPick: it.lvPick, img: it.img, checkOnly: it.sf === false && it.pot === false, obtain: !!it.obtain };
     }
     const sfApi = () => (window.quanahEnhance && quanahEnhance.sf) || null;
     function protModes(r, lv, tgt, kind = 'equip') {
@@ -169,13 +172,18 @@ const quanahTakehome = (() => {
         return {};
     }
     // Inspector's Mapae: ★は Mapae Fragment で上げる（QC とは別に数える、bi 指定）。破壊したら復元に QC（Enhance と同じ 100）
+    // Mapae の潜在（bi 指定で追加）: 表は Genesis Badge と同じ心臓、Lv160。1回の欠片は分からないので入力（既定 2 は推測:
+    // ★の欠片が装備の QC のほぼ 1/10 なので、潜在 20 QC の 1/10）
+    const MAPAE_POT_DEF = 2;
     function calcMapae(m) {
         const sf = sfApi();
-        if (!sf || !sf.mapae) return { tgt: 0, ms: {}, fragAll: 0, fragLeft: 0, resAll: 0, resLeft: 0 };
+        const pr = m.pg ? potRolls('heart', m.pg, 160) : null, unit = Math.max(0, Number(st.mapaePot) || 0);
+        const potAll = pr ? pr.rolls * unit : 0, potLeft = m.potDone ? 0 : potAll;
+        if (!sf || !sf.mapae) return { tgt: 0, ms: {}, sfAll: 0, fragAll: potAll, fragLeft: potLeft, resAll: 0, resLeft: 0, pr, potAll, potLeft, unit };
         const tgt = Math.min(sf.mapae.max, Number(m.tgt) || 0), ms = tgt > 0 ? protModes(m, sf.mapae.lv, tgt, 'mapae') : {};
         const e = tgt > 0 ? sf.expected(sf.mapae.lv, 0, tgt, ms, 'mapae') : { cost: 0, booms: 0 };
-        const resAll = e.booms * sf.mapae.restore;
-        return { tgt, ms, fragAll: e.cost, fragLeft: m.done ? 0 : e.cost, resAll, resLeft: m.done ? 0 : resAll };
+        const resAll = e.booms * sf.mapae.restore, sfLeft = m.done ? 0 : e.cost;
+        return { tgt, ms, sfAll: e.cost, sfLeft, fragAll: e.cost + potAll, fragLeft: sfLeft + potLeft, resAll, resLeft: m.done ? 0 : resAll, pr, potAll, potLeft, unit };
     }
 
     /* ---------- 潜在（cube_rates.js のブラックキューブ＝ブライト） ---------- */
@@ -240,17 +248,23 @@ const quanahTakehome = (() => {
         const tgt = hasSf ? Math.min(MAX_STAR, Number(r.tgt) || 0) : 0;
         const ms = hasSf && tgt > 0 ? protModes(r, x.sfLv, tgt) : {};
         const sfE = hasSf && tgt > 0 ? sf.expected(x.sfLv, 0, tgt, ms) : { cost: 0, booms: 0 };
-        const sfAll = sfE.cost;
         const pr = r.pg ? potRolls(x.slot, r.pg, x.lv) : null;
-        const potAll = pr ? pr.rolls * POT_QC : 0;
-        const sfLeft = r.sfDone ? 0 : sfAll, potLeft = r.potDone ? 0 : potAll;
-        return { x, hasSf, tgt, ms, sfAll, sfLeft, booms: sfE.booms, pr, potAll, potLeft, left: sfLeft + potLeft, all: sfAll + potAll };
+        const sfPer = sfE.cost, potPer = pr ? pr.rolls * POT_QC : 0;
+        // ラダー用は1行で n 個（予備の数）。ほかは1個で、済のチェックを 0/1 個とみなす
+        const lad = x.cat === 'ladder';
+        const n = lad ? Math.max(1, Math.min(20, Math.round(Number(r.n)) || 1)) : 1;
+        const sfN = lad ? Math.min(n, Number(r.sfN) || 0) : (r.sfDone ? 1 : 0), potN = lad ? Math.min(n, Number(r.potN) || 0) : (r.potDone ? 1 : 0);
+        const sfOn = hasSf && tgt > 0, potOn = !!pr;
+        const sfRem = sfOn ? n - sfN : 0, potRem = potOn ? n - potN : 0;
+        const sfAll = n * sfPer, potAll = n * potPer, sfLeft = sfRem * sfPer, potLeft = potRem * potPer;
+        return { x, hasSf, tgt, ms, n, sfN, potN, sfRem, potRem, sfPer, potPer, sfAll, sfLeft, booms: sfE.booms, pr, potAll, potLeft, left: sfLeft + potLeft, all: sfAll + potAll };
     }
     function totals(rows, mps) {
         const t = { left: 0, all: 0, checks: 0, done: 0, cat: {}, frag: 0, fragAll: 0 };
         mps.forEach(({ m, c }) => {
-            if (!(c.tgt > 0)) return;
             t.frag += c.fragLeft; t.fragAll += c.fragAll;
+            if (m.pg) { t.checks++; if (m.potDone) t.done++; }
+            if (!(c.tgt > 0)) return;
             t.left += c.resLeft; t.all += c.resAll;
             const ct = t.cat.mapae || (t.cat.mapae = { left: 0, all: 0 });
             ct.left += c.resLeft; ct.all += c.resAll;
@@ -261,8 +275,8 @@ const quanahTakehome = (() => {
             if (c.x.checkOnly || c.x.obtain) { t.checks++; if (r.got) t.done++; }
             const k = c.x.cat, ct = t.cat[k] || (t.cat[k] = { left: 0, all: 0 });
             ct.left += c.left; ct.all += c.all;
-            if (c.hasSf && c.tgt > 0) { t.checks++; if (r.sfDone) t.done++; }
-            if (r.pg) { t.checks++; if (r.potDone) t.done++; }
+            if (c.hasSf && c.tgt > 0) { t.checks += c.n; t.done += c.sfN; }
+            if (r.pg) { t.checks += c.n; t.done += c.potN; }
         });
         return t;
     }
@@ -274,11 +288,14 @@ const quanahTakehome = (() => {
         const sf = sfApi();
         const jobs = [];
         rows.forEach(({ r, c }) => {
-            if (c.sfLeft > 0 && sf) jobs.push({ t: 'sf', steps: sf.steps(c.x.sfLv, c.tgt, c.ms) });
-            if (c.potLeft > 0 && c.pr) jobs.push({ t: 'pot', ps: [...TIER_UP, c.pr.p] });
+            for (let i = 0; i < c.sfRem && sf; i++) jobs.push({ t: 'sf', steps: sf.steps(c.x.sfLv, c.tgt, c.ms) });
+            for (let i = 0; i < c.potRem && c.pr; i++) jobs.push({ t: 'pot', ps: [...TIER_UP, c.pr.p] });
         });
-        mps.forEach(({ c }) => { if (c.fragLeft > 0 && sf) jobs.push({ t: 'sf', mapae: true, steps: sf.steps(0, c.tgt, c.ms, 'mapae') }); });
-        const key = JSON.stringify([rows.map(({ c }) => [c.sfLeft, c.potLeft, c.x.sfLv, c.tgt, c.ms]), mps.map(({ c }) => [c.fragLeft, c.tgt, c.ms])]);
+        mps.forEach(({ c }) => {
+            if (c.sfLeft > 0 && sf) jobs.push({ t: 'sf', mapae: true, steps: sf.steps(0, c.tgt, c.ms, 'mapae') });
+            if (c.potLeft > 0 && c.pr) jobs.push({ t: 'pot', mapae: true, unit: c.unit, ps: [...TIER_UP, c.pr.p] });
+        });
+        const key = JSON.stringify([rows.map(({ c }) => [c.sfLeft, c.potLeft, c.x.sfLv, c.tgt, c.ms, c.sfRem, c.potRem]), mps.map(({ c }) => [c.fragLeft, c.tgt, c.ms, c.potLeft, c.unit])]);
         if (simCache.key === key) return simCache.q90;
         if (!jobs.length) { simCache = { key, q90: { qc: 0, frag: 0 } }; return simCache.q90; }
         const restore = sf && sf.mapae ? sf.mapae.restore : 0;
@@ -289,7 +306,7 @@ const quanahTakehome = (() => {
         for (let i = 0; i < SIMS; i++) {
             let total = 0, frag = 0;
             for (const j of jobs) {
-                if (j.t === 'pot') { for (const p of j.ps) total += geom(p, rnd()) * POT_QC; continue; }
+                if (j.t === 'pot') { for (const p of j.ps) { const n = geom(p, rnd()); if (j.mapae) frag += n * j.unit; else total += n * POT_QC; } continue; }
                 let s = 0, guard = 0;
                 const to = j.steps.length;
                 while (s < to && guard++ < 200000) {
@@ -320,7 +337,7 @@ const quanahTakehome = (() => {
 
     /* ---------- 画面 ---------- */
     function gearRowHTML({ r, c }) {
-        const x = c.x, id = r.id;
+        const x = c.x, id = r.id, lad = x.cat === 'ladder';
         const name = x.free
             ? `<input type="text" maxlength="24" value="${esc(r.name)}" placeholder="名前" data-qt="name" data-id="${id}" class="input input-xs flex-1 min-w-0 font-bold">`
             : `<span class="font-bold truncate min-w-0" title="${esc(x.name)}">${esc(x.name)}</span>`;
@@ -335,44 +352,39 @@ const quanahTakehome = (() => {
             ? `<div class="qt-pair"><span class="text-[11px] text-base-content/60">★・潜在なし</span>${check('got', id, r.got, '手に入れた')}</div>`
             : c.hasSf
             ? `<div class="qt-pair"><select data-qt="tgt" data-id="${id}" class="select select-xs font-mono w-[4.5rem]">${opts(Array.from({ length: MAX_STAR + 1 }, (_, i) => [i, i ? `${i}★` : '—']), c.tgt)}</select>
-                <select data-qt="prot" data-id="${id}" class="select select-xs w-[6.5rem]" title="破壊防止" ${c.tgt > 15 ? '' : 'disabled'}>${opts(PROT, r.prot || 'none')}</select>${check('sfDone', id, r.sfDone, 'スターフォースが終わった', !(c.tgt > 0))}</div>
-                <div class="qe-under">${c.tgt > 0 ? (r.sfDone ? '' : `<span>期待値 ${fmt(c.sfAll)}</span>`) : ''}</div>`
+                <select data-qt="prot" data-id="${id}" class="select select-xs w-[6.5rem]" title="破壊防止" ${c.tgt > 15 ? '' : 'disabled'}>${opts(PROT, r.prot || 'none')}</select>${lad ? cntSel('sfN', id, c.sfN, c.n, !(c.tgt > 0)) : check('sfDone', id, r.sfDone, 'スターフォースが終わった', !(c.tgt > 0))}</div>
+                <div class="qe-under">${c.tgt > 0 ? (c.sfRem ? `<span>期待値 ${fmt(c.sfPer)}${lad && c.n > 1 ? ' /個' : ''}</span>` : '') : ''}</div>`
             : '<div class="qt-pair"><span class="text-[11px] text-base-content/40">★なし</span></div>';
-        const potCell = x.checkOnly ? '' : `<div class="qt-pair"><select data-qt="pg" data-id="${id}" class="select select-xs flex-1 min-w-0">${opts([['', 'なし'], ...goalsFor(x.slot).map((g) => [g, GOAL_NAME[g]])], r.pg)}</select>${check('potDone', id, r.potDone, '潜在がゴールに届いた', !r.pg)}</div>
-            <div class="qe-under">${r.pg ? (r.potDone ? '' : c.pr ? `<span title="レジェで1回振って届く確率">1回 ${pctFine(c.pr.p)}</span><span>約 ${fmt(c.pr.rolls)}回</span>` : '<span class="text-warning">この部位では出ない</span>') : ''}</div>`;
+        const potCell = x.checkOnly ? '' : `<div class="qt-pair"><select data-qt="pg" data-id="${id}" class="select select-xs flex-1 min-w-0">${opts([['', 'なし'], ...goalsFor(x.slot).map((g) => [g, GOAL_NAME[g]])], r.pg)}</select>${lad ? cntSel('potN', id, c.potN, c.n, !r.pg) : check('potDone', id, r.potDone, '潜在がゴールに届いた', !r.pg)}</div>
+            <div class="qe-under">${r.pg ? (!c.potRem ? '' : c.pr ? `<span title="レジェで1回振って届く確率">1回 ${pctFine(c.pr.p)}</span><span>約 ${fmt(c.pr.rolls)}回</span>` : '<span class="text-warning">この部位では出ない</span>') : ''}</div>`;
         const allDone = c.all > 0 && c.left < 0.5;
         return `<tr>
             <td><div class="qe-name">${icon(x)}${name}${lvCell}${gotCell}</div>${freeSel}</td>
             <td>${sfCell}</td>
             <td>${potCell}</td>
-            ${x.cat === 'ladder' ? `<td>${spareCell(r, c)}</td>` : ''}
+            ${lad ? `<td><div class="qt-pair"><input type="number" min="1" max="20" step="1" value="${c.n}" data-qt="n" data-id="${id}" class="input input-xs w-[3.5rem] font-mono text-right" aria-label="予備の数"><span class="text-[11px] text-base-content/60">個</span></div></td>` : ''}
             <td class="text-right font-mono qe-num qe-total">${x.checkOnly ? (r.got ? '<span class="text-success text-[11px] font-bold">済</span>' : '<span class="text-base-content/30">—</span>')
                 : allDone ? `<span class="text-success font-bold">${fmt(c.all)}</span><div class="qe-under justify-end"><span class="text-success font-bold">済</span></div>`
                 : c.all > 0 ? `<b>${fmt(c.all)}</b><div class="qe-under justify-end"><span>済 ${fmt(c.all - c.left)}</span></div>` : '<span class="text-base-content/30">—</span>'}</td>
             <td class="text-right"><button type="button" class="btn btn-xs btn-ghost btn-square text-base-content/40" data-qt="del" data-id="${id}" title="この行を消す" aria-label="この行を消す"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></td>
         </tr>`;
     }
-    // 復旧用の素体: 持っている数と、★の目標までに壊れる平均回数（チェック済みなら要らない）
-    function spareCell(r, c) {
-        const need = c.hasSf && c.tgt > 0 && !r.sfDone ? c.booms : 0, have = Number(r.spare) || 0;
-        const short = need > 0 && have < Math.ceil(need - 1e-9);
-        return `<div class="qt-pair"><input type="number" min="0" max="99" step="1" value="${have}" data-qt="spare" data-id="${r.id}" class="input input-xs w-[3.5rem] font-mono text-right" aria-label="持っている素体の数"><span class="text-[11px] text-base-content/60">個</span></div>
-            <div class="qe-under">${need > 0 ? `<span class="${short ? 'text-warning' : ''}" title="目標の★までに壊れる平均の回数">破壊 約${need.toFixed(1)}回</span>` : ''}</div>`;
-    }
+    // ラダー用の「済」: n 個のうち何個済んだか
+    const cntSel = (act, id, cur, n, dis) => `<select data-qt="${act}" data-id="${id}" class="select select-xs w-[4.5rem] font-mono ${cur >= n ? 'text-success' : ''}" title="済んだ個数" ${dis ? 'disabled' : ''}>${opts(Array.from({ length: n + 1 }, (_, i) => [i, `済${i}/${n}`]), cur)}</select>`;
     function catHTML(cat, rows, t) {
         const mine = rows.filter(({ c }) => c.x.cat === cat.key), ct = t.cat[cat.key] || { left: 0, all: 0 };
-        const addOpts = [...cat.items.map((it) => [it.k, it.name]), ...(cat.key === 'etc' ? [['free', 'その他（名前・部位・Lv を入れる）']] : [])];
+        const addOpts = cat.ladder ? [...CATS.filter((c) => !c.ladder).flatMap((c) => c.items.map((it) => [it.k, `${it.name}（${c.name}）`])), ['free', 'その他（名前・部位・Lv を入れる）']]
+            : [...cat.items.map((it) => [it.k, it.name]), ...(cat.key === 'etc' ? [['free', 'その他（名前・部位・Lv を入れる）']] : [])];
         const lad = cat.key === 'ladder';
-        const addCtl = cat.freeOnly ? `<button type="button" class="btn btn-xs" data-qt="add" data-cat="${cat.key}" data-free="1"><i data-lucide="plus" class="w-3 h-3"></i>足す</button>`
-            : `<select data-qt="addsel" data-cat="${cat.key}" class="select select-xs w-48">${opts(addOpts, addOpts[0][0])}</select><button type="button" class="btn btn-xs" data-qt="add" data-cat="${cat.key}"><i data-lucide="plus" class="w-3 h-3"></i>足す</button>`;
+        const addCtl = `<select data-qt="addsel" data-cat="${cat.key}" class="select select-xs w-48">${opts(addOpts, addOpts[0][0])}</select><button type="button" class="btn btn-xs" data-qt="add" data-cat="${cat.key}"><i data-lucide="plus" class="w-3 h-3"></i>足す</button>`;
         return `<section class="mm-sec">
-            <div class="mm-sec-h"><h3>${esc(cat.name)}</h3><span>${mine.length} 個</span>
+            <div class="mm-sec-h"><h3>${esc(cat.name)}</h3><span>${lad ? `${mine.reduce((a, { c }) => a + c.n, 0)} 個` : `${mine.length} 個`}</span>
                 <div class="mm-sec-r">${addCtl}</div>
                 <em>${ct.all > 0 ? `${fmt(ct.all - ct.left)} / ${fmt(ct.all)}` : '—'}</em></div>
             <div class="overflow-x-auto"><table class="table table-xs qe-table qt-rows ${lad ? 'qt-lad' : ''}">
                 <colgroup><col><col class="qt-c-sf"><col class="qt-c-pot">${lad ? '<col class="qt-c-spare">' : ''}<col class="qt-c-left"><col class="qt-c-x"></colgroup>
-                <thead><tr><th>装備</th><th>スターフォース（目標・破壊防止）</th><th>潜在のゴール</th>${lad ? '<th title="★で破壊したときに戻すための同じ装備">復旧用の素体</th>' : ''}<th class="text-right">QC</th><th></th></tr></thead>
-                <tbody>${mine.length ? mine.map(gearRowHTML).join('') : `<tr><td colspan="${lad ? 6 : 5}" class="text-base-content/40 text-[11px]">${lad ? '「足す」で、潜在・★を付けて引き継ぐ元の装備を入れます' : '—'}</td></tr>`}</tbody>
+                <thead><tr><th>装備</th><th>スターフォース（目標・破壊防止）</th><th>潜在のゴール</th>${lad ? '<th title="着けている装備と同じ★・潜在を付けた予備を何個作るか">予備の数</th>' : ''}<th class="text-right">QC</th><th></th></tr></thead>
+                <tbody>${mine.length ? mine.map(gearRowHTML).join('') : `<tr><td colspan="${lad ? 6 : 5}" class="text-base-content/40 text-[11px]">${lad ? '右上で装備を選んで「足す」と、同じ★・潜在の予備を作る行になります' : '—'}</td></tr>`}</tbody>
             </table></div>
         </section>`;
     }
@@ -414,25 +426,27 @@ const quanahTakehome = (() => {
     function mapaeHTML(mps, t) {
         const sf = sfApi(), max = sf && sf.mapae ? sf.mapae.max : MAX_STAR;
         const rows = mps.map(({ m, c }) => {
-            const allDone = c.fragAll > 0 && m.done;
+            const allDone = c.fragAll > 0 && c.fragLeft < 0.5;
             return `<tr>
                 <td><div class="qe-name"><span class="qe-ico qe-ico-svg"><i data-lucide="badge" class="w-4 h-4"></i></span><span class="font-bold truncate">Inspector's Mapae</span><span class="qe-sub shrink-0">Lv${sf && sf.mapae ? sf.mapae.lv : 160}</span></div></td>
                 <td><div class="qt-pair"><select data-qt="mp-tgt" data-id="${m.id}" class="select select-xs font-mono w-[4.5rem]">${opts(Array.from({ length: max + 1 }, (_, i) => [i, i ? `${i}★` : '—']), c.tgt)}</select>
                     <select data-qt="mp-prot" data-id="${m.id}" class="select select-xs w-[6.5rem]" title="破壊防止" ${c.tgt > 15 ? '' : 'disabled'}>${opts(PROT, m.prot || 'none')}</select>${check('mp-done', m.id, m.done, 'Mapae の★が終わった', !(c.tgt > 0))}</div>
-                    <div class="qe-under">${c.tgt > 0 ? (m.done ? '' : `<span>破壊 約${(c.resAll / (sf.mapae.restore || 1)).toFixed(1)}回</span>`) : ''}</div></td>
+                    <div class="qe-under">${c.tgt > 0 ? (m.done ? '' : `<span>欠片 ${fmt(c.sfAll)}</span><span>破壊 約${(c.resAll / (sf.mapae.restore || 1)).toFixed(1)}回</span>`) : ''}</div></td>
+                <td><div class="qt-pair"><select data-qt="mp-pg" data-id="${m.id}" class="select select-xs flex-1 min-w-0">${opts([['', 'なし'], ...goalsFor('heart').map((g) => [g, GOAL_NAME[g]])], m.pg || '')}</select>${check('mp-potDone', m.id, m.potDone, 'Mapae の潜在がゴールに届いた', !m.pg)}</div>
+                    <div class="qe-under">${m.pg && !m.potDone && c.pr ? `<span>1回 ${pctFine(c.pr.p)}</span><span>約 ${fmt(c.pr.rolls)}回</span>` : ''}</div></td>
                 <td class="text-right font-mono qe-num qe-total">${c.resAll > 0.5 ? `${allDone ? `<span class="text-success font-bold">${fmt(c.resAll)}</span>` : `<b>${fmt(c.resAll)}</b>`}<div class="qe-under justify-end"><span>復元</span></div>` : '<span class="text-base-content/30">—</span>'}</td>
                 <td class="text-right font-mono qe-num qe-total">${c.fragAll > 0 ? `${allDone ? `<span class="text-success font-bold">${fmt(c.fragAll)}</span><div class="qe-under justify-end"><span class="text-success font-bold">済</span></div>` : `<b>${fmt(c.fragAll)}</b>`}` : '<span class="text-base-content/30">—</span>'}</td>
                 <td class="text-right"><button type="button" class="btn btn-xs btn-ghost btn-square text-base-content/40" data-qt="mp-del" data-id="${m.id}" title="この行を消す" aria-label="この行を消す"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></td>
             </tr>`;
         }).join('');
         return `<section class="mm-sec">
-            <div class="mm-sec-h"><h3>Inspector's Mapae</h3><span>★は Mapae Fragment・破壊したら復元に QC</span>
-                <div class="mm-sec-r"><button type="button" class="btn btn-xs" data-qt="mp-add"><i data-lucide="plus" class="w-3 h-3"></i>足す</button></div>
+            <div class="mm-sec-h"><h3>Inspector's Mapae</h3><span>★と潜在は Mapae Fragment・破壊したら復元に QC</span>
+                <div class="mm-sec-r"><label class="flex items-center gap-1 text-[11px] text-base-content/60" title="Mapae の潜在1回に使う欠片（分からないので仮に2。ゲームで確かめて直してください）">潜在1回<input type="number" min="0" max="999" step="1" value="${Number(st.mapaePot) || 0}" data-qt="mp-unit" class="input input-xs w-[3.5rem] font-mono text-right">欠片</label><button type="button" class="btn btn-xs" data-qt="mp-add"><i data-lucide="plus" class="w-3 h-3"></i>足す</button></div>
                 <em>${t.fragAll > 0 ? `${fmt(t.fragAll - t.frag)} / ${fmt(t.fragAll)} 欠片` : '—'}</em></div>
-            <div class="overflow-x-auto"><table class="table table-xs qe-table qt-rows">
-                <colgroup><col><col class="qt-c-sf"><col class="qt-c-left"><col class="qt-c-left"><col class="qt-c-x"></colgroup>
-                <thead><tr><th>装備</th><th>スターフォース（目標・破壊防止）</th><th class="text-right">QC</th><th class="text-right">欠片</th><th></th></tr></thead>
-                <tbody>${rows || '<tr><td colspan="5" class="text-base-content/40 text-[11px]">—</td></tr>'}</tbody>
+            <div class="overflow-x-auto"><table class="table table-xs qe-table qt-rows qt-mp">
+                <colgroup><col><col class="qt-c-sf"><col class="qt-c-pot"><col class="qt-c-left"><col class="qt-c-left"><col class="qt-c-x"></colgroup>
+                <thead><tr><th>装備</th><th>スターフォース（目標・破壊防止）</th><th>潜在のゴール</th><th class="text-right">QC</th><th class="text-right">欠片</th><th></th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="6" class="text-base-content/40 text-[11px]">—</td></tr>'}</tbody>
             </table></div>
         </section>`;
     }
@@ -514,8 +528,9 @@ const quanahTakehome = (() => {
             <div class="mm-face min-w-0">${views}${dashHTML(rows, mps)}</div>
             <div class="qt-side min-w-0"><div class="mm-face">${summaryHTML(t, q90)}</div></div>
         </div>`;
-        const body = st.view === 'ladder' ? catHTML(CATS.find((c) => c.key === 'ladder'), rows, t)
-            : st.cat === 'mapae' ? mapaeHTML(mps, t) : catHTML(CATS.find((c) => c.key === st.cat && c.key !== 'ladder') || CATS[0], rows, t);
+        // ラダー用は列が多いので右の欄を出さず幅いっぱい（QC の進みはヘッダーとまとめで見る）
+        if (st.view === 'ladder') return `<div class="mm-face min-w-0">${views}${catHTML(CATS.find((c) => c.key === 'ladder'), rows, t)}</div>`;
+        const body = st.cat === 'mapae' ? mapaeHTML(mps, t) : catHTML(CATS.find((c) => c.key === st.cat && c.key !== 'ladder') || CATS[0], rows, t);
         return `<div class="qt-grid">
             <div class="mm-face min-w-0">${views}${body}</div>
             <div class="qt-side min-w-0"><div class="mm-face">${summaryHTML(t, q90)}</div></div>
@@ -529,9 +544,9 @@ const quanahTakehome = (() => {
         rows.forEach(({ r, c }) => {
             const x = c.x, left = [];
             if (x.obtain && !r.got) left.push(tag('入手'));
-            if (c.hasSf && c.tgt > 0 && !r.sfDone) left.push(tag(`★${c.tgt}`, `期待値 ${fmt(c.sfAll)} QC`));
-            if (r.pg && !r.potDone) left.push(tag(`潜在 ${esc(GOAL_NAME[r.pg] || '')}`, c.pr ? `約${fmt(c.pr.rolls)}回` : ''));
-            if (x.cat === 'ladder' && c.hasSf && c.tgt > 0 && !r.sfDone && (Number(r.spare) || 0) < Math.ceil(c.booms - 1e-9)) left.push(`<span class="qt-tag text-warning" title="目標の★までに壊れる平均 ${c.booms.toFixed(1)}回">素体 ${Number(r.spare) || 0}/${Math.ceil(c.booms - 1e-9)}</span>`);
+            const more = (k) => (x.cat === 'ladder' ? ` あと${k}個` : '');
+            if (c.sfRem > 0) left.push(tag(`★${c.tgt}${more(c.sfRem)}`, `期待値 ${fmt(c.sfPer)} QC`));
+            if (c.potRem > 0) left.push(tag(`潜在 ${esc(GOAL_NAME[r.pg] || '')}${more(c.potRem)}`, c.pr ? `約${fmt(c.pr.rolls)}回` : ''));
             if (!left.length) return;
             const v = x.cat === 'ladder' ? 'ladder' : 'gear';
             gear.push(`<tr class="qe-row" data-qt-jump="${v}" data-cat="${x.cat}">
@@ -540,10 +555,13 @@ const quanahTakehome = (() => {
                 <td class="text-right font-mono qe-num qe-total">${c.left > 0 ? `<b>${fmt(c.left)}</b>` : ''}</td></tr>`);
         });
         mps.forEach(({ m, c }) => {
-            if (!(c.tgt > 0) || m.done) return;
+            const ml = [];
+            if (c.tgt > 0 && !m.done) ml.push(tag(`★${c.tgt}`));
+            if (m.pg && !m.potDone) ml.push(tag(`潜在 ${esc(GOAL_NAME[m.pg] || '')}`));
+            if (!ml.length) return;
             gear.push(`<tr class="qe-row" data-qt-jump="gear" data-cat="mapae">
                 <td><div class="qe-name"><span class="qe-ico qe-ico-svg"><i data-lucide="badge" class="w-4 h-4"></i></span><span class="font-bold truncate">Inspector's Mapae</span><span class="qe-sub shrink-0">Mapae</span></div></td>
-                <td><div class="flex flex-wrap gap-1">${tag(`★${c.tgt}`)}</div></td>
+                <td><div class="flex flex-wrap gap-1">${ml.join('')}</div></td>
                 <td class="text-right font-mono qe-num qe-total"><b>${fmt(c.fragLeft)}</b><span class="qe-u">欠片</span></td></tr>`);
         });
         const hx = window.quanahHexa && quanahHexa.chars ? quanahHexa : null;
@@ -623,10 +641,15 @@ const quanahTakehome = (() => {
         else if (a === 'slot' && g) { g.slot = v; if (!goalsFor(v).includes(g.pg)) g.pg = defaultGoal(v); }
         else if (a === 'lv' && g) g.lv = Number(v) || 0;
         else if (a === 'got' && g) g.got = el.checked;
-        else if (a === 'spare' && g) g.spare = Math.max(0, Math.min(99, Math.round(Number(v)) || 0));
+        else if (a === 'n' && g) { g.n = Math.max(1, Math.min(20, Math.round(Number(v)) || 1)); g.sfN = Math.min(g.sfN || 0, g.n); g.potN = Math.min(g.potN || 0, g.n); }
+        else if (a === 'sfN' && g) g.sfN = Number(v) || 0;
+        else if (a === 'potN' && g) g.potN = Number(v) || 0;
         else if (a === 'mp-tgt') { const m = byId(st.mapae, id); if (m) { m.tgt = Number(v) || 0; if (!m.tgt) m.done = false; } }
         else if (a === 'mp-prot') { const m = byId(st.mapae, id); if (m) m.prot = v; }
         else if (a === 'mp-done') { const m = byId(st.mapae, id); if (m) m.done = el.checked; }
+        else if (a === 'mp-pg') { const m = byId(st.mapae, id); if (m) { m.pg = v; if (!v) m.potDone = false; } }
+        else if (a === 'mp-potDone') { const m = byId(st.mapae, id); if (m) m.potDone = el.checked; }
+        else if (a === 'mp-unit') st.mapaePot = Math.max(0, Math.min(999, Math.round(Number(v)) || 0));
         else if (a === 'hexa-char') { const h = byId(st.hexa, id); if (h) h.char = v; }
         else if (a === 'hexa-goal') { const h = byId(st.hexa, id); if (h) h.goal = v; }
         else if (a === 'hexa-note') { const h = byId(st.hexa, id); if (h) h.note = v.slice(0, 40); save(); return; }
@@ -650,14 +673,15 @@ const quanahTakehome = (() => {
         const a = el.dataset.qt;
         if (a === 'add') {
             const cat = el.dataset.cat, sel = root.querySelector(`[data-qt="addsel"][data-cat="${cat}"]`), k = sel ? sel.value : '';
-            if (el.dataset.free || k === 'free') st.gear.push({ id: nextId++, k: 'free', cat: cat === 'ladder' ? 'ladder' : 'etc', name: '', slot: 'ring', lv: 200, tgt: MAX_STAR, sfDone: false, pg: 'f3', potDone: false, prot: 'none', spare: 0 });
+            const ladExtra = cat === 'ladder' ? { cat: 'ladder', n: 1, sfN: 0, potN: 0 } : {};
+            if (k === 'free') st.gear.push({ id: nextId++, k: 'free', cat: cat === 'ladder' ? 'ladder' : 'etc', name: '', slot: 'ring', lv: 200, tgt: MAX_STAR, sfDone: false, pg: 'f3', potDone: false, prot: 'none', ...ladExtra });
             else if (ITEM[k]) {
                 // 同じ区分の最後の行のすぐ後ろに足す
                 const last = st.gear.map((r) => info(r).cat).lastIndexOf(cat);
-                st.gear.splice(last + 1, 0, gearRow(k, nextId++));
+                st.gear.splice(last < 0 ? st.gear.length : last + 1, 0, { ...gearRow(k, nextId++), ...ladExtra });
             } else return;
         } else if (a === 'del') { const g = byId(st.gear, el.dataset.id); removeWithUndo(st.gear, el.dataset.id, `${g ? info(g).name || '装備' : '装備'} の行`); return; }
-        else if (a === 'mp-add') st.mapae.push({ id: nextId++, tgt: MAX_STAR, prot: 'none', done: false });
+        else if (a === 'mp-add') st.mapae.push({ id: nextId++, tgt: MAX_STAR, prot: 'none', done: false, pg: 's33', potDone: false });
         else if (a === 'mp-del') { removeWithUndo(st.mapae, el.dataset.id, 'Mapae の行'); return; }
         else if (a === 'hexa-add') st.hexa.push({ id: nextId++, char: '', goal: 'map', note: '', done: false });
         else if (a === 'hexa-del') { removeWithUndo(st.hexa, el.dataset.id, '6次の行'); return; }
