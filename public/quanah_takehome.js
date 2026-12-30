@@ -512,6 +512,15 @@ const quanahTakehome = (() => {
             <table class="table table-xs qe-table"><tbody>${rows || '<tr><td class="text-base-content/40 text-[11px]">—</td></tr>'}</tbody></table>
         </section>`;
     }
+    function dropNames() {
+        const out = [];
+        st.gear.forEach((r) => {
+            if (r.cat === 'ladder') return;
+            const x = info(r);
+            if (x && x.slot === 'ring' && x.name && !out.includes(x.name)) out.push(x.name);
+        });
+        return out;
+    }
     function dropHTML() {
         const d = st.drop;
         const sum = (k) => d.rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
@@ -522,13 +531,19 @@ const quanahTakehome = (() => {
                 <td class="text-right font-mono font-bold w-0 whitespace-nowrap ${ok ? 'text-success' : 'text-white'}">${have}%</td>
                 <td class="w-0 whitespace-nowrap"><span class="flex items-center gap-1 text-[11px] text-base-content/60">/<input type="number" min="0" max="500" step="10" value="${goal}" data-qt="drop-goal" data-k="${k}" class="input input-xs w-[4.5rem] font-mono text-right">%</span></td></tr>`;
         };
-        const names = [...new Set(CATS.flatMap((c) => c.items.filter((it) => it.slot === 'ring').map((it) => it.name)))];
-        const rows = d.rows.map((r) => `<tr>
-                <td><input type="text" maxlength="32" value="${esc(r.name)}" placeholder="アクセの名前" list="qt-acc-list" data-qt="drop-name" data-id="${r.id}" class="input input-xs w-full"></td>
+        // 選べるのは持って帰るリストに入れたアクセ（ラダー用は除く）。ほかの物は「その他」で名前を書く（bi 指定）
+        const names = dropNames();
+        const rows = d.rows.map((r) => {
+            const other = r.other || (r.name && !names.includes(r.name));
+            const sel = `<select data-qt="drop-pick" data-id="${r.id}" class="select select-xs ${other ? 'w-[9rem] shrink-0' : 'w-full'}">${opts([['', '選ぶ'], ...names.map((n) => [n, n]), ['__other', 'その他']], other ? '__other' : r.name)}</select>`;
+            const txt = other ? `<input type="text" maxlength="32" value="${esc(r.name)}" placeholder="装備の名前" data-qt="drop-name" data-id="${r.id}" class="input input-xs flex-1 min-w-0">` : '';
+            return `<tr>
+                <td><div class="flex items-center gap-1">${sel}${txt}</div></td>
                 <td class="w-0"><select data-qt="drop-meso" data-id="${r.id}" class="select select-xs w-[5rem] font-mono" title="メル確">${opts(PCT_OPTS.map((v) => [v, v ? `${v}%` : '—']), Number(r.meso) || 0)}</select></td>
                 <td class="w-0"><select data-qt="drop-item" data-id="${r.id}" class="select select-xs w-[5rem] font-mono" title="ドロ">${opts(PCT_OPTS.map((v) => [v, v ? `${v}%` : '—']), Number(r.item) || 0)}</select></td>
                 <td class="w-0"><button type="button" class="btn btn-xs btn-ghost btn-square text-base-content/40" data-qt="drop-del" data-id="${r.id}" title="この行を消す" aria-label="この行を消す"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></td>
-            </tr>`).join('');
+            </tr>`;
+        }).join('');
         return `<section class="mm-sec">
             <div class="mm-sec-h"><h3>ドロップ装備</h3><span>持っているアクセで埋める</span><div class="mm-sec-r"><button type="button" class="btn btn-xs" data-qt="drop-add"><i data-lucide="plus" class="w-3 h-3"></i>足す</button></div></div>
             <table class="table table-xs qe-table"><tbody>${line('メル確', meso, Number(d.meso) || 0, 'meso')}${line('ドロ', item, Number(d.item) || 0, 'item')}</tbody></table>
@@ -536,7 +551,6 @@ const quanahTakehome = (() => {
                 <thead><tr><th>アクセ</th><th>メル確</th><th>ドロ</th><th></th></tr></thead>
                 <tbody>${rows || '<tr><td colspan="4" class="text-base-content/40 text-[11px]">—</td></tr>'}</tbody>
             </table>
-            <datalist id="qt-acc-list">${names.map((n) => `<option value="${esc(n)}"></option>`).join('')}</datalist>
         </section>`;
     }
     function html() {
@@ -683,6 +697,7 @@ const quanahTakehome = (() => {
         else if (a === 'fam-name') { const f = byId(st.fam, id); if (f) f.name = v.slice(0, 24); save(); return; }
         else if (a === 'fam-goal') { const f = byId(st.fam, id); if (f) f.goal = v; }
         else if (a === 'fam-done') { const f = byId(st.fam, id); if (f) f.done = el.checked; }
+        else if (a === 'drop-pick') { const r = byId(st.drop.rows, id); if (r) { r.other = v === '__other'; r.name = r.other ? '' : v; } }
         else if (a === 'drop-name') { const r = byId(st.drop.rows, id); if (r) r.name = v.slice(0, 32); save(); return; }
         else if (a === 'drop-meso' || a === 'drop-item') { const r = byId(st.drop.rows, id); if (r) r[a === 'drop-meso' ? 'meso' : 'item'] = Number(v) || 0; }
         else if (a === 'drop-goal') st.drop[el.dataset.k] = Math.max(0, Math.min(500, Math.round(Number(v)) || 0));
