@@ -33,6 +33,15 @@ const quanahTakehome = (() => {
 
     // 装備の候補。slot は潜在の表（cube_rates.js のキー）、sf:false は★なし
     const CATS = [
+        { key: 'eternal', name: 'Eternal', items: [
+            { k: 'et-hat', name: 'Eternal Hat', lv: 250, slot: 'hat', id: 1005980 },
+            { k: 'et-top', name: 'Eternal Top', lv: 250, slot: 'top', id: 1042433 },
+            { k: 'et-bottom', name: 'Eternal Bottom', lv: 250, slot: 'bottom', id: 1062285 },
+            { k: 'et-shoulder', name: 'Eternal Shoulder', lv: 250, slot: 'shoulder', id: 1152212 },
+            { k: 'et-cape', name: 'Eternal Cape', lv: 250, slot: 'cape', id: 1103433 },
+            { k: 'et-gloves', name: 'Eternal Gloves', lv: 250, slot: 'gloves', id: 1082760 },
+            { k: 'et-shoes', name: 'Eternal Shoes', lv: 250, slot: 'shoes', id: 1073629 },
+        ] },
         { key: 'pitched', name: '漆黒', items: [
             { k: 'berserked', name: 'Berserked', lv: 160, slot: 'ring', id: 1012632 },
             { k: 'eyepatch', name: 'Magic Eyepatch', lv: 160, slot: 'ring', id: 1022278 },
@@ -43,7 +52,9 @@ const quanahTakehome = (() => {
             { k: 'tc', name: 'Total Control', lv: 200, slot: 'heart', id: 1672095 },
             { k: 'mitra', name: "Mitra's Rage", lv: 200, slot: 'emblem', sf: false, id: 1190555, ver: 270 },
             // Quanah の Genesis Badge は★と潜在あり。潜在の表は心臓と同じ（bi 指定）
-            { k: 'badge', name: 'Genesis Badge', lv: 200, slot: 'heart', id: 1182285 },
+            // obtain: 手に入れたかのチェックも付ける（bi 指定）
+            // アイコンは Quanah の Genesis Badge（bi 提供の画像。maplestory.io は GMS v.270 までで、この絵がない）
+            { k: 'badge', name: 'Genesis Badge', lv: 200, slot: 'heart', id: 1182285, img: 'assets/quanah/items/genesis_badge.png', obtain: true },
         ] },
         { key: 'dawn', name: '黎明', items: [
             { k: 'twilight', name: 'Twilight Mark', lv: 140, slot: 'ring', id: 1012757 },
@@ -51,21 +62,14 @@ const quanahTakehome = (() => {
             { k: 'daybreak', name: 'Daybreak Pendant', lv: 140, slot: 'ring', id: 1122443 },
             { k: 'dawn-ring', name: 'Dawn Guardian Angel Ring', lv: 160, slot: 'ring', id: 1113316 },
         ] },
-        { key: 'eternal', name: 'Eternal', items: [
-            { k: 'et-hat', name: 'Eternal Hat', lv: 250, slot: 'hat', id: 1005980 },
-            { k: 'et-top', name: 'Eternal Top', lv: 250, slot: 'top', id: 1042433 },
-            { k: 'et-bottom', name: 'Eternal Bottom', lv: 250, slot: 'bottom', id: 1062285 },
-            { k: 'et-shoulder', name: 'Eternal Shoulder', lv: 250, slot: 'shoulder', id: 1152212 },
-            { k: 'et-cape', name: 'Eternal Cape', lv: 250, slot: 'cape', id: 1103433 },
-            { k: 'et-gloves', name: 'Eternal Gloves', lv: 250, slot: 'gloves', id: 1082760 },
-            { k: 'et-shoes', name: 'Eternal Shoes', lv: 250, slot: 'shoes', id: 1073629 },
-        ] },
         { key: 'weapon', name: '武器・補助武器', items: [
             // Genesis の解放は Quanah ではできない（公式）。跳ぶ前に解放した武器を★・潜在だけ上げる
             { k: 'genesis', name: 'Genesis 武器', lv: 200, slot: 'weapon', id: 1402268 },
             // メルショップの各職の補助武器（Lv100）。ほかの Lv の補助も選べる
             { k: 'secondary', name: '補助武器', lv: 100, lvPick: [100, 140, 160, 200], slot: 'secondary', sf: false },
         ] },
+        // ラダー用（bi 指定）: 潜在・★を付けて後で引き継ぐ元の装備。名前・部位・Lv を入れる行だけ。復旧用の素体の数も持つ
+        { key: 'ladder', name: 'ラダー用', items: [], freeOnly: true },
         { key: 'etc', name: 'その他', items: [
             { k: 'ga-ring', name: 'Guardian Angel Ring', lv: 160, slot: 'ring', id: 1113313 },
         ] },
@@ -96,6 +100,8 @@ const quanahTakehome = (() => {
     };
     const defaultGoal = (slot) => goalsFor(slot)[0];
 
+    // タブの中の切り替え（bi 指定）: まとめ（終わっていないものを全部）／装備（Mapae・Badge 込み）／ラダー用（引き継ぐ元の装備と復旧用の素体）／ドロ装備／6次・ファミリア
+    const VIEWS = [['dash', 'まとめ'], ['gear', '装備'], ['ladder', 'ラダー用'], ['drop', 'ドロ装備'], ['other', '6次・ファミリア']];
     // 6次進捗とファミリア
     const HEXA_GOALS = [['map', 'マップの上限まで'], ['lv30', '全部 Lv30'], ['free', '自分で決める']];
     // 2027-03-09 23:59 UTC に全員が World Leap ゾーンへ移される（公式）
@@ -122,6 +128,7 @@ const quanahTakehome = (() => {
             fam: [{ id: id++, name: '', goal: 'boss', done: false }, { id: id++, name: '', goal: 'drop', done: false }, { id: id++, name: '', goal: 'ama', done: false }],
             drop: { meso: 100, item: 200, rows: [] },
             mapae: [{ id: id++, tgt: MAX_STAR, prot: 'none', done: false }],
+            view: 'dash', cat: 'eternal',
         };
     }
     function load() {
@@ -135,6 +142,8 @@ const quanahTakehome = (() => {
         st.drop = { ...b.drop, ...(st.drop || {}) };
         if (!Array.isArray(st.drop.rows)) st.drop.rows = [];
         st.mapae = Array.isArray(st.mapae) ? st.mapae : b.mapae;
+        if (!VIEWS.some(([k]) => k === st.view)) st.view = 'dash';
+        if (!CATS.some((c) => c.key === st.cat) && st.cat !== 'mapae') st.cat = 'eternal';
         st.gear = st.gear.filter((r) => r && (ITEM[r.k] || r.k === 'free'));
         nextId = [...st.gear, ...st.fam, ...st.hexa, ...st.mapae, ...st.drop.rows].reduce((a, r) => Math.max(a, Number(r.id) || 0), 0) + 1;
         return st;
@@ -145,11 +154,11 @@ const quanahTakehome = (() => {
     function info(r) {
         if (r.k === 'free') {
             const lv = Number(r.lv) || 0;
-            return { name: r.name || '', lv: lv || 200, sfLv: lv, slot: r.slot || 'ring', cat: 'etc', free: true };
+            return { name: r.name || '', lv: lv || 200, sfLv: lv, slot: r.slot || 'ring', cat: r.cat === 'ladder' ? 'ladder' : 'etc', free: true };
         }
         const it = ITEM[r.k];
         const lv = it.lvPick && it.lvPick.includes(Number(r.lv)) ? Number(r.lv) : it.lv;
-        return { name: it.name, lv, sfLv: it.sf === false ? 0 : lv, slot: it.slot, cat: it.cat, id: it.id, ver: it.ver, lvPick: it.lvPick, checkOnly: it.sf === false && it.pot === false };
+        return { name: it.name, lv, sfLv: it.sf === false ? 0 : lv, slot: it.slot, cat: it.cat, id: it.id, ver: it.ver, lvPick: it.lvPick, img: it.img, checkOnly: it.sf === false && it.pot === false, obtain: !!it.obtain };
     }
     const sfApi = () => (window.quanahEnhance && quanahEnhance.sf) || null;
     function protModes(r, lv, tgt, kind = 'equip') {
@@ -230,11 +239,12 @@ const quanahTakehome = (() => {
         const hasSf = x.sfLv > 0 && sf;
         const tgt = hasSf ? Math.min(MAX_STAR, Number(r.tgt) || 0) : 0;
         const ms = hasSf && tgt > 0 ? protModes(r, x.sfLv, tgt) : {};
-        const sfAll = hasSf && tgt > 0 ? sf.expected(x.sfLv, 0, tgt, ms).cost : 0;
+        const sfE = hasSf && tgt > 0 ? sf.expected(x.sfLv, 0, tgt, ms) : { cost: 0, booms: 0 };
+        const sfAll = sfE.cost;
         const pr = r.pg ? potRolls(x.slot, r.pg, x.lv) : null;
         const potAll = pr ? pr.rolls * POT_QC : 0;
         const sfLeft = r.sfDone ? 0 : sfAll, potLeft = r.potDone ? 0 : potAll;
-        return { x, hasSf, tgt, ms, sfAll, sfLeft, pr, potAll, potLeft, left: sfLeft + potLeft, all: sfAll + potAll };
+        return { x, hasSf, tgt, ms, sfAll, sfLeft, booms: sfE.booms, pr, potAll, potLeft, left: sfLeft + potLeft, all: sfAll + potAll };
     }
     function totals(rows, mps) {
         const t = { left: 0, all: 0, checks: 0, done: 0, cat: {}, frag: 0, fragAll: 0 };
@@ -248,7 +258,7 @@ const quanahTakehome = (() => {
         });
         rows.forEach(({ r, c }) => {
             t.left += c.left; t.all += c.all;
-            if (c.x.checkOnly) { t.checks++; if (r.got) t.done++; }
+            if (c.x.checkOnly || c.x.obtain) { t.checks++; if (r.got) t.done++; }
             const k = c.x.cat, ct = t.cat[k] || (t.cat[k] = { left: 0, all: 0 });
             ct.left += c.left; ct.all += c.all;
             if (c.hasSf && c.tgt > 0) { t.checks++; if (r.sfDone) t.done++; }
@@ -304,7 +314,7 @@ const quanahTakehome = (() => {
     const opts = (list, cur) => list.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('');
     const pctFine = (p) => `${(p * 100).toFixed(p < 0.001 ? 3 : p < 0.01 ? 2 : 1)}%`;
     const bar = (p, done) => `<div class="qe-bar"><div style="width:${Math.max(0, Math.min(100, p * 100))}%;${done ? 'background:var(--mm-ok)' : ''}"></div></div>`;
-    const icon = (x) => (x.id ? `<span class="qe-ico"><img src="https://maplestory.io/api/GMS/${x.ver || 255}/item/${x.id}/icon" alt="" width="22" height="22" loading="lazy" onerror="this.style.visibility='hidden'"></span>`
+    const icon = (x) => (x.img ? `<span class="qe-ico"><img src="${x.img}" alt="" width="22" height="22" loading="lazy" style="image-rendering:auto"></span>` : x.id ? `<span class="qe-ico"><img src="https://maplestory.io/api/GMS/${x.ver || 255}/item/${x.id}/icon" alt="" width="22" height="22" loading="lazy" onerror="this.style.visibility='hidden'"></span>`
         : `<span class="qe-ico qe-ico-svg"><i data-lucide="${x.slot === 'secondary' ? 'shield' : x.slot === 'emblem' ? 'medal' : 'circle-dashed'}" class="w-4 h-4"></i></span>`);
     const check = (act, id, on, label, dis) => `<label class="qt-done ${on ? 'is-on' : ''}" title="${label}"><input type="checkbox" class="checkbox checkbox-xs" data-qt="${act}" data-id="${id}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}><span>済</span></label>`;
 
@@ -315,11 +325,12 @@ const quanahTakehome = (() => {
             ? `<input type="text" maxlength="24" value="${esc(r.name)}" placeholder="名前" data-qt="name" data-id="${id}" class="input input-xs flex-1 min-w-0 font-bold">`
             : `<span class="font-bold truncate min-w-0" title="${esc(x.name)}">${esc(x.name)}</span>`;
         const freeSel = x.free
-            ? `<div class="flex gap-1 mt-1 pl-7"><select data-qt="slot" data-id="${id}" class="select select-xs flex-1 min-w-0" title="部位（潜在の表）">${opts(FREE_SLOTS, r.slot || 'ring')}</select><select data-qt="lv" data-id="${id}" class="select select-xs w-[5.5rem] font-mono" title="装備の Lv（★の値段）">${opts(FREE_LV.map((l) => [l, l ? `Lv${l}` : '★なし']), Number(r.lv) || 0)}</select></div>`
+            ? `<div class="flex gap-1 mt-1"><select data-qt="slot" data-id="${id}" class="select select-xs flex-1 min-w-[5rem]" title="部位（潜在の表）">${opts(FREE_SLOTS, r.slot || 'ring')}</select><select data-qt="lv" data-id="${id}" class="select select-xs w-[5rem] shrink-0 font-mono" title="装備の Lv（★の値段）">${opts(FREE_LV.map((l) => [l, l ? `Lv${l}` : '★なし']), Number(r.lv) || 0)}</select></div>`
             : '';
         const lvCell = x.free ? ''
             : x.lvPick ? `<select data-qt="lv" data-id="${id}" class="select select-xs w-[5.5rem] font-mono shrink-0">${opts(x.lvPick.map((l) => [l, `Lv${l}`]), x.lv)}</select>`
                 : `<span class="qe-sub shrink-0">Lv${x.lv}</span>`;
+        const gotCell = x.obtain ? `<label class="qt-done ml-auto ${r.got ? 'is-on' : ''}" title="手に入れた"><input type="checkbox" class="checkbox checkbox-xs" data-qt="got" data-id="${id}" ${r.got ? 'checked' : ''}><span>入手</span></label>` : '';
         const sfCell = x.checkOnly
             ? `<div class="qt-pair"><span class="text-[11px] text-base-content/60">★・潜在なし</span>${check('got', id, r.got, '手に入れた')}</div>`
             : c.hasSf
@@ -331,26 +342,37 @@ const quanahTakehome = (() => {
             <div class="qe-under">${r.pg ? (r.potDone ? '' : c.pr ? `<span title="レジェで1回振って届く確率">1回 ${pctFine(c.pr.p)}</span><span>約 ${fmt(c.pr.rolls)}回</span>` : '<span class="text-warning">この部位では出ない</span>') : ''}</div>`;
         const allDone = c.all > 0 && c.left < 0.5;
         return `<tr>
-            <td><div class="qe-name">${icon(x)}${name}${lvCell}</div>${freeSel}</td>
+            <td><div class="qe-name">${icon(x)}${name}${lvCell}${gotCell}</div>${freeSel}</td>
             <td>${sfCell}</td>
             <td>${potCell}</td>
+            ${x.cat === 'ladder' ? `<td>${spareCell(r, c)}</td>` : ''}
             <td class="text-right font-mono qe-num qe-total">${x.checkOnly ? (r.got ? '<span class="text-success text-[11px] font-bold">済</span>' : '<span class="text-base-content/30">—</span>')
                 : allDone ? `<span class="text-success font-bold">${fmt(c.all)}</span><div class="qe-under justify-end"><span class="text-success font-bold">済</span></div>`
                 : c.all > 0 ? `<b>${fmt(c.all)}</b><div class="qe-under justify-end"><span>済 ${fmt(c.all - c.left)}</span></div>` : '<span class="text-base-content/30">—</span>'}</td>
             <td class="text-right"><button type="button" class="btn btn-xs btn-ghost btn-square text-base-content/40" data-qt="del" data-id="${id}" title="この行を消す" aria-label="この行を消す"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></td>
         </tr>`;
     }
+    // 復旧用の素体: 持っている数と、★の目標までに壊れる平均回数（チェック済みなら要らない）
+    function spareCell(r, c) {
+        const need = c.hasSf && c.tgt > 0 && !r.sfDone ? c.booms : 0, have = Number(r.spare) || 0;
+        const short = need > 0 && have < Math.ceil(need - 1e-9);
+        return `<div class="qt-pair"><input type="number" min="0" max="99" step="1" value="${have}" data-qt="spare" data-id="${r.id}" class="input input-xs w-[3.5rem] font-mono text-right" aria-label="持っている素体の数"><span class="text-[11px] text-base-content/60">個</span></div>
+            <div class="qe-under">${need > 0 ? `<span class="${short ? 'text-warning' : ''}" title="目標の★までに壊れる平均の回数">破壊 約${need.toFixed(1)}回</span>` : ''}</div>`;
+    }
     function catHTML(cat, rows, t) {
         const mine = rows.filter(({ c }) => c.x.cat === cat.key), ct = t.cat[cat.key] || { left: 0, all: 0 };
         const addOpts = [...cat.items.map((it) => [it.k, it.name]), ...(cat.key === 'etc' ? [['free', 'その他（名前・部位・Lv を入れる）']] : [])];
+        const lad = cat.key === 'ladder';
+        const addCtl = cat.freeOnly ? `<button type="button" class="btn btn-xs" data-qt="add" data-cat="${cat.key}" data-free="1"><i data-lucide="plus" class="w-3 h-3"></i>足す</button>`
+            : `<select data-qt="addsel" data-cat="${cat.key}" class="select select-xs w-48">${opts(addOpts, addOpts[0][0])}</select><button type="button" class="btn btn-xs" data-qt="add" data-cat="${cat.key}"><i data-lucide="plus" class="w-3 h-3"></i>足す</button>`;
         return `<section class="mm-sec">
             <div class="mm-sec-h"><h3>${esc(cat.name)}</h3><span>${mine.length} 個</span>
-                <div class="mm-sec-r"><select data-qt="addsel" data-cat="${cat.key}" class="select select-xs w-48">${opts(addOpts, addOpts[0][0])}</select><button type="button" class="btn btn-xs" data-qt="add" data-cat="${cat.key}"><i data-lucide="plus" class="w-3 h-3"></i>足す</button></div>
+                <div class="mm-sec-r">${addCtl}</div>
                 <em>${ct.all > 0 ? `${fmt(ct.all - ct.left)} / ${fmt(ct.all)}` : '—'}</em></div>
-            <div class="overflow-x-auto"><table class="table table-xs qe-table qt-rows">
-                <colgroup><col><col class="qt-c-sf"><col class="qt-c-pot"><col class="qt-c-left"><col class="qt-c-x"></colgroup>
-                <thead><tr><th>装備</th><th>スターフォース（目標・破壊防止）</th><th>潜在のゴール</th><th class="text-right">QC</th><th></th></tr></thead>
-                <tbody>${mine.length ? mine.map(gearRowHTML).join('') : '<tr><td colspan="5" class="text-base-content/40 text-[11px]">—</td></tr>'}</tbody>
+            <div class="overflow-x-auto"><table class="table table-xs qe-table qt-rows ${lad ? 'qt-lad' : ''}">
+                <colgroup><col><col class="qt-c-sf"><col class="qt-c-pot">${lad ? '<col class="qt-c-spare">' : ''}<col class="qt-c-left"><col class="qt-c-x"></colgroup>
+                <thead><tr><th>装備</th><th>スターフォース（目標・破壊防止）</th><th>潜在のゴール</th>${lad ? '<th title="★で破壊したときに戻すための同じ装備">復旧用の素体</th>' : ''}<th class="text-right">QC</th><th></th></tr></thead>
+                <tbody>${mine.length ? mine.map(gearRowHTML).join('') : `<tr><td colspan="${lad ? 6 : 5}" class="text-base-content/40 text-[11px]">${lad ? '「足す」で、潜在・★を付けて引き継ぐ元の装備を入れます' : '—'}</td></tr>`}</tbody>
             </table></div>
         </section>`;
     }
@@ -482,13 +504,90 @@ const quanahTakehome = (() => {
         const mps = st.mapae.map((m) => ({ m, c: calcMapae(m) }));
         const t = totals(rows, mps), q90 = quantile90(rows, mps);
         heads(t, q90);
-        return `<div class="qt-grid">
-            <div class="mm-face min-w-0">${CATS.map((c) => catHTML(c, rows, t)).join('')}${mapaeHTML(mps, t)}</div>
-            <div class="qt-side min-w-0"><div class="mm-face">${summaryHTML(t, q90)}${hexaHTML()}${famHTML()}${dropHTML()}</div></div>
+        // 装備は縦に長いので区分でも分ける（bi 指定）: Eternal・漆黒・黎明・武器・補助武器・その他・Mapae。ボタンに区分の進み%
+        const catPct = (ct) => (ct && ct.all > 0 ? ` <small>${Math.floor((ct.all - ct.left) / ct.all * 100)}%</small>` : '');
+        const catSeg = st.view === 'gear' ? `<span class="mm-seg is-xs">${CATS.filter((c) => c.key !== 'ladder').map((c) => `<button type="button" aria-pressed="${st.cat === c.key}" data-qt="cat" data-v="${c.key}">${esc(c.name)}${catPct(t.cat[c.key])}</button>`).join('')}<button type="button" aria-pressed="${st.cat === 'mapae'}" data-qt="cat" data-v="mapae">Mapae${t.fragAll > 0 ? ` <small>${Math.floor((t.fragAll - t.frag) / t.fragAll * 100)}%</small>` : ''}</button></span>` : '';
+        const views = `<div class="mm-sec qt-views"><div class="flex flex-wrap items-center gap-x-4 gap-y-2"><span class="mm-seg is-xs">${VIEWS.map(([k, n]) => `<button type="button" aria-pressed="${st.view === k}" data-qt="view" data-v="${k}">${n}</button>`).join('')}</span>${catSeg}</div></div>`;
+        if (st.view === 'drop') return `<div class="mm-face qt-narrow">${views}${dropHTML()}</div>`;
+        if (st.view === 'other') return `<div class="mm-face qt-narrow">${views}${hexaHTML()}${famHTML()}</div>`;
+        if (st.view === 'dash') return `<div class="qt-grid">
+            <div class="mm-face min-w-0">${views}${dashHTML(rows, mps)}</div>
+            <div class="qt-side min-w-0"><div class="mm-face">${summaryHTML(t, q90)}</div></div>
         </div>`;
+        const body = st.view === 'ladder' ? catHTML(CATS.find((c) => c.key === 'ladder'), rows, t)
+            : st.cat === 'mapae' ? mapaeHTML(mps, t) : catHTML(CATS.find((c) => c.key === st.cat && c.key !== 'ladder') || CATS[0], rows, t);
+        return `<div class="qt-grid">
+            <div class="mm-face min-w-0">${views}${body}</div>
+            <div class="qt-side min-w-0"><div class="mm-face">${summaryHTML(t, q90)}</div></div>
+        </div>`;
+    }
+    /* ---------- まとめ: 終わっていないものを全部（bi 指定）。行を押すとその区分のタブへ ---------- */
+    function dashHTML(rows, mps) {
+        const tag = (txt, title) => `<span class="qt-tag" ${title ? `title="${esc(title)}"` : ''}>${txt}</span>`;
+        const catName = (k) => (CATS.find((c) => c.key === k) || { name: '' }).name;
+        const gear = [];
+        rows.forEach(({ r, c }) => {
+            const x = c.x, left = [];
+            if (x.obtain && !r.got) left.push(tag('入手'));
+            if (c.hasSf && c.tgt > 0 && !r.sfDone) left.push(tag(`★${c.tgt}`, `期待値 ${fmt(c.sfAll)} QC`));
+            if (r.pg && !r.potDone) left.push(tag(`潜在 ${esc(GOAL_NAME[r.pg] || '')}`, c.pr ? `約${fmt(c.pr.rolls)}回` : ''));
+            if (x.cat === 'ladder' && c.hasSf && c.tgt > 0 && !r.sfDone && (Number(r.spare) || 0) < Math.ceil(c.booms - 1e-9)) left.push(`<span class="qt-tag text-warning" title="目標の★までに壊れる平均 ${c.booms.toFixed(1)}回">素体 ${Number(r.spare) || 0}/${Math.ceil(c.booms - 1e-9)}</span>`);
+            if (!left.length) return;
+            const v = x.cat === 'ladder' ? 'ladder' : 'gear';
+            gear.push(`<tr class="qe-row" data-qt-jump="${v}" data-cat="${x.cat}">
+                <td><div class="qe-name">${icon(x)}<span class="font-bold truncate">${esc(x.name || '（名前なし）')}</span><span class="qe-sub shrink-0">${esc(catName(x.cat))}</span></div></td>
+                <td><div class="flex flex-wrap gap-1">${left.join('')}</div></td>
+                <td class="text-right font-mono qe-num qe-total">${c.left > 0 ? `<b>${fmt(c.left)}</b>` : ''}</td></tr>`);
+        });
+        mps.forEach(({ m, c }) => {
+            if (!(c.tgt > 0) || m.done) return;
+            gear.push(`<tr class="qe-row" data-qt-jump="gear" data-cat="mapae">
+                <td><div class="qe-name"><span class="qe-ico qe-ico-svg"><i data-lucide="badge" class="w-4 h-4"></i></span><span class="font-bold truncate">Inspector's Mapae</span><span class="qe-sub shrink-0">Mapae</span></div></td>
+                <td><div class="flex flex-wrap gap-1">${tag(`★${c.tgt}`)}</div></td>
+                <td class="text-right font-mono qe-num qe-total"><b>${fmt(c.fragLeft)}</b><span class="qe-u">欠片</span></td></tr>`);
+        });
+        const hx = window.quanahHexa && quanahHexa.chars ? quanahHexa : null;
+        const chars = hx ? hx.chars() : [];
+        const ready = hx && hx.ready && hx.ready();
+        const other = [];
+        st.hexa.filter((h) => !h.done).forEach((h) => {
+            const ch = chars.find((c) => String(c.id) === String(h.char)), pr = ready && h.char ? hx.progress(h.char) : null;
+            const goal = h.goal === 'free' ? (h.note || '自分で決める') : (HEXA_GOALS.find(([k]) => k === h.goal) || ['', ''])[1];
+            other.push(`<tr class="qe-row" data-qt-jump="other"><td><span class="font-bold">6次</span> <span class="qe-sub">${esc(ch ? ch.name : 'キャラ未選択')}</span></td><td><div class="flex flex-wrap gap-1">${tag(esc(goal))}</div></td><td class="text-right font-mono text-[11px] text-base-content/60">${pr ? `HEXA ${pr.pct.toFixed(1)}%` : ''}</td></tr>`);
+        });
+        st.fam.filter((f) => !f.done).forEach((f) => {
+            other.push(`<tr class="qe-row" data-qt-jump="other"><td><span class="font-bold">ファミリア</span> <span class="qe-sub">${esc(f.name || '（名前なし）')}</span></td><td><div class="flex flex-wrap gap-1">${tag((FAM_GOALS.find(([k]) => k === f.goal) || ['', ''])[1])}</div></td><td></td></tr>`);
+        });
+        const sum = (k) => st.drop.rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+        [['meso', 'メル確'], ['item', 'ドロ']].forEach(([k, n]) => {
+            const have = sum(k), goal = Number(st.drop[k]) || 0;
+            if (goal > 0 && have < goal) other.push(`<tr class="qe-row" data-qt-jump="drop"><td><span class="font-bold">ドロ装備</span> <span class="qe-sub">${n}</span></td><td><div class="flex flex-wrap gap-1">${tag(`あと ${goal - have}%`)}</div></td><td class="text-right font-mono text-[11px] text-base-content/60">${have}% / ${goal}%</td></tr>`);
+        });
+        const table = (head, list, empty) => `<table class="table table-xs qe-table qt-dash">
+                <colgroup><col class="qt-d-name"><col><col class="qt-c-left"></colgroup>
+                <thead><tr>${head}</tr></thead>
+                <tbody>${list.length ? list.join('') : `<tr><td colspan="3" class="text-base-content/40 text-[11px]">${empty}</td></tr>`}</tbody></table>`;
+        return `<section class="mm-sec">
+                <div class="mm-sec-h"><h3>装備</h3><span>終わっていないもの・行を押すとその区分へ</span><em>${gear.length} 個</em></div>
+                ${table('<th>装備</th><th>残っていること</th><th class="text-right">残りQC</th>', gear, '全部終わりました')}
+            </section>
+            <section class="mm-sec">
+                <div class="mm-sec-h"><h3>6次・ファミリア・ドロ装備</h3><span>終わっていないもの</span><em>${other.length} 件</em></div>
+                ${table('<th>項目</th><th>目標</th><th class="text-right">今</th>', other, '全部終わりました')}
+            </section>`;
     }
     function heads(t, q90) {
         if (!window.mmUI || !mmUI.headline) return;
+        if (st.view === 'drop') {
+            const sum = (k) => st.drop.rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+            mmUI.headline('quanah', [{ label: 'メル確', value: `${sum('meso')}%`, sub: `/ ${Number(st.drop.meso) || 0}%` }, { label: 'ドロ', value: `${sum('item')}%`, sub: `/ ${Number(st.drop.item) || 0}%` }]);
+            return;
+        }
+        if (st.view === 'other') {
+            const n = (l) => `${l.filter((x) => x.done).length}/${l.length}`;
+            mmUI.headline('quanah', [{ label: '6次', value: n(st.hexa) }, { label: 'ファミリア', value: n(st.fam) }]);
+            return;
+        }
         const pct = t.all > 0 ? (t.all - t.left) / t.all : 0;
         mmUI.headline('quanah', [
             // タブが多くヘッダーの右は狭いので、済/全体の数は右の「QC」の欄に任せて％だけ
@@ -524,6 +623,7 @@ const quanahTakehome = (() => {
         else if (a === 'slot' && g) { g.slot = v; if (!goalsFor(v).includes(g.pg)) g.pg = defaultGoal(v); }
         else if (a === 'lv' && g) g.lv = Number(v) || 0;
         else if (a === 'got' && g) g.got = el.checked;
+        else if (a === 'spare' && g) g.spare = Math.max(0, Math.min(99, Math.round(Number(v)) || 0));
         else if (a === 'mp-tgt') { const m = byId(st.mapae, id); if (m) { m.tgt = Number(v) || 0; if (!m.tgt) m.done = false; } }
         else if (a === 'mp-prot') { const m = byId(st.mapae, id); if (m) m.prot = v; }
         else if (a === 'mp-done') { const m = byId(st.mapae, id); if (m) m.done = el.checked; }
@@ -550,7 +650,7 @@ const quanahTakehome = (() => {
         const a = el.dataset.qt;
         if (a === 'add') {
             const cat = el.dataset.cat, sel = root.querySelector(`[data-qt="addsel"][data-cat="${cat}"]`), k = sel ? sel.value : '';
-            if (k === 'free') st.gear.push({ id: nextId++, k: 'free', name: '', slot: 'ring', lv: 200, tgt: MAX_STAR, sfDone: false, pg: 'f3', potDone: false, prot: 'none' });
+            if (el.dataset.free || k === 'free') st.gear.push({ id: nextId++, k: 'free', cat: cat === 'ladder' ? 'ladder' : 'etc', name: '', slot: 'ring', lv: 200, tgt: MAX_STAR, sfDone: false, pg: 'f3', potDone: false, prot: 'none', spare: 0 });
             else if (ITEM[k]) {
                 // 同じ区分の最後の行のすぐ後ろに足す
                 const last = st.gear.map((r) => info(r).cat).lastIndexOf(cat);
@@ -565,6 +665,8 @@ const quanahTakehome = (() => {
         else if (a === 'fam-del') { removeWithUndo(st.fam, el.dataset.id, 'ファミリアの行'); return; }
         else if (a === 'drop-add') st.drop.rows.push({ id: nextId++, name: '', meso: 0, item: 0 });
         else if (a === 'drop-del') { removeWithUndo(st.drop.rows, el.dataset.id, 'アクセの行'); return; }
+        else if (a === 'cat') { st.cat = el.dataset.v; }
+        else if (a === 'view') { st.view = VIEWS.some(([k]) => k === el.dataset.v) ? el.dataset.v : 'gear'; }
         else if (a === 'to-hexa') { if (typeof libaeGear !== 'undefined') libaeGear.setTab('hexa'); return; }
         else return;
         save(); mount();
@@ -574,7 +676,9 @@ const quanahTakehome = (() => {
         el.addEventListener('click', (ev) => {
             if (!active || !ev.target.closest) return;
             const t = ev.target.closest('button[data-qt]');
-            if (t && el.contains(t)) onClick(t);
+            if (t && el.contains(t)) { onClick(t); return; }
+            const j = ev.target.closest('tr[data-qt-jump]');
+            if (j && el.contains(j)) { st.view = j.dataset.qtJump; if (j.dataset.cat && j.dataset.qtJump === 'gear') st.cat = j.dataset.cat; save(); mount(); }
         });
     }
 
