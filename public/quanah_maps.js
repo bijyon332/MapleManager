@@ -24,6 +24,7 @@ const quanahMaps = (() => {
     const TIERS = [['Basic', 270], ['Intermediate', 280], ['Advanced', 290]];
     const SLOT_COLORS = ['var(--mm-cat-indigo)', 'var(--mm-cat-gold)', 'var(--mm-cat-green)'];
     const COMMON_COLOR = 'var(--mm-cat-gray)';
+    const HIT_COLOR = 'var(--mm-danger)'; // 敵の当たり判定に重なった範囲の色
     const CHAR_ICON = { lethe: 'ASMODIAN_Lethe', hero: 'EXPLORER_Hero', bishop: 'EXPLORER_Bishop', evan: 'HERO_Evan', angelicbuster: 'NOVA_AngericBuster', lynn: 'JIANGHU_Lynn', hayato: 'SENGOKU_Hayato', erellight: 'SHINE_ErelLight' };
     const CHAR_H = 90; // 立ち絵の高さ（ゲームの px、目安）
     // 蝉のアイコン（はしごにつかまる虫）
@@ -213,16 +214,24 @@ const quanahMaps = (() => {
         return labelOf(it);
     }
 
+    // 範囲の四角に重なるモンスターの当たり判定（tools/quanah_maps_mobs.py で画像から拾ったもの）
+    const mobsOf = (m) => (window.QUANAH_MAP_MOBS || {})[m.id] || [];
+    const hitsOf = (m, b) => mobsOf(m).filter(([x, y, w, h]) => x < b.left + b.w && x + w > b.left && y < b.top + b.h && y + h > b.top);
+
     function mapHTML(m) {
         const pct = (v, total) => `${(v / total * 100).toFixed(3)}%`;
         const items = itemsOf(m);
         const withR = items.map((it) => ({ it, r: rangeOf(it) }));
+        const hitMobs = new Set();
         const boxes = withR.filter((x) => x.r).map((x) => ({ ...x, b: boxOf(x.it, x.r) }))
             .sort((a, b) => b.b.w * b.b.h - a.b.w * a.b.h)
             .map(({ it, b }) => {
                 const s = it.t === 'skill' ? skillOf(it.job, it.id) : null;
-                return `<div class="qm-box ${s && s.search ? 'qm-search' : ''}" style="--qm-c:${colorOf(it)};left:${pct(b.left, m.w)};top:${pct(b.top, m.h)};width:${pct(b.w, m.w)};height:${pct(b.h, m.h)}"></div>`;
+                const hits = hitsOf(m, b);
+                hits.forEach((h) => hitMobs.add(h));
+                return `<div class="qm-box ${s && s.search ? 'qm-search' : ''} ${hits.length ? 'qm-hit' : ''}" style="--qm-c:${hits.length ? HIT_COLOR : colorOf(it)};left:${pct(b.left, m.w)};top:${pct(b.top, m.h)};width:${pct(b.w, m.w)};height:${pct(b.h, m.h)}"></div>`;
             }).join('');
+        const mobs = [...hitMobs].map(([x, y, w, h]) => `<div class="qm-mob" style="left:${pct(x, m.w)};top:${pct(y, m.h)};width:${pct(w, m.w)};height:${pct(h, m.h)}"></div>`).join('');
         const marks = items.map((it) => {
             const pos = `left:${pct(it.x, m.w)};top:${pct(it.y, m.h)}`;
             if (it.t === 'char') return `<img class="qm-char ${it.dir === 'left' ? 'qm-flip' : ''}" src="assets/${CHAR_ICON[it.job]}/CharacterIcon.png" alt="" style="${pos};height:${pct(CHAR_H, m.h)}"><div class="qm-feet" style="${pos};--qm-c:${colorOf(it)}"></div>`;
@@ -235,14 +244,16 @@ const quanahMaps = (() => {
             const r = rangeOf(it);
             const s = it.t === 'skill' ? skillOf(it.job, it.id) : null;
             const n = (v) => (r ? v : dash);
+            const hit = r ? hitsOf(m, boxOf(it, r)).length : null;
             return `<tr><td><span class="qm-li" style="--qm-c:${colorOf(it)}">${iconOf(it)}</span></td>
                 <td><span class="text-white">${esc(labelOf(it))}</span>${s && s.search ? '<span class="qm-tag">探す範囲</span>' : ''}</td>
                 <td>${it.t === 'skill' ? esc(jobOf(it.job)?.name || '') : ''}</td>
                 <td>${r || it.t === 'char' ? `<button type="button" class="btn btn-xs btn-ghost px-1.5" data-qm="flip" data-i="${i}" title="向きを変える">${it.dir === 'right' ? '右 →' : '← 左'}</button>` : ''}</td>
                 <td class="text-right font-mono">${n(r && r[2])}</td><td class="text-right font-mono">${n(r && r[0] - r[2])}</td>
                 <td class="text-right font-mono">${n(r && r[1] - r[3])}</td><td class="text-right font-mono">${n(r && r[3])}</td>
+                <td class="text-right font-mono">${r ? `<span class="${hit ? 'qm-hit-n' : 'text-base-content/40'}">${hit}</span>` : dash}</td>
                 <td class="text-right"><button type="button" class="btn btn-xs btn-ghost btn-square" data-qm="del" data-i="${i}" aria-label="消す"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></td></tr>`;
-        }).join('') : `<tr><td></td><td>${dash}</td><td></td><td></td><td class="text-right font-mono">${dash}</td><td class="text-right font-mono">${dash}</td><td class="text-right font-mono">${dash}</td><td class="text-right font-mono">${dash}</td><td></td></tr>`;
+        }).join('') : `<tr><td></td><td>${dash}</td><td></td><td></td><td class="text-right font-mono">${dash}</td><td class="text-right font-mono">${dash}</td><td class="text-right font-mono">${dash}</td><td class="text-right font-mono">${dash}</td><td class="text-right font-mono">${dash}</td><td></td></tr>`;
         const ti = toolItem();
         return `<div class="mm-face">
             <section class="mm-sec">
@@ -252,7 +263,7 @@ const quanahMaps = (() => {
                     <span class="ml-auto text-base-content/40">クリックで置く・右クリックで消す</span></div>
                 <div class="qm-stage ${st.zoom === 'fit' ? '' : 'qm-zoomed'}">
                     <div class="qm-map ${ti ? '' : 'qm-idle'}" data-qm-map style="aspect-ratio:${m.w} / ${m.h};--qm-ar:${(m.w / m.h).toFixed(4)}${st.zoom === 'fit' ? '' : `;width:${Math.round(m.w * st.zoom)}px`}">
-                        <img src="${src(m)}" alt="" draggable="false">${boxes}${marks}
+                        <img src="${src(m)}" alt="" draggable="false">${mobs}${boxes}${marks}
                     </div>
                 </div>
             </section>
@@ -260,7 +271,7 @@ const quanahMaps = (() => {
                 <div class="mm-sec-h"><h3>置いたもの</h3><span>届く距離はゲーム内の px</span>
                     <div class="mm-sec-r"><button type="button" class="btn btn-xs btn-ghost" data-qm="clear" ${items.length ? '' : 'disabled'}><i data-lucide="trash-2" class="w-3 h-3"></i>全部消す</button></div></div>
                 <div class="overflow-x-auto"><table class="table table-sm qm-table">
-                    <thead><tr><th class="w-10"></th><th>スキル</th><th>職業</th><th>向き</th><th class="text-right">前</th><th class="text-right">後ろ</th><th class="text-right">上</th><th class="text-right">下</th><th class="w-8"></th></tr></thead>
+                    <thead><tr><th class="w-10"></th><th>スキル</th><th>職業</th><th>向き</th><th class="text-right">前</th><th class="text-right">後ろ</th><th class="text-right">上</th><th class="text-right">下</th><th class="text-right">当たる敵</th><th class="w-8"></th></tr></thead>
                     <tbody>${rows}</tbody></table></div>
             </section>
         </div>`;
