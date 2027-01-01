@@ -20,8 +20,9 @@ const OUT_ICONS = path.join(REPO, 'public', 'assets', 'hexa_icons', 'gms');
 
 // Marker that identifies the chunk holding the per-class node table.
 const NODE_MARKER = 'Hero:{classKey:"Hero"';
-// Marker for the chunk holding the cumulative cost tables.
-const COST_MARKER = '"costToReach",0,';
+// Marker for the chunk holding the cumulative cost tables (the Ascent Fragment
+// table's head; the old "costToReach" marker left the bundle in Dec 2026).
+const COST_MARKER = '[0,100,130,165,205,250,300,355,415,480,680';
 
 // ---------------------------------------------------------------- source data
 
@@ -99,7 +100,7 @@ async function text(url) {
 
 async function findChunk(marker) {
   const html = await text(ORIGIN + '/hexa');
-  const urls = [...new Set((html.match(/\/_next\/static\/chunks\/[A-Za-z0-9_\-.]+\.js/g) || []))];
+  const urls = [...new Set((html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[A-Za-z0-9_\-.]+\.js/g) || []))];
   for (const u of urls) {
     const body = await text(ORIGIN + u);
     if (body.includes(marker)) return body;
