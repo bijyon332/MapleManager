@@ -28,11 +28,16 @@ const mmUI = (() => {
             box.appendChild(b);
         }
         document.body.appendChild(box);
-        const close = () => { clearTimeout(timer); timer = setTimeout(() => box.remove(), ms || (undo ? 7000 : 3000)); };
-        // 「戻す」を押そうとしている間は消さない
-        box.addEventListener('mouseenter', () => clearTimeout(timer));
-        box.addEventListener('mouseleave', close);
-        close();
+        // 時間が来たら消す。「戻す」を押そうとして上に乗っている間だけ1秒ずつ待つが、最長でも +15 秒で消す。
+        // 前は mouseenter で止めて mouseleave で再開していたので、上に乗ったまま別の窓へ移るなど mouseleave が来ないと
+        // ずっと残っていた（bi 報告）
+        const born = Date.now(), life = ms || (undo ? 7000 : 3000);
+        const tryClose = () => {
+            if (!box.isConnected) return;
+            if (box.matches(':hover') && Date.now() - born < life + 15000) { timer = setTimeout(tryClose, 1000); return; }
+            box.remove();
+        };
+        timer = setTimeout(tryClose, life);
     }
 
     const bar = (cls = '', w = '') => `<span class="mm-skel-b ${cls}"${w ? ` style="width:${w}"` : ''}></span>`;
